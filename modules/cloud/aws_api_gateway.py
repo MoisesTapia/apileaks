@@ -197,9 +197,7 @@ class AWSGatewayAuditor(CloudGatewayAuditor):
             # 4.2 Method authorizers + 4.8 CORS + 4.9 Lambda role
             self._guard.guard_operation("get_resources")
             try:
-                resources = await self._call_paginate_v1(
-                    "get_resources", "items", restApiId=api_id
-                )
+                resources = await self._call_paginate_v1("get_resources", "items", restApiId=api_id)
                 for resource in resources:
                     resource_id = resource.get("id", "")
                     resource_methods = resource.get("resourceMethods", {})
@@ -456,13 +454,9 @@ class AWSGatewayAuditor(CloudGatewayAuditor):
         self, api_id: str, api_name: str, stage: dict
     ) -> GatewayFinding | None:
         """Return a MEDIUM finding when both access and execution logging are off (Req 4.4)."""
-        access_log_enabled = bool(
-            stage.get("accessLogSettings", {}).get("destinationArn")
-        )
+        access_log_enabled = bool(stage.get("accessLogSettings", {}).get("destinationArn"))
         execution_log_level = (
-            stage.get("methodSettings", {})
-            .get("*/*", {})
-            .get("loggingLevel", "OFF")
+            stage.get("methodSettings", {}).get("*/*", {}).get("loggingLevel", "OFF")
         )
 
         if access_log_enabled or execution_log_level not in ("OFF", ""):
@@ -708,9 +702,7 @@ class AWSGatewayAuditor(CloudGatewayAuditor):
 
         # 4.7 — delegate to standalone method
         try:
-            all_keys = await self._call_paginate_v1(
-                "get_api_keys", "items", includeValues=False
-            )
+            all_keys = await self._call_paginate_v1("get_api_keys", "items", includeValues=False)
         except (InsufficientPermissionsError, ProviderThrottledError):
             all_keys = []
 

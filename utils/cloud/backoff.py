@@ -88,7 +88,7 @@ async def with_exponential_backoff(
             if attempt >= max_retries:
                 # Retries exhausted — raise to caller
                 break
-            delay = min(base_delay * (2.0 ** attempt), max_delay)
+            delay = min(base_delay * (2.0**attempt), max_delay)
             if jitter:
                 delay *= 0.5 + random.random() * 0.5
             await asyncio.sleep(delay)

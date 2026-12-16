@@ -103,9 +103,7 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
     ) -> None:
         self._client = client
         self._guard = guard or CloudReadOnlyGuard(allow_destructive=False)
-        self._account_context = (
-            account_context or f"{client.project_id}/{client.location}"
-        )
+        self._account_context = account_context or f"{client.project_id}/{client.location}"
 
     # ------------------------------------------------------------------
     # CloudGatewayAuditor contract
@@ -171,8 +169,7 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
         self._guard.guard_operation("list_api_configs")
         try:
             configs_parent = (
-                f"projects/{self._client.project_id}"
-                f"/locations/{self._client.location}/apis/-"
+                f"projects/{self._client.project_id}/locations/{self._client.location}/apis/-"
             )
             request = apigateway_v1.ListApiConfigsRequest(parent=configs_parent)
             for cfg in self._client.gateway.list_api_configs(request=request):
@@ -210,17 +207,14 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
         self._guard.guard_operation("list_api_configs")
         try:
             configs_parent = (
-                f"projects/{self._client.project_id}"
-                f"/locations/{self._client.location}/apis/-"
+                f"projects/{self._client.project_id}/locations/{self._client.location}/apis/-"
             )
             request = apigateway_v1.ListApiConfigsRequest(parent=configs_parent)
 
             def _list_configs():
                 return list(self._client.gateway.list_api_configs(request=request))
 
-            api_configs = await self._call_with_backoff(
-                _list_configs, operation="list_api_configs"
-            )
+            api_configs = await self._call_with_backoff(_list_configs, operation="list_api_configs")
             if api_configs is None:
                 api_configs = []
 
@@ -269,14 +263,10 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
 
             def _get_iam_policy():
                 return (
-                    iam.projects()
-                    .getIamPolicy(resource=self._client.project_id, body={})
-                    .execute()
+                    iam.projects().getIamPolicy(resource=self._client.project_id, body={}).execute()
                 )
 
-            policy = await self._call_with_backoff(
-                _get_iam_policy, operation="getIamPolicy"
-            )
+            policy = await self._call_with_backoff(_get_iam_policy, operation="getIamPolicy")
             if policy is not None:
                 resource_name = f"projects/{self._client.project_id}"
                 findings.extend(self._check_iam_bindings(resource_name, policy))
@@ -301,9 +291,7 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
                 )
             )
         except ImportError:
-            logger.warning(
-                "google-api-python-client not installed — skipping IAM binding check."
-            )
+            logger.warning("google-api-python-client not installed — skipping IAM binding check.")
         except Exception as exc:
             self._handle_gcp_error("getIamPolicy", exc)
 
@@ -362,9 +350,9 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
             return findings
 
         # OpenAPI 2.0 uses securityDefinitions; 3.0 uses components.securitySchemes
-        sec_defs = doc.get("securityDefinitions") or doc.get(
-            "components", {}
-        ).get("securitySchemes")
+        sec_defs = doc.get("securityDefinitions") or doc.get("components", {}).get(
+            "securitySchemes"
+        )
 
         if not sec_defs:
             # Whole spec has no security definitions at all → one high-level finding
@@ -475,9 +463,7 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
     # Check 5.4 — IAM bindings to allUsers / allAuthenticatedUsers
     # ------------------------------------------------------------------
 
-    def _check_iam_bindings(
-        self, resource_name: str, policy: dict
-    ) -> list[GatewayFinding]:
+    def _check_iam_bindings(self, resource_name: str, policy: dict) -> list[GatewayFinding]:
         """
         Return CRITICAL findings for any IAM binding that grants an invoker/
         viewer role to ``allUsers`` or ``allAuthenticatedUsers`` (Req 5.4).
@@ -506,10 +492,7 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
                     resource_id=resource_name,
                     resource_type="gcp_iam_binding",
                     check_id="gcp_apigw_iam_public_invoker",
-                    title=(
-                        f"GCP IAM grants public access via role '{role}' "
-                        f"to {public_members}"
-                    ),
+                    title=(f"GCP IAM grants public access via role '{role}' to {public_members}"),
                     severity=GatewaySeverity.CRITICAL,
                     evidence={
                         "resource": resource_name,
@@ -527,9 +510,7 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
     # Check 5.5 — API key / JWT validation for Cloud Endpoints
     # ------------------------------------------------------------------
 
-    def _check_api_key_jwt_validation(
-        self, api_config: dict
-    ) -> GatewayFinding | None:
+    def _check_api_key_jwt_validation(self, api_config: dict) -> GatewayFinding | None:
         """
         Return a HIGH finding when the OpenAPI spec defines no apiKey, OAuth2,
         or OpenID Connect security scheme — meaning Cloud Endpoints (ESPv2)
@@ -545,17 +526,16 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
         if not doc:
             return None
 
-        sec_defs = doc.get("securityDefinitions") or doc.get(
-            "components", {}
-        ).get("securitySchemes")
+        sec_defs = doc.get("securityDefinitions") or doc.get("components", {}).get(
+            "securitySchemes"
+        )
 
         if not sec_defs:
             # Already reported by _check_security_definitions; don't double-report
             return None
 
         has_valid_scheme = any(
-            scheme.get("type") in _VALID_AUTH_SCHEME_TYPES
-            or "x-google-jwt-locations" in scheme
+            scheme.get("type") in _VALID_AUTH_SCHEME_TYPES or "x-google-jwt-locations" in scheme
             for scheme in sec_defs.values()
             if isinstance(scheme, dict)
         )
@@ -563,11 +543,7 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
         if has_valid_scheme:
             return None
 
-        defined_types = [
-            s.get("type", "unknown")
-            for s in sec_defs.values()
-            if isinstance(s, dict)
-        ]
+        defined_types = [s.get("type", "unknown") for s in sec_defs.values() if isinstance(s, dict)]
         return GatewayFinding(
             provider="gcp",
             resource_id=config_name,

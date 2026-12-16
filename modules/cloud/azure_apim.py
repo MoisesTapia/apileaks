@@ -94,8 +94,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
         self._resource_group = resource_group
         self._guard = guard or CloudReadOnlyGuard(allow_destructive=False)
         self._account_context = (
-            account_context
-            or f"azure:{client.subscription_id}/{resource_group}"
+            account_context or f"azure:{client.subscription_id}/{resource_group}"
         )
 
     # ------------------------------------------------------------------
@@ -241,21 +240,18 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
 
         for service in services:
             service_name = service.name
-            account_ctx = (
-                f"{self._client.subscription_id}"
-                f"/{self._resource_group}"
-                f"/{service_name}"
-            )
+            account_ctx = f"{self._client.subscription_id}/{self._resource_group}/{service_name}"
 
             # --- Req 6.1: Products without subscriptionRequired ---
             self._guard.guard_operation("list_products")
             try:
                 products = await self._call_with_backoff(
                     self._client.list_products,
-                    self._resource_group, service_name,
+                    self._resource_group,
+                    service_name,
                     operation=f"list_products({service_name})",
                 )
-                for product in (products or []):
+                for product in products or []:
                     f = self._check_product_subscription_required(
                         service_name, product, account_ctx
                     )
@@ -277,22 +273,19 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
             try:
                 apis = await self._call_with_backoff(
                     self._client.list_apis,
-                    self._resource_group, service_name,
+                    self._resource_group,
+                    service_name,
                     operation=f"list_apis({service_name})",
                 )
-                for api in (apis or []):
+                for api in apis or []:
                     api_id = api.name
 
                     self._guard.guard_operation("get_api_policy")
                     policy_xml = self._fetch_api_policy_xml(service_name, api_id)
                     if policy_xml is not None:
-                        api_resource_id = self._build_resource_id(
-                            service_name, "apis", api_id
-                        )
+                        api_resource_id = self._build_resource_id(service_name, "apis", api_id)
 
-                        f = self._check_api_validate_jwt(
-                            service_name, api, policy_xml, account_ctx
-                        )
+                        f = self._check_api_validate_jwt(service_name, api, policy_xml, account_ctx)
                         if f:
                             findings.append(f)
 
@@ -303,9 +296,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
                             findings.append(f)
                     else:
                         # No policy at all → definitely no auth policy
-                        api_resource_id = self._build_resource_id(
-                            service_name, "apis", api_id
-                        )
+                        api_resource_id = self._build_resource_id(service_name, "apis", api_id)
                         findings.append(
                             GatewayFinding(
                                 provider="azure",
@@ -363,10 +354,11 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
             try:
                 backends = await self._call_with_backoff(
                     self._client.list_backends,
-                    self._resource_group, service_name,
+                    self._resource_group,
+                    service_name,
                     operation=f"list_backends({service_name})",
                 )
-                for backend in (backends or []):
+                for backend in backends or []:
                     f = self._check_backend_mtls(service_name, backend, account_ctx)
                     if f:
                         findings.append(f)
@@ -388,13 +380,12 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
             try:
                 subscriptions = await self._call_with_backoff(
                     self._client.list_subscriptions,
-                    self._resource_group, service_name,
+                    self._resource_group,
+                    service_name,
                     operation=f"list_subscriptions({service_name})",
                 )
-                for sub in (subscriptions or []):
-                    f = self._check_subscription_expiration(
-                        service_name, sub, account_ctx
-                    )
+                for sub in subscriptions or []:
+                    f = self._check_subscription_expiration(service_name, sub, account_ctx)
                     if f:
                         findings.append(f)
             except (InsufficientPermissionsError, ProviderThrottledError):
@@ -441,9 +432,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
                 resource_id=resource_id,
                 resource_type="apim_product",
                 check_id="azure_apim_product_no_subscription_required",
-                title=(
-                    "Azure APIM product exposes APIs without requiring a subscription"
-                ),
+                title=("Azure APIM product exposes APIs without requiring a subscription"),
                 severity=GatewaySeverity.HIGH,
                 evidence={
                     "service": service_name,
@@ -484,8 +473,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
             has_check_header = search_root.find(".//check-header") is not None
             # azure authentication policies: e.g. <authentication-basic>, <authentication-certificate>
             has_auth_policy = any(
-                elem.tag.startswith("authentication-")
-                for elem in search_root.iter()
+                elem.tag.startswith("authentication-") for elem in search_root.iter()
             )
             has_auth = has_validate_jwt or has_check_header or has_auth_policy
 
@@ -537,9 +525,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
             cert_thumbprints = getattr(credentials, "certificate", None) or []
 
         if not cert_thumbprints:
-            resource_id = self._build_resource_id(
-                service_name, "backends", backend.name
-            )
+            resource_id = self._build_resource_id(service_name, "backends", backend.name)
             return GatewayFinding(
                 provider="azure",
                 resource_id=resource_id,
@@ -590,10 +576,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
             if allowed_origins_elem is None:
                 continue
 
-            origins = [
-                (o.text or "").strip()
-                for o in allowed_origins_elem.findall("origin")
-            ]
+            origins = [(o.text or "").strip() for o in allowed_origins_elem.findall("origin")]
             if "*" in origins:
                 return GatewayFinding(
                     provider="azure",
@@ -601,8 +584,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
                     resource_type="apim_api",
                     check_id="azure_apim_cors_wildcard_with_credentials",
                     title=(
-                        "Azure APIM CORS policy allows wildcard origin "
-                        "with credentials enabled"
+                        "Azure APIM CORS policy allows wildcard origin with credentials enabled"
                     ),
                     severity=GatewaySeverity.HIGH,
                     evidence={
@@ -634,17 +616,13 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
         expiry = getattr(subscription, "expiration_date", None)
 
         if state == "active" and not expiry:
-            resource_id = self._build_resource_id(
-                service_name, "subscriptions", subscription.name
-            )
+            resource_id = self._build_resource_id(service_name, "subscriptions", subscription.name)
             return GatewayFinding(
                 provider="azure",
                 resource_id=resource_id,
                 resource_type="apim_subscription",
                 check_id="azure_apim_subscription_no_expiry",
-                title=(
-                    "Azure APIM subscription is active with no expiration date"
-                ),
+                title=("Azure APIM subscription is active with no expiration date"),
                 severity=GatewaySeverity.LOW,
                 evidence={
                     "service": service_name,
@@ -661,9 +639,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _fetch_api_policy_xml(
-        self, service_name: str, api_id: str
-    ) -> str | None:
+    def _fetch_api_policy_xml(self, service_name: str, api_id: str) -> str | None:
         """
         Fetch the policy XML for a specific API.
 
@@ -671,9 +647,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
         blank, or ``None`` when no policy is configured.
         """
         try:
-            policy_resp = self._client.get_api_policy(
-                self._resource_group, service_name, api_id
-            )
+            policy_resp = self._client.get_api_policy(self._resource_group, service_name, api_id)
             if policy_resp is None:
                 return None
             return getattr(policy_resp, "value", None) or ""
@@ -693,9 +667,7 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
         Returns ``None`` when no service-level policy is configured.
         """
         try:
-            policy_resp = self._client.get_service_policy(
-                self._resource_group, service_name
-            )
+            policy_resp = self._client.get_service_policy(self._resource_group, service_name)
             if policy_resp is None:
                 return None
             return getattr(policy_resp, "value", None) or ""
@@ -755,9 +727,16 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
         error_str = str(exc).lower()
 
         is_throttled = (
-            exc_type in ("TooManyRequestsError", "HttpResponseError")
-            and ("429" in error_str or "too many requests" in error_str or "throttl" in error_str)
-        ) or "429" in error_str or "throttl" in error_str or "too many requests" in error_str
+            (
+                exc_type in ("TooManyRequestsError", "HttpResponseError")
+                and (
+                    "429" in error_str or "too many requests" in error_str or "throttl" in error_str
+                )
+            )
+            or "429" in error_str
+            or "throttl" in error_str
+            or "too many requests" in error_str
+        )
 
         is_permission_denied = (
             "authorization" in error_str

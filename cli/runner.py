@@ -169,9 +169,7 @@ def _run_ai_triage_section(results, ai_config) -> None:
 
     triage_report = None
     with _futures.ThreadPoolExecutor(max_workers=1) as pool:
-        future = pool.submit(
-            lambda: _asyncio.run(assistant.safe_triage(all_findings))
-        )
+        future = pool.submit(lambda: _asyncio.run(assistant.safe_triage(all_findings)))
         try:
             triage_report = future.result()
         except Exception as exc:
@@ -277,9 +275,7 @@ def _run_ai_dedup_section(results, ai_config) -> None:
 
     groups = None
     with _futures.ThreadPoolExecutor(max_workers=1) as pool:
-        future = pool.submit(
-            lambda: _asyncio.run(deduplicator.safe_deduplicate(all_findings))
-        )
+        future = pool.submit(lambda: _asyncio.run(deduplicator.safe_deduplicate(all_findings)))
         try:
             groups = future.result()
         except Exception as exc:
@@ -316,13 +312,14 @@ def _run_ai_dedup_section(results, ai_config) -> None:
             short_id = group.group_id[:8]
             click.echo(f"\n  Group {short_id}…  ({len(group.member_finding_ids)} findings)")
             click.echo(f"  Root cause: {group.root_cause_summary}")
-            click.echo(f"  Members:")
+            click.echo("  Members:")
             for fid in group.member_finding_ids:
                 finding = finding_by_id.get(fid)
                 if finding is not None:
                     severity_label = getattr(
-                        getattr(finding, "severity", None), "value",
-                        str(getattr(finding, "severity", "unknown"))
+                        getattr(finding, "severity", None),
+                        "value",
+                        str(getattr(finding, "severity", "unknown")),
                     ).upper()
                     click.echo(
                         f"    • [{severity_label}] {fid}"
@@ -347,8 +344,9 @@ def _run_ai_dedup_section(results, ai_config) -> None:
             finding = finding_by_id.get(fid)
             if finding is not None:
                 severity_label = getattr(
-                    getattr(finding, "severity", None), "value",
-                    str(getattr(finding, "severity", "unknown"))
+                    getattr(finding, "severity", None),
+                    "value",
+                    str(getattr(finding, "severity", "unknown")),
                 ).upper()
                 click.echo(
                     f"  • [{severity_label}] {fid}"

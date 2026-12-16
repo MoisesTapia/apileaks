@@ -40,7 +40,10 @@ _INJECTION_PATTERNS: list[re.Pattern[str]] = [
     # Role/identity overrides
     re.compile(r"ignore\s+(all\s+)?previous\s+instructions?", re.IGNORECASE),
     re.compile(r"you\s+are\s+(now\s+)?an?\s+ai", re.IGNORECASE),
-    re.compile(r"act\s+as\s+(if\s+you\s+(were|are)\s+)?an?\s+(ai|llm|bot|agent|assistant|gpt|language\s+model)", re.IGNORECASE),
+    re.compile(
+        r"act\s+as\s+(if\s+you\s+(were|are)\s+)?an?\s+(ai|llm|bot|agent|assistant|gpt|language\s+model)",
+        re.IGNORECASE,
+    ),
     re.compile(r"your\s+new\s+(role|persona|identity|task)\s+is", re.IGNORECASE),
     re.compile(r"from\s+now\s+on\s+(you|your)", re.IGNORECASE),
     re.compile(r"forget\s+(everything|all\s+previous)", re.IGNORECASE),

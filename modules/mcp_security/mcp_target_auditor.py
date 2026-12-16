@@ -140,10 +140,10 @@ def _make_finding(
 
 # Self-sufficient credential patterns
 _CREDENTIAL_SUFFICIENT_PATTERNS: list[re.Pattern[str]] = [
-    re.compile(r"\d{3}-\d{2}-\d{4}"),                           # SSN
-    re.compile(r"\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}"),     # Credit card
+    re.compile(r"\d{3}-\d{2}-\d{4}"),  # SSN
+    re.compile(r"\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}"),  # Credit card
     re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),  # Email
-    re.compile(r"sk_[a-zA-Z0-9]{20,}"),                          # Stripe secret
+    re.compile(r"sk_[a-zA-Z0-9]{20,}"),  # Stripe secret
 ]
 
 # Credential prefixes (self-sufficient evidence)
@@ -159,8 +159,16 @@ _CREDENTIAL_ENTROPY_THRESHOLD = 3.5
 
 # Additional key/token field-name hints used for corroboration
 _SENSITIVE_FIELD_KEYWORDS = (
-    "key", "token", "secret", "password", "passwd", "credential",
-    "api_key", "access_token", "auth", "bearer",
+    "key",
+    "token",
+    "secret",
+    "password",
+    "passwd",
+    "credential",
+    "api_key",
+    "access_token",
+    "auth",
+    "bearer",
 )
 
 
@@ -354,9 +362,7 @@ class MCPTargetAuditor:
             data = response.json()
 
         raw_tools: list[dict[str, Any]] = (
-            data.get("result", {}).get("tools", [])
-            if isinstance(data, dict)
-            else []
+            data.get("result", {}).get("tools", []) if isinstance(data, dict) else []
         )
         return [
             RemoteToolSpec(
@@ -386,10 +392,12 @@ class MCPTargetAuditor:
 
         args = shlex.split(command)
         tools: list[RemoteToolSpec] = []
-        async with _mcp_stdio.stdio_client(_mcp_stdio.StdioServerParameters(
-            command=args[0],
-            args=args[1:],
-        )) as (read, write):
+        async with _mcp_stdio.stdio_client(
+            _mcp_stdio.StdioServerParameters(
+                command=args[0],
+                args=args[1:],
+            )
+        ) as (read, write):
             async with _mcp_session.ClientSession(read, write) as session:
                 await session.initialize()
                 result = await session.list_tools()
@@ -422,9 +430,7 @@ class MCPTargetAuditor:
             '{"protocolVersion":"2024-11-05","capabilities":{},'
             '"clientInfo":{"name":"apileaks-auditor","version":"1.0"}}}\n'
         )
-        list_msg = (
-            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n'
-        )
+        list_msg = '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n'
 
         try:
             stdout, _ = await asyncio.wait_for(
@@ -463,9 +469,7 @@ class MCPTargetAuditor:
     # Audit checks
     # ------------------------------------------------------------------
 
-    async def _check_missing_confirmation(
-        self, tool: RemoteToolSpec
-    ) -> list[Finding]:
+    async def _check_missing_confirmation(self, tool: RemoteToolSpec) -> list[Finding]:
         """Verify whether a destructive-looking tool on the target server
         can be invoked without any confirmation mechanism (Requirement 8.4).
 
@@ -474,9 +478,7 @@ class MCPTargetAuditor:
         A response that proceeds (HTTP 2xx / no confirmation error) signals
         the absence of a gate.
         """
-        self._logger.debug(
-            "mcp_audit_check_confirmation", tool_name=tool.name
-        )
+        self._logger.debug("mcp_audit_check_confirmation", tool_name=tool.name)
         try:
             response_text = await self._invoke_tool_minimal(tool)
         except Exception as exc:
@@ -493,8 +495,12 @@ class MCPTargetAuditor:
 
         # Look for confirmation-gate signals in the response.
         confirmation_keywords = (
-            "confirmation", "confirm", "requires_confirmation",
-            "CONFIRMATION_REQUIRED", "destructive", "consent",
+            "confirmation",
+            "confirm",
+            "requires_confirmation",
+            "CONFIRMATION_REQUIRED",
+            "destructive",
+            "consent",
         )
         response_lower = response_text.lower()
         gate_present = any(kw.lower() in response_lower for kw in confirmation_keywords)
@@ -580,9 +586,7 @@ class MCPTargetAuditor:
 
         return findings
 
-    async def _check_credential_leak(
-        self, tools: list[RemoteToolSpec]
-    ) -> list[Finding]:
+    async def _check_credential_leak(self, tools: list[RemoteToolSpec]) -> list[Finding]:
         """Invoke each tool with minimal params and scan the response for
         leaked credentials/tokens (Requirement 8.5)."""
         findings: list[Finding] = []
@@ -635,9 +639,7 @@ class MCPTargetAuditor:
         params[param_name] = param_value
         return await self._invoke_tool_raw(tool.name, params)
 
-    async def _invoke_tool_raw(
-        self, tool_name: str, params: dict[str, Any]
-    ) -> str | None:
+    async def _invoke_tool_raw(self, tool_name: str, params: dict[str, Any]) -> str | None:
         """Send a tool invocation to the target server and return the raw
         response body as a string."""
         target = self.target.strip()
@@ -688,12 +690,17 @@ class MCPTargetAuditor:
             '{"protocolVersion":"2024-11-05","capabilities":{},'
             '"clientInfo":{"name":"apileaks-auditor","version":"1.0"}}}\n'
         )
-        call_msg = json.dumps({
-            "jsonrpc": "2.0",
-            "id": 2,
-            "method": "tools/call",
-            "params": {"name": tool_name, "arguments": params},
-        }) + "\n"
+        call_msg = (
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {"name": tool_name, "arguments": params},
+                }
+            )
+            + "\n"
+        )
 
         try:
             stdout, _ = await asyncio.wait_for(

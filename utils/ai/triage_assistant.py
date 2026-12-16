@@ -171,11 +171,11 @@ _TRIAGE_SYSTEM_CONTEXT = (
     "You will receive a JSON array of security findings from an automated scan.\n"
     "Your task is to prioritise them and provide a triage summary.\n\n"
     "Respond ONLY with a valid JSON object with exactly these three keys:\n"
-    "  - \"prioritized_finding_ids\": array of finding IDs (strings) ordered "
+    '  - "prioritized_finding_ids": array of finding IDs (strings) ordered '
     "from highest to lowest priority\n"
-    "  - \"narrative_summary\": string — overall summary of results and "
+    '  - "narrative_summary": string — overall summary of results and '
     "reasoning for the prioritisation\n"
-    "  - \"per_finding_notes\": object mapping each finding ID to a short "
+    '  - "per_finding_notes": object mapping each finding ID to a short '
     "note explaining its priority or key context\n\n"
     "Do not include any text, explanation, or markdown outside the JSON object."
 )
@@ -544,8 +544,7 @@ class FindingTriageAssistant:
 
         if not isinstance(parsed, dict):
             raise LLMResponseParseError(
-                f"Triage response JSON root was {type(parsed).__name__!r}; "
-                "expected a JSON object."
+                f"Triage response JSON root was {type(parsed).__name__!r}; expected a JSON object."
             )
 
         # --- prioritized_finding_ids ---

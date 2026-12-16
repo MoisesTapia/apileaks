@@ -3611,7 +3611,7 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             u = escape(str(username))
             p = escape(str(password))
             body = (
-                f"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                f'<?xml version="1.0" encoding="UTF-8"?>'
                 f"<login><{username_field}>{u}</{username_field}>"
                 f"<{password_field}>{p}</{password_field}></login>"
             )
