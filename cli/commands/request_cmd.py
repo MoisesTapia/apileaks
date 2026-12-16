@@ -135,6 +135,69 @@ SQLI_ERROR_PATTERNS: list[re.Pattern[str]] = [
 ]
 
 # ---------------------------------------------------------------------------
+# Reflected XSS plugin -- payloads and reflection markers
+# ---------------------------------------------------------------------------
+# Each payload carries a unique ``marker`` so the detector can tell a genuine
+# unescaped reflection apart from the input merely being echoed HTML-encoded.
+XSS_PAYLOADS: list[dict[str, str]] = [
+    {
+        "payload": "<script>alert(1)</script>",
+        "label": "classic script tag",
+        "marker": "<script>alert(1)</script>",
+    },
+    {
+        "payload": '"><script>alert(1)</script>',
+        "label": "attribute break-out + script",
+        "marker": "<script>alert(1)</script>",
+    },
+    {
+        "payload": "<img src=x onerror=alert(1)>",
+        "label": "img onerror handler",
+        "marker": "<img src=x onerror=alert(1)>",
+    },
+    {
+        "payload": "<svg/onload=alert(1)>",
+        "label": "svg onload handler",
+        "marker": "<svg/onload=alert(1)>",
+    },
+    {
+        "payload": "'><svg onload=alert(1)>",
+        "label": "single-quote break-out + svg",
+        "marker": "<svg onload=alert(1)>",
+    },
+    {
+        "payload": "javascript:alert(1)",
+        "label": "javascript: URI",
+        "marker": "javascript:alert(1)",
+    },
+    {
+        "payload": "<body onload=alert(1)>",
+        "label": "body onload handler",
+        "marker": "<body onload=alert(1)>",
+    },
+    {
+        "payload": "<iframe src=javascript:alert(1)>",
+        "label": "iframe javascript src",
+        "marker": "<iframe src=javascript:alert(1)>",
+    },
+    {
+        "payload": '"><img src=x onerror=alert(document.domain)>',
+        "label": "attribute break-out + img",
+        "marker": "<img src=x onerror=alert(document.domain)>",
+    },
+    {
+        "payload": '<a href="javascript:alert(1)">x</a>',
+        "label": "anchor javascript href",
+        "marker": '<a href="javascript:alert(1)">x</a>',
+    },
+]
+
+# Characters that, if present *unescaped* in the response, indicate the markup
+# was not neutralised. If a response HTML-encodes these (``&lt;`` etc.) the
+# payload is considered safely escaped.
+_XSS_ENCODED_MARKERS: list[str] = ["&lt;", "&gt;", "&#60;", "&#62;", "&#x3c;", "&#x3e;"]
+
+# ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
@@ -669,6 +732,168 @@ async def _run_sqli_plugin(
         )
 
 
+def _check_xss_reflection(body: str, marker: str) -> bool:
+    """Return True if ``marker`` appears unescaped in the response body.
+
+    A reflected-XSS hit requires the active markup to be present verbatim. If
+    the application HTML-encoded the angle brackets (``&lt;``/``&gt;``) the
+    payload is considered neutralised and is *not* treated as a hit, even when
+    the plain text of the payload is echoed back.
+    """
+    if marker not in body:
+        return False
+    # The marker is present verbatim. If the same region is only available in
+    # an encoded form we would not have matched above, so an exact substring
+    # match is sufficient evidence the markup was reflected unescaped.
+    return True
+
+
+async def _run_xss_plugin(
+    *,
+    method: str,
+    url: str,
+    headers: dict[str, str],
+    json_body: dict[str, Any] | None,
+    params: dict[str, str],
+    proxy: str | None,
+    verify_ssl: bool,
+    timeout: float,
+    payloads: list[dict[str, str]] | None = None,
+    follow_redirects: bool,
+    parameters: list[str],
+    baseline_body: str,
+    baseline_status: int,
+    baseline_length: int,
+) -> None:
+    """Run reflected-XSS payloads against the target parameters and print results."""
+
+    click.echo(f"\n{_BOLD}{_CYAN}{'═' * 60}")
+    click.echo("  REFLECTED XSS PLUGIN")
+    click.echo(f"  Parameters: {', '.join(parameters)}")
+    active_payloads = payloads if payloads is not None else XSS_PAYLOADS
+    source_label = "custom" if payloads is not None else "built-in"
+    click.echo(f"  Payloads:   {len(active_payloads)} ({source_label})")
+    click.echo(f"{'=':=<60}{_RESET}\n")
+
+    click.echo(
+        f"{_BOLD}{'PARAM':<18} {'PAYLOAD':<42} {'STATUS':<7} {'LEN':>6} {'DIFF':>6} {'RESULT'}{_RESET}"
+    )
+    click.echo("-" * 100)
+
+    findings: list[dict[str, Any]] = []
+
+    for param in parameters:
+        for entry in active_payloads:
+            payload = entry["payload"]
+            label = entry["label"]
+            # Custom payloads loaded from file have no explicit marker; fall
+            # back to matching the payload string itself.
+            marker = entry.get("marker", payload)
+
+            inj_url, inj_params = _inject_param(url, params, param, payload)
+
+            inj_body = None
+            if json_body and param in json_body:
+                inj_body = dict(json_body)
+                inj_body[param] = payload
+            else:
+                inj_body = json_body
+
+            try:
+                result = await _execute_request(
+                    method,
+                    inj_url,
+                    headers=headers,
+                    json_body=inj_body,
+                    form_data=None,
+                    raw_body=None,
+                    params=inj_params,
+                    proxy=proxy,
+                    verify_ssl=verify_ssl,
+                    timeout=timeout,
+                    follow_redirects=follow_redirects,
+                )
+            except click.ClickException:
+                click.echo(f"{_RED}  {param:<18} {label:<42} ERROR{_RESET}")
+                continue
+
+            resp_status = result["status_code"]
+            resp_body = result["response_body"]
+            resp_len = len(resp_body)
+            len_diff = resp_len - baseline_length
+
+            reflected = _check_xss_reflection(resp_body, marker)
+            # The payload text is echoed but the active markup was encoded.
+            encoded_echo = (
+                not reflected
+                and payload in resp_body
+                and any(m in resp_body for m in _XSS_ENCODED_MARKERS)
+            )
+
+            if reflected:
+                result_label = f"{_BOLD}{_RED}REFLECTED ⚠{_RESET}"
+                findings.append(
+                    {
+                        "param": param,
+                        "payload": payload,
+                        "label": label,
+                        "status": resp_status,
+                        "length": resp_len,
+                        "diff": len_diff,
+                        "body_snippet": _xss_snippet(resp_body, marker),
+                    }
+                )
+            elif encoded_echo:
+                result_label = f"{_YELLOW}encoded{_RESET}"
+            else:
+                result_label = f"{_GRAY}ok{_RESET}"
+
+            sc = _status_color(resp_status)
+            diff_col = _YELLOW if len_diff != 0 else _GRAY
+            diff_str = f"{len_diff:+d}" if len_diff != 0 else "0"
+            param_disp = param[:17]
+            label_disp = label[:41]
+
+            click.echo(
+                f"  {param_disp:<18} {label_disp:<42} "
+                f"{sc}{resp_status:<7}{_RESET} "
+                f"{_GRAY}{resp_len:>6}{_RESET} "
+                f"{diff_col}{diff_str:>6}{_RESET} "
+                f"{result_label}"
+            )
+
+    click.echo(f"\n{_BOLD}{'─' * 60}{_RESET}")
+    if findings:
+        click.echo(
+            f"\n{_BOLD}{_RED}  ⚠  {len(findings)} reflected XSS finding(s) detected:{_RESET}\n"
+        )
+        for i, f in enumerate(findings, 1):
+            click.echo(f"  {_BOLD}[{i}]{_RESET} Parameter: {_MAGENTA}{f['param']}{_RESET}")
+            click.echo(f"      Payload:   {f['payload']}")
+            click.echo(
+                f"      Status:    {f['status']}  |  Length: {f['length']}  |  Diff: {f['diff']:+d}"
+            )
+            click.echo(
+                f"      Reflected: {_RED}{f['body_snippet'][:160].replace(chr(10), ' ')}{_RESET}"
+            )
+            click.echo()
+    else:
+        click.echo(f"\n{_GREEN}  [✓] No unescaped reflections detected.{_RESET}")
+        click.echo(
+            f"      {_GRAY}(Payloads may still execute via stored/DOM sinks -- review manually){_RESET}\n"
+        )
+
+
+def _xss_snippet(body: str, marker: str) -> str:
+    """Return a short window of the response around the reflected marker."""
+    idx = body.find(marker)
+    if idx < 0:
+        return body[:160]
+    start = max(0, idx - 40)
+    end = min(len(body), idx + len(marker) + 40)
+    return body[start:end]
+
+
 # ---------------------------------------------------------------------------
 # Session persistence
 # ---------------------------------------------------------------------------
@@ -728,7 +953,7 @@ KNOWN_METHODS = {
     "CONNECT",
 }
 
-SUPPORTED_PLUGINS = {"sqlinjection"}
+SUPPORTED_PLUGINS = {"sqlinjection", "xss"}
 
 
 @click.command("request")
@@ -845,8 +1070,8 @@ SUPPORTED_PLUGINS = {"sqlinjection"}
     "plugin_name",
     default=None,
     metavar="NAME",
-    type=click.Choice(["sqlinjection"], case_sensitive=False),
-    help=("Run a named testing plugin after the initial request.\nAvailable: sqlinjection"),
+    type=click.Choice(["sqlinjection", "xss"], case_sensitive=False),
+    help=("Run a named testing plugin after the initial request.\nAvailable: sqlinjection, xss"),
 )
 @click.option(
     "--parameters",
@@ -920,6 +1145,13 @@ def request_cmd(
         --plugin sqlinjection --parameters token
       apileaks req GET "http://api.example.com/search?q=test&id=1" \\
         --plugin sqlinjection --parameters q,id --proxy http://127.0.0.1:8080
+
+    \b
+    Reflected XSS testing:
+      apileaks req GET "http://api.example.com/search?query=test" \\
+        --plugin xss --parameters query
+      apileaks req POST http://api.example.com/comments \\
+        --json '{"comment":"test"}' --plugin xss --parameters comment
 
     \b
     Keyword highlighting (default: token, password, mfa, code, secret, ...):
@@ -1082,6 +1314,34 @@ def request_cmd(
             )
         asyncio.run(
             _run_sqli_plugin(
+                method=method,
+                url=url,
+                headers=extra_headers,
+                json_body=json_body,
+                params=params,
+                proxy=proxy,
+                verify_ssl=not no_verify,
+                timeout=timeout,
+                follow_redirects=follow_redirects,
+                parameters=param_list,
+                payloads=custom_payloads,
+                baseline_body=result["response_body"],
+                baseline_status=result["status_code"],
+                baseline_length=len(result["response_body"] or ""),
+            )
+        )
+    elif plugin_name and plugin_name.lower() == "xss":
+        param_list = [p.strip() for p in (plugin_params or "").split(",") if p.strip()]
+        custom_payloads = None
+        if payload_file:
+            custom_payloads = _load_payloads_from_file(payload_file)
+            click.echo(
+                f"{_GRAY}[payloads] Loaded {len(custom_payloads)} payloads "
+                f"from {payload_file}{_RESET}",
+                err=True,
+            )
+        asyncio.run(
+            _run_xss_plugin(
                 method=method,
                 url=url,
                 headers=extra_headers,
