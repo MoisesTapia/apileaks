@@ -168,26 +168,14 @@ exclude = '''(?x)(
     | ^examples/
 )'''
 
-# Baseline (2026-10-02): these modules had pre-existing type errors when the
-# mypy gate was first turned on (see technical-debt/code-quality-audit.md,
-# issue #9). They are exempted here so the gate starts green today and still
-# catches *new* type errors everywhere else, including new files. Shrink this
-# list as each module gets cleaned up — do not add modules to it casually.
-[[tool.mypy.overrides]]
-# utils.jwt_utils (2026-10-02): VERIFIED, not unaudited noise. All 7 errors
-# here were individually read and traced to two already-confirmed false-
-# positive patterns (see technical-debt/code-quality-audit.md #16 / the
-# ssrf_testing.py and http_client.py entries): (a) cryptography's bundled type
-# stubs mark concrete hash/curve classes (hashes.SHA256, ec.SECP256R1, etc.) as
-# instantiating an "abstract" base that they actually fully implement — a
-# known upstream stub-completeness gap, not our bug; (b) a handful of
-# multi-algorithm-dispatch variables (`pad`, `public_key`) are legitimately
-# assigned different-but-structurally-equivalent concrete types across
-# if/elif/else branches of a key/padding-format dispatch, consumed uniformly
-# afterward. Fixing (a) requires upstream stub fixes; fixing (b) here would
-# mean restructuring working crypto-dispatch code for no behavioral gain.
-module = ["utils.jwt_utils"]
-ignore_errors = true
+# Baseline: EMPTY. The mypy gate covers every module with no per-module
+# exemptions. The former `utils.jwt_utils` baseline (2026-10-02) was retired on
+# 2026-12-16: its 8 errors were the two already-verified false-positive patterns
+# (cryptography stubs marking concrete hash/curve classes abstract; and
+# structurally-equivalent multi-algorithm dispatch assignments), now suppressed
+# with precise per-line `# type: ignore[...]` comments in utils/jwt_utils.py
+# instead of a whole-module exemption — so new type errors there are still caught.
+# Do NOT add modules here without an individually verified, documented rationale.
 
 [tool.setuptools.packages.find]
 # Incluye los paquetes Python (cli, core, modules, utils, mcp_server)
