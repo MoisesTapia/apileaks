@@ -189,17 +189,13 @@ class AnthropicProvider(LLMProvider):
                     )
                 except _AnthropicRateLimitError as exc:  # type: ignore[misc]
                     # Raise the retryable sentinel so retry_with_backoff handles it.
-                    raise LLMRateLimitError(
-                        f"Anthropic rate limit (HTTP 429): {exc}"
-                    ) from exc
+                    raise LLMRateLimitError(f"Anthropic rate limit (HTTP 429): {exc}") from exc
                 except _AnthropicTimeoutError as exc:  # type: ignore[misc]
                     raise LLMProviderUnavailableError(
                         f"Anthropic request timed out after {timeout}s: {exc}"
                     ) from exc
                 except _AnthropicConnectionError as exc:  # type: ignore[misc]
-                    raise LLMProviderUnavailableError(
-                        f"Anthropic connection error: {exc}"
-                    ) from exc
+                    raise LLMProviderUnavailableError(f"Anthropic connection error: {exc}") from exc
                 except _AnthropicAuthError as exc:  # type: ignore[misc]
                     raise LLMProviderUnavailableError(
                         f"Anthropic authentication error — check {_API_KEY_ENV_VAR}: {exc}"
@@ -213,9 +209,7 @@ class AnthropicProvider(LLMProvider):
                 try:
                     content_blocks = response.content
                     if not content_blocks:
-                        raise LLMResponseParseError(
-                            "Anthropic returned an empty content list."
-                        )
+                        raise LLMResponseParseError("Anthropic returned an empty content list.")
                     first_block = content_blocks[0]
                     # TextBlock has a .text attribute; other block types (tool_use,
                     # etc.) are not expected in plain completion calls.

@@ -58,9 +58,7 @@ class DestructiveConfirmationGate:
     def __init__(self, allow_destructive: bool = False) -> None:
         self.allow_destructive = allow_destructive
 
-    def check(
-        self, tool_spec: MCPToolSpec, confirmation: ConfirmationToken | None
-    ) -> None:
+    def check(self, tool_spec: MCPToolSpec, confirmation: ConfirmationToken | None) -> None:
         """Enforce the two-tier destructive guard for *tool_spec*.
 
         If *tool_spec* is not destructive this method returns immediately

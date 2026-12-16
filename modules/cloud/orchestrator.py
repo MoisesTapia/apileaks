@@ -232,8 +232,7 @@ class CloudAuditOrchestrator:
         """
         if not config.gcp_project_ids:
             logger.warning(
-                "Provider 'gcp' requested but no gcp_project_ids configured — "
-                "skipping GCP auditors"
+                "Provider 'gcp' requested but no gcp_project_ids configured — skipping GCP auditors"
             )
             return []
 

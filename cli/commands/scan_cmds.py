@@ -644,9 +644,7 @@ def _build_and_run(ctx, *, selected_keys, descriptors, opts, config_path=None):
         if opts.get("ai_triage"):
             from utils.ai.provider_base import AIConfig  # lazy import (optional extra)
 
-            ai_provider = getattr(cfg, "ai_provider", None) or os.environ.get(
-                "APILEAK_AI_PROVIDER"
-            )
+            ai_provider = getattr(cfg, "ai_provider", None) or os.environ.get("APILEAK_AI_PROVIDER")
             ai_model = getattr(cfg, "ai_model", None) or os.environ.get("APILEAK_AI_MODEL")
             ai_config = AIConfig(provider=ai_provider, model=ai_model)
 
@@ -660,9 +658,7 @@ def _build_and_run(ctx, *, selected_keys, descriptors, opts, config_path=None):
         if opts.get("ai_dedup"):
             from utils.ai.provider_base import AIConfig  # lazy import (optional extra)
 
-            ai_provider = getattr(cfg, "ai_provider", None) or os.environ.get(
-                "APILEAK_AI_PROVIDER"
-            )
+            ai_provider = getattr(cfg, "ai_provider", None) or os.environ.get("APILEAK_AI_PROVIDER")
             ai_model = getattr(cfg, "ai_model", None) or os.environ.get("APILEAK_AI_MODEL")
             ai_dedup_config = AIConfig(provider=ai_provider, model=ai_model)
 

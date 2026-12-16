@@ -276,19 +276,13 @@ async def _cloud_audit_handler(params: dict[str, Any]) -> MCPToolResult:
             aws_profiles=[params["aws_profile"]] if params.get("aws_profile") else [],
             aws_role_arns=[params["aws_role_arn"]] if params.get("aws_role_arn") else [],
             aws_regions=params.get("aws_regions") or ["us-east-1"],
-            gcp_project_ids=(
-                [params["gcp_project_id"]] if params.get("gcp_project_id") else []
-            ),
+            gcp_project_ids=([params["gcp_project_id"]] if params.get("gcp_project_id") else []),
             gcp_service_account_file=params.get("gcp_service_account_file"),
             azure_subscription_ids=(
-                [params["azure_subscription_id"]]
-                if params.get("azure_subscription_id")
-                else []
+                [params["azure_subscription_id"]] if params.get("azure_subscription_id") else []
             ),
             azure_resource_groups=(
-                [params["azure_resource_group"]]
-                if params.get("azure_resource_group")
-                else []
+                [params["azure_resource_group"]] if params.get("azure_resource_group") else []
             ),
             azure_tenant_id=params.get("azure_tenant_id"),
             azure_client_id=params.get("azure_client_id"),

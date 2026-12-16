@@ -107,8 +107,7 @@ DIR_INPUT_SCHEMA: dict[str, Any] = {
             "type": "integer",
             "minimum": 0,
             "description": (
-                "Maximum recursion depth for endpoint discovery "
-                "(0 = no recursion, default: 3)."
+                "Maximum recursion depth for endpoint discovery (0 = no recursion, default: 3)."
             ),
         },
         "recursive": {
@@ -229,8 +228,7 @@ PAR_OUTPUT_SCHEMA: dict[str, Any] = {
         "metadata": {
             "type": "object",
             "description": (
-                "Fuzzing statistics: target, finding_count, parameters_tested, "
-                "requests_made."
+                "Fuzzing statistics: target, finding_count, parameters_tested, requests_made."
             ),
         },
         "untrusted_content": {"type": "boolean"},
@@ -304,10 +302,9 @@ def _build_discovery_config(
     raw_extensions = params.get("extensions") or []
     if raw_extensions:
         from modules.fuzzing.orchestrator import normalize_extensions
+
         config_dict["fuzzing"].setdefault("endpoints", {})
-        config_dict["fuzzing"]["endpoints"]["extensions"] = normalize_extensions(
-            raw_extensions
-        )
+        config_dict["fuzzing"]["endpoints"]["extensions"] = normalize_extensions(raw_extensions)
 
     # --- Rate limit / proxy --------------------------------------------------
     if params.get("rate_limit"):
@@ -492,9 +489,7 @@ async def _par_handler(params: dict[str, Any]) -> MCPToolResult:
 
     logger.info("mcp_discovery_par_starting", target=target)
 
-    cfg, config_manager = _build_discovery_config(
-        effective_params, enable_parameters=True
-    )
+    cfg, config_manager = _build_discovery_config(effective_params, enable_parameters=True)
 
     validation_errors = config_manager.validate_configuration()
     if validation_errors:

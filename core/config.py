@@ -20,13 +20,13 @@ if TYPE_CHECKING:
     # which imports ``utils.http_client`` -> ``core.config`` (this module). The
     # ``path_scope``/``storage_status`` fields below default to ``None`` and are
     # populated later by the CLI (subtask 38.4), so no runtime import is needed.
-    from utils.discovery_scope import PathScope, RecursionScope, StorageStatusSelection
-    from utils.spec_import import SpecSchema
     # AIConfig is used only as a type annotation on APILeakConfig; the runtime
     # import lives inside _build_ai_config to break the circular import chain:
     # core.config -> utils.ai.provider_base -> utils/__init__ -> utils.findings
     # -> core.config (Requirement 7.1).
     from utils.ai.provider_base import AIConfig
+    from utils.discovery_scope import PathScope, RecursionScope, StorageStatusSelection
+    from utils.spec_import import SpecSchema
 
 logger = get_logger(__name__)
 
@@ -1342,9 +1342,7 @@ class CloudAuditConfig:
                 )
 
         if self.has_plaintext_secret():
-            _sensitive_names = [
-                f for f in self._SENSITIVE_FIELDS if self._field_is_plaintext(f)
-            ]
+            _sensitive_names = [f for f in self._SENSITIVE_FIELDS if self._field_is_plaintext(f)]
             logger.warning(
                 "CloudAuditConfig contains a raw secret value in a sensitive field. "
                 "Inline credentials in YAML violate the no-secret-in-YAML policy "
@@ -1714,6 +1712,7 @@ class ConfigurationManager:
         is handled by accepting list values for ``aws_profiles``,
         ``aws_role_arns``, ``gcp_project_ids`` and ``azure_subscription_ids``.
         """
+
         # Normalise single-value strings to lists for the multi-account fields.
         def _as_list(value: Any) -> list[str]:
             if value is None:
@@ -1723,7 +1722,9 @@ class ConfigurationManager:
             return list(value)
 
         providers_raw = data.get("providers", ["aws"])
-        providers = _as_list(providers_raw) if isinstance(providers_raw, str) else list(providers_raw)
+        providers = (
+            _as_list(providers_raw) if isinstance(providers_raw, str) else list(providers_raw)
+        )
 
         return CloudAuditConfig(
             providers=providers,

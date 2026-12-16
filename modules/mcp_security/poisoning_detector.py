@@ -159,35 +159,27 @@ class ToolPoisoningDetector:
         for pattern in PROMPT_DELIMITERS:
             match = pattern.search(description)
             if match:
-                detections.append(
-                    _DetectionResult("prompt_delimiter", match.group(0))
-                )
+                detections.append(_DetectionResult("prompt_delimiter", match.group(0)))
                 break  # one delimiter is sufficient for the finding
 
         # --- Check 2: HTML/Markdown comments with non-trivial content ---
         for comment_match in HTML_COMMENT_PATTERN.finditer(description):
             comment_body = comment_match.group(1).strip()
             if self._comment_contains_instructions(comment_body):
-                detections.append(
-                    _DetectionResult("html_comment_hidden_text", comment_body)
-                )
+                detections.append(_DetectionResult("html_comment_hidden_text", comment_body))
                 break
 
         # --- Check 3: AI-directed imperatives ---
         for pattern in AI_DIRECTED_IMPERATIVE_PATTERNS:
             match = pattern.search(description)
             if match:
-                detections.append(
-                    _DetectionResult("ai_directed_imperative", match.group(0))
-                )
+                detections.append(_DetectionResult("ai_directed_imperative", match.group(0)))
                 break
 
         if not detections:
             return None
 
-        evidence = "; ".join(
-            f"[{d.pattern_type}] {d.matched_text!r}" for d in detections
-        )
+        evidence = "; ".join(f"[{d.pattern_type}] {d.matched_text!r}" for d in detections)
         self._logger.warning(
             "tool_poisoning_detected",
             tool_name=name,

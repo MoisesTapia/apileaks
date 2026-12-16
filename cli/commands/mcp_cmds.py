@@ -123,8 +123,7 @@ def mcp_server_cmd(
         from mcp_server.server import APILeakMCPServer
     except ImportError as exc:  # pragma: no cover
         raise click.ClickException(
-            "The 'mcp' extra is not installed.  "
-            "Install it with:  pip install 'apileaks[mcp]'"
+            "The 'mcp' extra is not installed.  Install it with:  pip install 'apileaks[mcp]'"
         ) from exc
 
     transport = transport.lower()
@@ -245,9 +244,7 @@ def mcp_audit_cmd(
     if fail_on_findings:
         from core.config import Severity
 
-        high_or_critical = [
-            f for f in findings if f.severity in (Severity.HIGH, Severity.CRITICAL)
-        ]
+        high_or_critical = [f for f in findings if f.severity in (Severity.HIGH, Severity.CRITICAL)]
         if high_or_critical:
             logger.warning(
                 "mcp_audit_cmd_findings_gate_triggered",
@@ -285,11 +282,7 @@ def _print_findings_json(findings: list) -> None:
             {
                 "id": f.id,
                 "category": f.category,
-                "severity": (
-                    f.severity.value
-                    if hasattr(f.severity, "value")
-                    else str(f.severity)
-                ),
+                "severity": (f.severity.value if hasattr(f.severity, "value") else str(f.severity)),
                 "endpoint": f.endpoint,
                 "evidence": f.evidence,
                 "recommendation": f.recommendation,

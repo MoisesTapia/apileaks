@@ -67,9 +67,7 @@ _REGION_ENV_VAR = "AWS_DEFAULT_REGION"
 
 # Bedrock ClientError codes that indicate a rate-limit / throttle condition.
 # These are the two codes Bedrock uses for transient over-capacity responses.
-_RATE_LIMIT_CODES: frozenset[str] = frozenset(
-    {"ThrottlingException", "TooManyRequestsException"}
-)
+_RATE_LIMIT_CODES: frozenset[str] = frozenset({"ThrottlingException", "TooManyRequestsException"})
 
 
 def _require_sdk() -> None:
@@ -175,25 +173,17 @@ class BedrockProvider(LLMProvider):
         except _botocore_exc.ClientError as exc:  # type: ignore[union-attr]
             error_code = exc.response.get("Error", {}).get("Code", "Unknown")
             if error_code in _RATE_LIMIT_CODES:
-                raise LLMRateLimitError(
-                    f"Bedrock rate limit [{error_code}]: {exc}"
-                ) from exc
-            raise LLMProviderUnavailableError(
-                f"Bedrock API error [{error_code}]: {exc}"
-            ) from exc
+                raise LLMRateLimitError(f"Bedrock rate limit [{error_code}]: {exc}") from exc
+            raise LLMProviderUnavailableError(f"Bedrock API error [{error_code}]: {exc}") from exc
         except _botocore_exc.EndpointResolutionError as exc:  # type: ignore[union-attr]
-            raise LLMProviderUnavailableError(
-                f"Bedrock endpoint resolution error: {exc}"
-            ) from exc
+            raise LLMProviderUnavailableError(f"Bedrock endpoint resolution error: {exc}") from exc
         except _botocore_exc.BotoCoreError as exc:  # type: ignore[union-attr]
             raise LLMProviderUnavailableError(
                 f"Bedrock/boto3 error ({type(exc).__name__}): {exc}"
             ) from exc
         except Exception as exc:
             # Catch connection-level errors not wrapped by botocore.
-            raise LLMProviderUnavailableError(
-                f"Unexpected error calling Bedrock: {exc}"
-            ) from exc
+            raise LLMProviderUnavailableError(f"Unexpected error calling Bedrock: {exc}") from exc
 
         # Parse the converse response structure.
         # Expected shape: {"output": {"message": {"content": [{"text": "..."}]}}}

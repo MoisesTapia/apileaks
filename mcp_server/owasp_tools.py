@@ -1,4 +1,4 @@
-﻿"""
+"""
 mcp_server.owasp_tools — MCP tool specs for individual OWASP modules.
 
 Implements Task 2.2: register one :class:`~mcp_server.schemas.MCPToolSpec`
@@ -757,8 +757,7 @@ def _make_owasp_handler(descriptor: OwaspModuleDescriptor):
         validation_errors = config_manager.validate_configuration()
         if validation_errors:
             raise MCPToolError(
-                f"Configuration is invalid for {tool_name}: "
-                f"{'; '.join(validation_errors)}",
+                f"Configuration is invalid for {tool_name}: {'; '.join(validation_errors)}",
                 error_code="INVALID_CONFIG",
             )
 

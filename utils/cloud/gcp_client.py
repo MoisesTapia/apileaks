@@ -92,8 +92,7 @@ class GCPGatewayClient:
                 return creds
             except ImportError as exc:
                 raise CredentialResolutionError(
-                    "google-auth is not installed. "
-                    "Install it with: pip install apileaks[gcp]"
+                    "google-auth is not installed. Install it with: pip install apileaks[gcp]"
                 ) from exc
             except Exception as exc:
                 raise CredentialResolutionError(
@@ -103,12 +102,12 @@ class GCPGatewayClient:
         # Fall back to Application Default Credentials
         try:
             import importlib
+
             _google_auth = importlib.import_module("google.auth")
             _google_auth_exceptions = importlib.import_module("google.auth.exceptions")
         except ImportError as exc:
             raise CredentialResolutionError(
-                "google-auth is not installed. "
-                "Install it with: pip install apileaks[gcp]"
+                "google-auth is not installed. Install it with: pip install apileaks[gcp]"
             ) from exc
 
         try:
@@ -150,6 +149,7 @@ class GCPGatewayClient:
             return self._gateway_client
         try:
             import importlib
+
             apigateway_v1 = importlib.import_module("google.cloud.apigateway_v1")
         except ImportError as exc:
             raise CredentialResolutionError(
@@ -158,9 +158,7 @@ class GCPGatewayClient:
             ) from exc
         creds = self._get_credentials()
         self._gateway_client = apigateway_v1.ApiGatewayServiceClient(credentials=creds)
-        logger.info(
-            "GCP ApiGatewayServiceClient initialised", project=self._project_id
-        )
+        logger.info("GCP ApiGatewayServiceClient initialised", project=self._project_id)
         return self._gateway_client
 
     # Backward-compatible alias — the auditor module references .gateway

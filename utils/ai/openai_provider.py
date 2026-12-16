@@ -192,17 +192,13 @@ class OpenAIProvider(LLMProvider):
                     )
                 except _OpenAIRateLimitError as exc:  # type: ignore[misc]
                     # Raise the retryable sentinel so retry_with_backoff handles it.
-                    raise LLMRateLimitError(
-                        f"OpenAI rate limit (HTTP 429): {exc}"
-                    ) from exc
+                    raise LLMRateLimitError(f"OpenAI rate limit (HTTP 429): {exc}") from exc
                 except _OpenAITimeoutError as exc:  # type: ignore[misc]
                     raise LLMProviderUnavailableError(
                         f"OpenAI request timed out after {timeout}s: {exc}"
                     ) from exc
                 except _OpenAIConnectionError as exc:  # type: ignore[misc]
-                    raise LLMProviderUnavailableError(
-                        f"OpenAI connection error: {exc}"
-                    ) from exc
+                    raise LLMProviderUnavailableError(f"OpenAI connection error: {exc}") from exc
                 except _OpenAIAuthError as exc:  # type: ignore[misc]
                     raise LLMProviderUnavailableError(
                         f"OpenAI authentication error — check {_API_KEY_ENV_VAR}: {exc}"
@@ -216,9 +212,7 @@ class OpenAIProvider(LLMProvider):
                 try:
                     choices = response.choices
                     if not choices:
-                        raise LLMResponseParseError(
-                            "OpenAI returned a response with no choices."
-                        )
+                        raise LLMResponseParseError("OpenAI returned a response with no choices.")
                     message_content = choices[0].message.content
                     if message_content is None:
                         raise LLMResponseParseError(
@@ -228,9 +222,7 @@ class OpenAIProvider(LLMProvider):
                 except LLMResponseParseError:
                     raise
                 except Exception as exc:
-                    raise LLMResponseParseError(
-                        f"Failed to parse OpenAI response: {exc}"
-                    ) from exc
+                    raise LLMResponseParseError(f"Failed to parse OpenAI response: {exc}") from exc
 
             # Enforce the per-attempt timeout.  TimeoutError is NOT retried.
             try:

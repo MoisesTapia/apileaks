@@ -116,8 +116,7 @@ SCAN_INPUT_SCHEMA: dict[str, Any] = {
         "proxy": {
             "type": "string",
             "description": (
-                "Route all requests through this HTTP proxy "
-                "(e.g. http://127.0.0.1:8080)."
+                "Route all requests through this HTTP proxy (e.g. http://127.0.0.1:8080)."
             ),
         },
         # --- Authentication -------------------------------------------------
@@ -160,8 +159,7 @@ SCAN_INPUT_SCHEMA: dict[str, Any] = {
         "output": {
             "type": "string",
             "description": (
-                "Output filename stem for disk reports "
-                "(saved under reports/ directory)."
+                "Output filename stem for disk reports (saved under reports/ directory)."
             ),
         },
         "ci_mode": {
@@ -264,10 +262,9 @@ def _build_scan_config(params: dict[str, Any]):
     raw_extensions = params.get("extensions") or []
     if raw_extensions:
         from modules.fuzzing.orchestrator import normalize_extensions
+
         config_dict["fuzzing"].setdefault("endpoints", {})
-        config_dict["fuzzing"]["endpoints"]["extensions"] = normalize_extensions(
-            raw_extensions
-        )
+        config_dict["fuzzing"]["endpoints"]["extensions"] = normalize_extensions(raw_extensions)
 
     # --- Rate limit / proxy -------------------------------------------------
     if params.get("rate_limit"):
@@ -312,6 +309,7 @@ async def _scan_handler(params: dict[str, Any]) -> MCPToolResult:
     validation_errors = config_manager.validate_configuration()
     if validation_errors:
         from mcp_server.schemas import MCPToolError
+
         raise MCPToolError(
             f"Scan configuration is invalid: {'; '.join(validation_errors)}",
             error_code="INVALID_CONFIG",
@@ -324,6 +322,7 @@ async def _scan_handler(params: dict[str, Any]) -> MCPToolResult:
         await core.run_scan(target, scope_endpoints=None)
     except Exception as exc:
         from mcp_server.schemas import MCPToolError
+
         raise MCPToolError(
             f"Scan execution failed: {exc}",
             error_code="SCAN_ERROR",
@@ -346,6 +345,7 @@ async def _scan_handler(params: dict[str, Any]) -> MCPToolResult:
                 pass  # already a string
             else:
                 from core.config import Severity
+
                 if isinstance(f.severity, Severity):
                     d["severity"] = f.severity.value
             # datetime → ISO string

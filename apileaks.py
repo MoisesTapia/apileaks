@@ -7,8 +7,6 @@ Enterprise-grade API fuzzing and OWASP testing tool
 import click
 
 from cli.commands.cloud_audit_cmds import cloud_audit_cmd
-from cli.commands.mcp_cmds import mcp_audit_cmd, mcp_server_cmd
-from cli.commands.request_cmd import request_cmd
 from cli.commands.discovery_cmds import (
     DEFAULT_PARAMETER_WORDLIST,  # noqa: F401  re-exported (public surface / tests)
     ScanScopeError,  # noqa: F401  re-exported (public surface / tests)
@@ -26,7 +24,9 @@ from cli.commands.discovery_cmds import (
     select_scope_records,  # noqa: F401  re-exported (public surface / tests)
 )
 from cli.commands.jwt_cmds import jwt
+from cli.commands.mcp_cmds import mcp_audit_cmd, mcp_server_cmd
 from cli.commands.replay_cmds import replay_cmd
+from cli.commands.request_cmd import request_cmd
 from cli.commands.scan_cmds import (
     _emit_deprecation_notice,  # noqa: F401  re-exported (public surface / tests)
     full,

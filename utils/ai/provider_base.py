@@ -201,6 +201,5 @@ def build_llm_provider(config: AIConfig) -> LLMProvider | None:
 
     supported = ("anthropic", "openai", "bedrock")
     raise ValueError(
-        f"Unknown LLM provider {config.provider!r}. "
-        f"Supported values: {', '.join(supported)}"
+        f"Unknown LLM provider {config.provider!r}. Supported values: {', '.join(supported)}"
     )

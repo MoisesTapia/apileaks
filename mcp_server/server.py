@@ -164,6 +164,7 @@ class APILeakMCPServer:
         self._audit_logger: MCPAuditLogger | None = None
         if config.audit_log_path:
             from pathlib import Path as _Path
+
             self._audit_logger = MCPAuditLogger(_Path(config.audit_log_path))
 
         self.registry = MCPToolRegistry(
@@ -568,6 +569,7 @@ class APILeakMCPServer:
         # Derive the default max_execution_seconds from MCPToolSpec's default so
         # the logged value always matches the actual default (Requirement 15.3).
         import dataclasses as _dc
+
         _spec_defaults = {f.name: f.default for f in _dc.fields(MCPToolSpec)}
         default_max_execution_seconds = _spec_defaults.get("max_execution_seconds", 300.0)
 
@@ -575,7 +577,9 @@ class APILeakMCPServer:
             "mcp_server_starting",
             transport=self.transport,
             allow_destructive=self.config.allow_destructive,
-            security_mode="destructive_enabled" if self.config.allow_destructive else "safe_default",
+            security_mode="destructive_enabled"
+            if self.config.allow_destructive
+            else "safe_default",
             tool_manifest_hash=self._tool_manifest_hash,
             rate_limit_per_minute=self.config.rate_limit_per_minute,
             default_max_execution_seconds=default_max_execution_seconds,

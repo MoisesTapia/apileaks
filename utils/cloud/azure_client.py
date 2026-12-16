@@ -99,8 +99,7 @@ class AzureAPIMClient:
             import azure.identity  # noqa: F401 — presence check
         except ImportError as exc:
             raise CredentialResolutionError(
-                "azure-identity is not installed. "
-                "Install it with: pip install apileaks[azure]"
+                "azure-identity is not installed. Install it with: pip install apileaks[azure]"
             ) from exc
 
         if effective_tenant and effective_client and effective_secret:
@@ -232,9 +231,7 @@ class AzureAPIMClient:
 
         Wraps ``ApiManagementClient.product.list_by_service()``.
         """
-        return list(
-            self.client.product.list_by_service(resource_group, service_name)
-        )
+        return list(self.client.product.list_by_service(resource_group, service_name))
 
     # ------------------------------------------------------------------
     # APIs
@@ -277,9 +274,7 @@ class AzureAPIMClient:
             valid value in the current Azure APIM API version).
         """
         try:
-            return self.client.api_policy.get(
-                resource_group, service_name, api_id, policy_id
-            )
+            return self.client.api_policy.get(resource_group, service_name, api_id, policy_id)
         except Exception as exc:  # noqa: BLE001
             # A 404-equivalent means no policy is set for this API.
             logger.debug(
@@ -324,9 +319,7 @@ class AzureAPIMClient:
 
         Wraps ``ApiManagementClient.backend.list_by_service()``.
         """
-        return list(
-            self.client.backend.list_by_service(resource_group, service_name)
-        )
+        return list(self.client.backend.list_by_service(resource_group, service_name))
 
     # ------------------------------------------------------------------
     # CORS configuration
@@ -354,9 +347,7 @@ class AzureAPIMClient:
 
         Wraps ``ApiManagementClient.subscription.list()``.
         """
-        return list(
-            self.client.subscription.list(resource_group, service_name)
-        )
+        return list(self.client.subscription.list(resource_group, service_name))
 
     # ------------------------------------------------------------------
     # IAM bindings (role assignments)
@@ -382,9 +373,7 @@ class AzureAPIMClient:
             f"/resourceGroups/{resource_group}"
             f"/providers/Microsoft.ApiManagement/service/{service_name}"
         )
-        return list(
-            self.authz_client.role_assignments.list_for_scope(resource_scope)
-        )
+        return list(self.authz_client.role_assignments.list_for_scope(resource_scope))
 
     # ------------------------------------------------------------------
     # Read-only helper properties

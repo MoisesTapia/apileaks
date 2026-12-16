@@ -46,6 +46,7 @@ logger = get_logger(__name__)
 # Secret redaction helper
 # ---------------------------------------------------------------------------
 
+
 def _redact(text: str) -> str:
     """Apply ``BOLATestingModule.redact_secrets`` to *text*.
 
@@ -68,7 +69,7 @@ def _redact(text: str) -> str:
         logger.warning(
             "mcp_audit_redaction_unavailable",
             detail="BOLATestingModule.redact_secrets could not be imported; "
-                   "param_hash computed on un-redacted serialisation.",
+            "param_hash computed on un-redacted serialisation.",
         )
         return text
 
@@ -76,6 +77,7 @@ def _redact(text: str) -> str:
 # ---------------------------------------------------------------------------
 # Public utility: compute param_hash
 # ---------------------------------------------------------------------------
+
 
 def compute_param_hash(params: dict[str, Any]) -> str:
     """Return the SHA-256 hex digest of the redacted, serialised *params*.
@@ -105,6 +107,7 @@ def compute_param_hash(params: dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------
 # Data model
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class MCPAuditEntry:

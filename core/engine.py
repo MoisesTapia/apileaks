@@ -108,9 +108,7 @@ def _get_status_code_filter(config):
 
 def _get_hide_status_codes(config):
     """Helper function to get the hidden-status-code denylist from configuration"""
-    if hasattr(config, "http_output") and getattr(
-        config.http_output, "hide_status_codes", None
-    ):
+    if hasattr(config, "http_output") and getattr(config.http_output, "hide_status_codes", None):
         return config.http_output.hide_status_codes
     return None
 
@@ -246,7 +244,7 @@ class APILeakCore:
         self,
         target: str,
         scope_endpoints: list[Any] | None = None,
-        progress_stream: "ToolProgressStream | None" = None,
+        progress_stream: ToolProgressStream | None = None,
     ) -> ScanResults:
         """
         Execute complete APILeak scan with enhanced orchestration

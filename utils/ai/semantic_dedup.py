@@ -459,15 +459,11 @@ class SemanticDeduplicator:
                 )
             else:
                 # Singleton — find the original finding to build a summary.
-                finding = next(
-                    f for f in findings if f.id == member_ids[0]
-                )
+                finding = next(f for f in findings if f.id == member_ids[0])
                 groups.append(
                     FindingGroup(
                         group_id=str(uuid.uuid4()),
-                        root_cause_summary=(
-                            f"{finding.category} ({owasp_cat})"
-                        ),
+                        root_cause_summary=(f"{finding.category} ({owasp_cat})"),
                         member_finding_ids=[finding.id],
                     )
                 )
