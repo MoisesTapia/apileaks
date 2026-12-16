@@ -2,7 +2,7 @@
 title: APILeak — Enterprise API Security Testing
 ---
 
-# APILeak v1.0.0
+# APILeak v1.0.1
 
 <div align="center">
   <img src="assets/logo.png" alt="APILeak Logo" width="400" style="margin: 20px auto; display: block;"/>
@@ -24,6 +24,7 @@ APILeak is a CLI and MCP-based tool for automated penetration testing of REST AP
 - **12 OWASP testing modules** covering the full API Security Top 10 2023 + HPP + spec-driven testing
 - **JWT attack suite** — 8 attack types including none algorithm, weak secret brute-force, algorithm confusion, and key injection
 - **Endpoint and parameter discovery** — directory fuzzing, parameter fuzzing, OpenAPI-aware scanning
+- **Single-request testing plugins** — `req --plugin sqlinjection` and `req --plugin xss` probe individual parameters for SQL injection and reflected XSS
 - **Cloud gateway audits** — AWS API Gateway, Google Cloud API Gateway, Azure APIM
 - **MCP server** — exposes all of the above as tools for AI agents (Claude Desktop, Kiro, custom agents)
 - **AI triage and deduplication** — optional LLM-assisted finding prioritisation (Anthropic, OpenAI, Bedrock)

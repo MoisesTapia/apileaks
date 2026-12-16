@@ -68,79 +68,52 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: "APILeak ${{ github.ref_name }}"
+          generate_release_notes: true
           body: |
-            ## APILeak ${{ github.ref_name }} — MCP Server + AI Integration
+            ## APILeak ${{ github.ref_name }} — Reflected XSS request plugin
 
-            This is the first production-stable release of APILeak, adding a full **Model Context Protocol (MCP) server** that exposes every scan capability as a tool invocable by AI agents (Claude Desktop, Kiro, custom LLM workflows).
+            Point release adding a **reflected-XSS testing plugin** to the
+            `request` command, alongside the existing SQL injection plugin, plus
+            documentation for both on the GitHub Pages site.
 
             ### What's New
 
-            #### MCP Server (`apileaks mcp-server`)
-            - **16+ MCP tools** — every CLI command exposed as a typed, schema-validated MCP tool
-            - **stdio transport** — connect Claude Desktop, Kiro, or any MCP client with a single config line
-            - **HTTP/SSE transport** — persistent server with Bearer token auth and optional TLS
-            - **Destructive Confirmation Gate** — AI cannot execute destructive scans without a human `ConfirmationToken`
-            - **Append-only audit log** — every tool invocation logged as JSON Lines (OWASP MCP08)
-            - **Rate limiting + timeouts** — 60 req/min per client, 300s max per tool (OWASP MCP05)
-            - **Tool manifest hash** — SHA-256 of registered tools logged at startup (OWASP MCP03)
-            - **All 10 OWASP MCP Top 10 controls implemented**
-
-            #### AI Assistance (`apileaks[ai]`)
-            - `--ai-triage` — LLM-powered finding prioritisation (Anthropic / OpenAI / Amazon Bedrock)
-            - `--ai-dedup` — semantic deduplication of overlapping module findings
-            - Graceful degradation — AI errors never fail the scan
-
-            #### Offensive MCP Auditing (`apileaks mcp-audit`)
-            - Tool poisoning detection (hidden prompt instructions in descriptions)
-            - SSRF probing via URL-accepting tools
-            - Missing confirmation gate check on destructive tools
-            - Credential leak detection in tool responses
-
-            #### Docker
-            - **`Dockerfile.mcp`** — dedicated MCP server image (Alpine, non-root, hash-verified deps)
-            - **`docker compose --profile mcp up`** — one command to start the full stack
-            - **`docker compose --profile mcp-audit up`** — security self-audit in Docker
-
-            #### Documentation & GitHub Pages
-            - Full docs site: **https://moisestapia.github.io/apileaks/**
-            - MCP Server Guide, Docker Deployment, AI Providers, Tools Reference, Security docs
-
-            ### Installation
+            #### Reflected XSS plugin (`apileaks req --plugin xss`)
+            - Injects 10 built-in XSS payloads into the target parameter(s)
+            - Flags only responses where the active markup is reflected
+              **unescaped** (verbatim); HTML-encoded echoes (`&lt;…&gt;`) are
+              reported as `encoded`, not as hits
+            - Mirrors the `sqlinjection` plugin UX; supports `--payload-file`
 
             ```bash
-            # MCP server only
-            pip install 'apileaks[mcp]'
-
-            # MCP + AI triage/dedup (Anthropic + OpenAI)
-            pip install 'apileaks[mcp,ai]'
-
-            # MCP + AI + Amazon Bedrock
-            pip install 'apileaks[mcp,ai,aws]'
+            apileaks req GET "https://api.example.com/support/search?query=test" \
+              --plugin xss --parameters query
             ```
 
-            ### Quick Start
+            #### Documentation
+            - New **Security testing plugins (SQLi & XSS)** section in the
+              [request command guide](https://moisestapia.github.io/apileaks/request-command/)
+            - Options reference updated with `--plugin`, `--parameters`,
+              `--payload-file`
+
+            ### Install / Upgrade
 
             ```bash
-            # Connect to Claude Desktop or Kiro (stdio)
-            apileaks mcp-server --transport stdio
-
-            # HTTP server
-            export APILEAKS_MCP_AUTH_TOKEN=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
-            apileaks mcp-server --transport http --port 8080
-
-            # Docker
-            APILEAKS_MCP_AUTH_TOKEN=secret docker compose --profile mcp up
+            pip install --upgrade apileaks
+            # or from source:
+            git clone https://github.com/MoisesTapia/apileaks.git && cd apileaks
+            pip install -e '.[mcp]'
             ```
 
-            ### Security Self-Audit
+            ### Quality gates
+            - ruff 0.9.10 + mypy clean, full test suite green (incl. new XSS
+              plugin tests)
 
-            The MCP server passes its own `apileaks mcp-audit` security check on every release (dogfooding). Results are attached as a workflow artifact.
-
-            See the full [MCP Security documentation](https://moisestapia.github.io/apileaks/mcp_server_security/) for OWASP MCP Top 10 control details.
+            See [`CHANGELOG.md`](https://github.com/MoisesTapia/apileaks/blob/main/CHANGELOG.md) for details.
 
             ---
 
-            **Full Changelog**: https://github.com/${{ github.repository }}/compare/v0.3.0...${{ github.ref_name }}
+            **Full Changelog**: https://github.com/${{ github.repository }}/compare/v1.0.0...${{ github.ref_name }}
           draft: false
           prerelease: false
 
