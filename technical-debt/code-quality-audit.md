@@ -18,7 +18,7 @@
 | XXE latente en parseo XML (import_sources + ci-cd) | ✅ Resuelto — `defusedxml` (verificado: bloquea entidades externas) |
 | #3 Monolito del entrypoint / funciones > 200 líneas | ✅ Resuelto — descomposición completa a `cli/` (ver `refactor-plan.md`); `apileaks.py` 8334 → 281 LOC |
 | #8 `print()` en producción (33) | ✅ Resuelto — 27 migrados a `click.echo`; 6 en el healthcheck standalone se conservan a propósito |
-| #9 Uso extendido de `Any` (206) | ✅ Resuelto — `mypy` configurado con baseline (gate verde, ver abajo); el uso de `Any` restante sigue siendo mayormente legítimo |
+| #9 Uso extendido de `Any` (206) | ✅ Resuelto — `mypy` configurado, **baseline a cero** (2026-12-16, ver #17); el uso de `Any` restante sigue siendo mayormente legítimo |
 | #6-#7 (tipado legacy, formato) | ✅ Resueltos vía ruff |
 | **#10 `boto3` no declarado como dependencia** (hallado 2026-10-02) | ✅ Resuelto — extra `aws` en `pyproject.toml` + `tests/test_aws_security_hub.py` usa `pytest.importorskip("boto3")` |
 | **#11 `mypy` sin configurar / sin gate en CI** (hallado 2026-10-02) | ✅ Resuelto — `[tool.mypy]` con gate verde (`Success: no issues found in 79 source files`), job `mypy` añadido a `.github/workflows/code-quality.yml` |
@@ -37,7 +37,14 @@
 
 **Estado tras remediación (2026-10-02):** plenamente mantenible. El gate de CI está **verde** (`ruff` + `mypy`), se eliminó el código muerto duplicado, se acotó el manejo de errores silencioso, se reparó el XXE, el monolito `apileaks.py` se descompuso por completo (8334 → 281 LOC, ver `refactor-plan.md`), y se cerraron los dos últimos huecos encontrados en la revisión de 2026-10-02: la dependencia `boto3` no declarada y la ausencia de un gate de `mypy`.
 
-Conclusión: no queda deuda técnica abierta de las identificadas en esta auditoría. Los dos ítems que quedaban en progreso o sin acción (descomposición del monolito, `mypy`) se cerraron; lo único que persiste es trabajo incremental de bajo riesgo ya anotado explícitamente (reducir la lista de módulos exentos del baseline de `mypy` a medida que se tipan correctamente).
+Conclusión: no queda deuda técnica abierta de las identificadas en esta auditoría. Los dos ítems que quedaban en progreso o sin acción (descomposición del monolito, `mypy`) se cerraron, y el **baseline de `mypy` se redujo a cero** (2026-12-16, ver #17): el gate ahora cubre el 100% del código sin ningún módulo exento.
+
+#### #17. Baseline de `mypy` a cero + fix de tipo real en `core/logging.py` (2026-12-16)
+Último hueco del baseline cerrado. Dos cambios, ambos sin cambio de comportamiento (verificado: la suite da el mismo resultado que en `main` limpio; los 8 fallos restantes son preexistentes y dependen de `boto3`/versiones, ajenos a esto):
+- **`utils.jwt_utils` fuera del baseline:** se retiró la exención `ignore_errors = true` del módulo completo y se sustituyó por **8 `# type: ignore[...]` puntuales y comentados** en las líneas exactas (243, 305, 377, 620, 625, 801, 866). Son los dos falsos positivos ya verificados (#16): stubs de `cryptography` marcando `hashes.*`/`ec.*` concretas como abstractas (`[abstract]`), y dispatch multi-algoritmo con tipos estructuralmente equivalentes (`[assignment]`). Ventaja sobre la exención de módulo: ahora mypy **sí** caza errores de tipo *nuevos* en `jwt_utils`.
+- **`core/logging.py` (bug de tipo real):** la lista `processors` se infería como `list[object]` (procesadores heterogéneos), incompatible con `structlog.configure(processors=...)`. Se anotó `processors: list[structlog.typing.Processor]`. Era un error que el gate reportaba en `main`.
+
+**Verificación:** `mypy --config-file pyproject.toml apileaks.py cli core modules utils` → **`Success: no issues found in 110 source files`**, con `[[tool.mypy.overrides]]` ya **sin ningún módulo** exento.
 
 ---
 

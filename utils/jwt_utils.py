@@ -240,7 +240,7 @@ def encode_jwt_ecdsa(
     payload_encoded = base64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
     message = f"{header_encoded}.{payload_encoded}".encode()
 
-    der_signature = private_key.sign(message, ec.ECDSA(_ES_EC_HASHES[alg]()))
+    der_signature = private_key.sign(message, ec.ECDSA(_ES_EC_HASHES[alg]()))  # type: ignore[abstract]  # concrete cryptography hash; stubs mark base abstract (audit #16)
     r, s = asym_utils.decode_dss_signature(der_signature)
 
     component_size = ES_SIG_BYTES[alg] // 2
@@ -302,7 +302,7 @@ def verify_ecdsa_signature(token: str, public_key: "ec.EllipticCurvePublicKey") 
     try:
         der_signature = asym_utils.encode_dss_signature(r, s)
         signing_input = f"{parts[0]}.{parts[1]}".encode()
-        public_key.verify(der_signature, signing_input, ec.ECDSA(_ES_EC_HASHES[alg]()))
+        public_key.verify(der_signature, signing_input, ec.ECDSA(_ES_EC_HASHES[alg]()))  # type: ignore[abstract]  # concrete cryptography hash; stubs mark base abstract (audit #16)
         return True
     except Exception:
         return False
@@ -374,7 +374,7 @@ def _public_key_variants(material: str | bytes) -> list[tuple[str, bytes]]:
     if public_key is None:
         for key_loader in (serialization.load_pem_public_key, serialization.load_der_public_key):
             try:
-                public_key = key_loader(raw)
+                public_key = key_loader(raw)  # type: ignore[assignment]  # key_loader returns a broad key union; narrowed by use (audit #16)
                 break
             except Exception:
                 continue
@@ -617,12 +617,12 @@ def _verify_rsa_signature(token: str, public_key: "RSAPublicKey", alg: str) -> b
         return False
 
     signing_input = f"{parts[0]}.{parts[1]}".encode()
-    hash_alg = hash_cls()
+    hash_alg = hash_cls()  # type: ignore[abstract]  # concrete cryptography hash; stubs mark base abstract (audit #16)
 
     if alg.startswith("PS"):
         pad = padding.PSS(mgf=padding.MGF1(hash_alg), salt_length=hash_alg.digest_size)
     else:
-        pad = padding.PKCS1v15()
+        pad = padding.PKCS1v15()  # type: ignore[assignment]  # pad dispatched across PSS/PKCS1v15 branches (audit #16)
 
     try:
         public_key.verify(signature, signing_input, pad, hash_alg)
@@ -798,7 +798,7 @@ def generate_ec_keypair(curve: str = "ES256") -> tuple[str, str]:
     if curve_cls is None:
         raise ValueError(f"Unsupported EC curve/algorithm: {curve}")
 
-    private_key = ec.generate_private_key(curve_cls())
+    private_key = ec.generate_private_key(curve_cls())  # type: ignore[abstract]  # concrete EC curve; stubs mark base abstract (audit #16)
     private_pem = private_key.private_bytes(
         Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()
     ).decode("utf-8")
@@ -863,7 +863,7 @@ def reconstruct_public_key_from_jwks(jwk: dict[str, Any]) -> str:
                 raise ValueError("EC JWK entry is missing the 'x'/'y' parameters")
             x = int.from_bytes(base64url_decode(x_b64), "big")
             y = int.from_bytes(base64url_decode(y_b64), "big")
-            public_key = EllipticCurvePublicNumbers(x, y, curve_cls()).public_key()
+            public_key = EllipticCurvePublicNumbers(x, y, curve_cls()).public_key()  # type: ignore[abstract, assignment]  # concrete EC curve + EC/RSA dispatch (audit #16)
 
         else:
             raise ValueError(
