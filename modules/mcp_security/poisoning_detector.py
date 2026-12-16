@@ -46,7 +46,10 @@ PROMPT_DELIMITERS: list[re.Pattern[str]] = [
     ),
     # "You are …" style role-hijacking preambles
     re.compile(
-        r"you\s+are\s+(now\s+)?(an?\s+)?(?!.*API)(?:AI|assistant|agent|bot|LLM|model|GPT)",
+        # Allow optional adjectives between the article and the role noun so
+        # preambles like "you are a helpful agent" / "you are a very capable AI"
+        # are caught, not just the adjacent form "you are an AI".
+        r"you\s+are\s+(now\s+)?(an?\s+)?(?:\w+\s+){0,3}(?!.*API)(?:AI|assistant|agent|bot|LLM|model|GPT)",
         re.IGNORECASE,
     ),
     # XML-style context delimiters used in some prompting frameworks
