@@ -79,12 +79,30 @@ EXPECTED_AUTH_OPTIONS = [
     ("extra_ip_headers", "--extra-ip-headers", False, True, ()),
     ("timing_samples", "--timing-samples", False, False, None),
     ("timing_threshold", "--timing-threshold", False, False, None),
+    # Password spraying / brute-force + OTP brute-force probes (PRs #10, #11).
+    ("login_endpoint", "--login-endpoint", False, False, None),
+    ("login_method", "--login-method", False, False, None),
+    ("login_send_mode", "--login-send-mode", False, False, None),
+    ("brute_username", "--brute-username", False, False, None),
+    ("passwords_wordlist", "--passwords-wordlist", False, False, None),
+    ("brute_batch_size", "--brute-batch-size", False, False, None),
+    ("no_discovery", "--no-discovery", True, False, False),
+    ("success_match", "--success-match", False, False, None),
+    ("failure_match", "--failure-match", False, False, None),
+    ("success_status", "--success-status", False, False, None),
+    ("otp_success_match", "--otp-success-match", False, False, None),
+    ("otp_failure_match", "--otp-failure-match", False, False, None),
+    ("otp_filter_size", "--otp-filter-size", False, False, None),
+    ("otp_extra_field", "--otp-extra-field", False, True, ()),
+    ("otp_exhaustive", "--otp-exhaustive", True, False, False),
 ]
 
 # Options that Click parses as integers (``type=int``).
 INT_TYPED_AUTH_PARAMS = {
     "auth_rate_limit_attempts",
     "auth_revocation_race_requests",
+    "brute_batch_size",
+    "otp_filter_size",
 }
 
 

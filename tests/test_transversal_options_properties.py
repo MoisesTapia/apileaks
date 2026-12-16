@@ -67,6 +67,9 @@ EXPECTED_PARAM_NAMES = [
     "extensions",
     "recursion_status",
     "recursion_type",
+    # HTTP request-log hide filters (PR #10).
+    "hide_status",
+    "hide_errors",
 ]
 
 
