@@ -154,10 +154,15 @@ def test_sigterm_triggers_shutdown() -> None:
         # Deliver SIGTERM to ourselves.
         os.kill(os.getpid(), signal.SIGTERM)
 
-        # Give the event loop one cycle to process the signal.
-        await asyncio.sleep(0)
-        # Another cycle in case the task was just scheduled.
-        await asyncio.sleep(0)
+        # Wait for the signal to propagate: the POSIX add_signal_handler path
+        # needs the loop to read the wakeup fd, schedule shutdown() as a task,
+        # and run it. The exact number of loop iterations that takes is not
+        # contractual, so wait on the event with a short timeout rather than
+        # assuming a fixed number of `sleep(0)` cycles (which was flaky).
+        try:
+            await asyncio.wait_for(server._shutdown_event.wait(), timeout=2.0)
+        except asyncio.TimeoutError:
+            pass
 
         assert server._shutdown_event.is_set(), (
             "SIGTERM must trigger shutdown and set _shutdown_event"
