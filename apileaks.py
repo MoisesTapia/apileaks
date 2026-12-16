@@ -97,7 +97,7 @@ from utils.jwt_attack_engine import JWTAttackEngine  # noqa: F401  re-exported (
 @click.option("--no-banner", is_flag=True, help="Suppress banner output")
 @click.pass_context
 def cli(ctx, no_banner):
-    """APILeak v1.0.0 — Enterprise API Security Testing Tool
+    """APILeak v1.0.1 — Enterprise API Security Testing Tool
 
     \b
     Full OWASP API Security Top 10 2023 coverage, JWT attack suite,

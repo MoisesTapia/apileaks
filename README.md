@@ -1,10 +1,10 @@
-# APILeak v1.0.0
+# APILeak v1.0.1
 
 <div align="center">
   <img src="images/apileaks_logo.png" alt="APILeak Logo" width="500"/>
 </div>
 
-## APILeak v1.0.0 — Enterprise API Security Testing Tool
+## APILeak v1.0.1 — Enterprise API Security Testing Tool
 
 **Enterprise-grade API security testing tool with full OWASP API Security Top 10 2023 coverage, JWT attack suite, cloud gateway auditing, and an MCP server that lets AI agents run scans via natural language.**
 
@@ -55,7 +55,7 @@ apileaks --help
 
 ## 🤖 MCP Server — AI Agent Integration
 
-APILeak v1.0.0 exposes every scan capability as an MCP tool. Connect Claude Desktop, Kiro, or any MCP-compatible AI agent and run full API security tests via natural language.
+APILeak v1.0.1 exposes every scan capability as an MCP tool. Connect Claude Desktop, Kiro, or any MCP-compatible AI agent and run full API security tests via natural language.
 
 ### Connect Claude Desktop (stdio — 1 config line)
 

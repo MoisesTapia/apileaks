@@ -17,10 +17,11 @@
 9. [Coloured output explained](#coloured-output-explained)
 10. [Scripting and piping](#scripting-and-piping)
 11. [Secret scanning (`--scan-response`)](#secret-scanning)
-12. [Save for later replay](#save-for-later-replay)
-13. [JSON output mode](#json-output-mode)
-14. [CI / exit codes](#ci--exit-codes)
-15. [Full options reference](#full-options-reference)
+12. [Security testing plugins — SQLi & XSS](#security-testing-plugins)
+13. [Save for later replay](#save-for-later-replay)
+14. [JSON output mode](#json-output-mode)
+15. [CI / exit codes](#ci--exit-codes)
+16. [Full options reference](#full-options-reference)
 
 ---
 
@@ -65,6 +66,14 @@ apileaks req GET https://api.example.com/token --quiet | jq .access_token
 
 # Scan response for leaked credentials
 apileaks req GET https://api.example.com/config --scan-response
+
+# SQL injection plugin — probe the `q` parameter
+apileaks req GET "https://api.example.com/search?q=test" \
+  --plugin sqlinjection --parameters q
+
+# Reflected XSS plugin — probe the `query` parameter
+apileaks req GET "https://api.example.com/support/search?query=test" \
+  --plugin xss --parameters query
 
 # Delete
 apileaks req DELETE https://api.example.com/users/42 --jwt eyJhbGci...
@@ -411,6 +420,94 @@ apileaks req GET https://api.example.com/config \
 
 ---
 
+## Security testing plugins
+
+After sending the initial request, `req` can run a **testing plugin** against one or more
+parameters. A plugin replays the request with a battery of payloads and reports anomalies.
+Two plugins are built in:
+
+| Plugin | What it tests | Detection |
+|--------|---------------|-----------|
+| `sqlinjection` | SQL injection (boolean / UNION / error / time-based) | DB error signatures + response-size/status anomalies vs. baseline |
+| `xss` | Reflected cross-site scripting | active markup reflected **unescaped** (verbatim) in the response |
+
+Both require `--parameters` naming which parameter(s) to inject (comma-separated). The
+value you pass in the URL/body is only the baseline; the plugin substitutes its payloads.
+
+### SQL injection (`--plugin sqlinjection`)
+
+```bash
+apileaks req GET "https://api.example.com/search?q=test" \
+  --plugin sqlinjection --parameters q
+
+# Multiple parameters, routed through Burp
+apileaks req GET "https://api.example.com/search?q=test&id=1" \
+  --plugin sqlinjection --parameters q,id --proxy http://127.0.0.1:8080
+```
+
+Example output (truncated):
+
+```
+  SQL INJECTION PLUGIN
+  Parameters: q
+  Payloads:   19 (built-in)
+PARAM   PAYLOAD                       STATUS  LEN   DIFF  RESULT
+  q     OR true (single quote)        200     506   +467  POSSIBLE HIT ⚠
+  q     admin comment bypass          200     188   +149  POSSIBLE HIT ⚠
+  q     MySQL extractvalue            500     181   +142  ANOMALY
+  ⚠  6 potential SQLi finding(s) detected
+```
+
+- **POSSIBLE HIT** — a DB error signature matched, or the response changed size
+  significantly without a 5xx (e.g. `' OR '1'='1` returning many more rows).
+- **ANOMALY** — the status code changed vs. baseline (e.g. a malformed query → 500); a
+  softer signal surfaced for manual review.
+
+### Reflected XSS (`--plugin xss`)
+
+```bash
+apileaks req GET "https://api.example.com/support/search?query=test" \
+  --plugin xss --parameters query
+
+# Inject into a JSON body field
+apileaks req POST https://api.example.com/comments \
+  --json '{"comment":"test"}' --plugin xss --parameters comment
+```
+
+Example output (truncated):
+
+```
+  REFLECTED XSS PLUGIN
+  Parameters: query
+  Payloads:   10 (built-in)
+PARAM   PAYLOAD                       STATUS  LEN   DIFF  RESULT
+  query  classic script tag           200     283   +21   REFLECTED ⚠
+  query  attribute break-out + script 200     285   +23   REFLECTED ⚠
+  query  img onerror handler          200     286   +24   REFLECTED ⚠
+  ⚠  10 reflected XSS finding(s) detected
+```
+
+- **REFLECTED** — the payload's active markup appears verbatim in the response, so it was
+  not neutralised (exploitable reflected XSS).
+- **encoded** — the payload text is echoed but the angle brackets were HTML-encoded
+  (`&lt;…&gt;`); reported as safe, not a hit.
+- **ok** — the payload was not reflected.
+
+> Stored/DOM-based XSS is not covered by the reflection check — review those sinks
+> manually. The XSS plugin only confirms **reflected** injection.
+
+### Custom payloads (`--payload-file`)
+
+Replace the built-in payloads with your own list (one per line, `#` for comments; JSON
+array or `[{"payload":"…","label":"…"}]` objects also supported):
+
+```bash
+apileaks req GET "https://api.example.com/search?q=test" \
+  --plugin sqlinjection --parameters q --payload-file my-sqli.txt
+```
+
+---
+
 ## Save for later replay
 
 `--save-session` appends the request/response to a JSON session file compatible with `apileaks replay`:
@@ -521,6 +618,11 @@ Output options:
   -o, --output [text|json]   Output format: text (coloured dump) or json [default: text]
   --scan-response            Scan response for leaked secrets/credentials
   --save-session FILE        Append request/response to a replay session file
+
+Testing plugins:
+  --plugin [sqlinjection|xss]   Run a testing plugin after the initial request
+  --parameters PARAM[,PARAM]    Parameter(s) to inject with --plugin (required)
+  --payload-file FILE           Custom payloads (replaces the built-in list)
 
 Control options:
   --fail-on-error            Exit 1 on HTTP 4xx or 5xx response
