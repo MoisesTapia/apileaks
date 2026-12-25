@@ -30,10 +30,17 @@ jobs:
         run: pip install pip-audit
 
       - name: Run pip-audit
+        # Accepted CVEs are ignored here and documented in
+        # technical-debt/accepted-cves.md (orjson PYSEC-2026-4403..4406 — no
+        # fixed release exists yet). Review when a patched orjson ships.
         run: |
           pip-audit \
             --requirement requirements.txt \
-            --progress-spinner off
+            --progress-spinner off \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
 
   safety:
     name: Safety (PyUp DB)

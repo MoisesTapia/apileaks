@@ -106,8 +106,15 @@ jobs:
       # Uses hash-verified requirements-mcp.txt (generated via pip-compile
       # --generate-hashes). pip-audit exits non-zero on any CVE, which
       # causes the pipeline to fail. (Requirement 13.2 / OWASP MCP04)
+      # Accepted CVEs are documented in technical-debt/accepted-cves.md
+      # (orjson PYSEC-2026-4403..4406 — no fixed release yet).
       - name: Audit [mcp] extra — hash-verified (requirements-mcp.txt)
-        run: pip-audit -r requirements-mcp.txt
+        run: |
+          pip-audit -r requirements-mcp.txt \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
 
       # For the [ai] extra there is no pre-compiled lockfile, so install
       # into the current environment and then let pip-audit scan what landed.
@@ -117,4 +124,9 @@ jobs:
         run: pip install -e ".[ai]"
 
       - name: Audit [ai] extra — installed environment
-        run: pip-audit
+        run: |
+          pip-audit \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
