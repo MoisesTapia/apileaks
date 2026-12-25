@@ -76,7 +76,10 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        # The suite includes tests/mcp_server/* (import `mcp`) and AI-provider
+        # tests, so the mcp/ai/aws extras must be installed or pytest errors at
+        # collection. `dev` brings the test tooling.
+        run: pip install -e ".[dev,mcp,ai,aws]"
 
       - name: Run tests
         run: python -m pytest tests/ -q
