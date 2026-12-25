@@ -27,8 +27,8 @@ Comprehensive guide for developers working on APILeak, including architecture, d
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/apileak.git
-cd apileak
+git clone https://github.com/MoisesTapia/apileaks.git
+cd apileaks
 
 # Set up development environment
 make setup-dev

@@ -96,13 +96,15 @@ jobs:
             - Options reference updated with `--plugin`, `--parameters`,
               `--payload-file`
 
-            ### Install / Upgrade
+            ### Install
+
+            APILeak is not on PyPI yet — install from source (editable):
 
             ```bash
-            pip install --upgrade apileaks
-            # or from source:
             git clone https://github.com/MoisesTapia/apileaks.git && cd apileaks
             pip install -e '.[mcp]'
+            # run from the repo directory:
+            apileaks --help
             ```
 
             ### Quality gates

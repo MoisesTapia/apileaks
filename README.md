@@ -35,16 +35,17 @@
 
 ## 🚀 Quick Start
 
-```bash
-# Install
-pip install 'apileaks[mcp,ai]'
+> **Install:** APILeak is not on PyPI yet — install from source. The editable
+> install (`pip install -e .`) provides the `apileaks` command; run it from the
+> cloned repository directory.
 
-# Or from source
+```bash
+# Install from source
 git clone https://github.com/MoisesTapia/apileaks.git
 cd apileaks
 pip install -e '.[mcp,ai]'
 
-# Run a scan
+# Run a scan (from the repo directory)
 apileaks scan --target https://api.example.com
 
 # See all commands
@@ -352,15 +353,18 @@ See [Docker Deployment Guide](https://moisestapia.github.io/apileaks/mcp-docker/
 | `apileaks[azure]` | azure-identity, azure-mgmt | Azure cloud audit |
 | `apileaks[dev]` | pytest, hypothesis, ruff, mypy | Development |
 
+Install extras from a clone of the repo with an editable install (PyPI package
+coming soon):
+
 ```bash
 # Minimal (scanner only)
-pip install apileaks
+pip install -e .
 
 # MCP + AI
-pip install 'apileaks[mcp,ai]'
+pip install -e '.[mcp,ai]'
 
 # Everything
-pip install 'apileaks[mcp,ai,aws,gcp,azure]'
+pip install -e '.[mcp,ai,aws,gcp,azure]'
 ```
 
 ---

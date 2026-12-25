@@ -38,8 +38,8 @@ The fastest way to get APILeak running:
 
 ```bash
 # Clone repository
-git clone https://github.com/your-org/apileak.git
-cd apileak
+git clone https://github.com/MoisesTapia/apileaks.git
+cd apileaks
 
 # Automatic setup (recommended)
 make setup-dev
@@ -59,8 +59,8 @@ This method provides isolation and is recommended for most users.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-org/apileak.git
-cd apileak
+git clone https://github.com/MoisesTapia/apileaks.git
+cd apileaks
 
 # 2. Create virtual environment
 python3.11 -m venv venv
@@ -82,8 +82,8 @@ python apileaks.py --help
 
 ```cmd
 # 1. Clone the repository
-git clone https://github.com/your-org/apileak.git
-cd apileak
+git clone https://github.com/MoisesTapia/apileaks.git
+cd apileaks
 
 # 2. Create virtual environment
 python -m venv venv
@@ -137,11 +137,11 @@ For contributors and developers who want to modify APILeak:
 
 ```bash
 # Fork the repository on GitHub, then:
-git clone https://github.com/YOUR_USERNAME/apileak.git
-cd apileak
+git clone https://github.com/YOUR_USERNAME/apileaks.git
+cd apileaks
 
 # Add upstream remote
-git remote add upstream https://github.com/ORIGINAL_OWNER/apileak.git
+git remote add upstream https://github.com/MoisesTapia/apileaks.git
 ```
 
 ### 2. Development Environment
@@ -209,17 +209,17 @@ Docker provides complete isolation and consistent environments across platforms.
 
 ```bash
 # Clone repository
-git clone https://github.com/your-org/apileak.git
-cd apileak
+git clone https://github.com/MoisesTapia/apileaks.git
+cd apileaks
 
 # Build Docker image
-docker build -t apileak:latest .
+docker build -t apileaks:latest .
 
 # Run APILeak in Docker
 docker run --rm \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest \
+  apileaks:latest \
   --config config/sample_config.yaml \
   --target https://httpbin.org
 ```
@@ -231,14 +231,14 @@ docker run --rm \
 docker-compose build
 
 # Run scan
-docker-compose run --rm apileak \
+docker-compose run --rm apileaks \
   --config config/sample_config.yaml \
   --target https://api.example.com
 
 # Run with custom configuration
 docker-compose run --rm \
   -v /path/to/your/config:/app/config \
-  apileak \
+  apileaks \
   --config config/your_config.yaml
 ```
 
@@ -250,7 +250,7 @@ Create a `docker-compose.yml` for your environment:
 version: '3.8'
 
 services:
-  apileak:
+  apileaks:
     build: .
     volumes:
       - ./config:/app/config
@@ -259,10 +259,10 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
     networks:
-      - apileak-network
+      - apileaks-network
 
 networks:
-  apileak-network:
+  apileaks-network:
     driver: bridge
 ```
 
@@ -270,21 +270,21 @@ networks:
 
 ```bash
 # Use specific tags in production
-docker build -t apileak:v1.0.0 .
+docker build -t apileaks:v1.0.1 .
 
 # Run with resource limits
 docker run --rm \
   --memory=1g \
   --cpus=1.0 \
   -v $(pwd)/config:/app/config \
-  apileak:v1.0.0
+  apileaks:v1.0.1
 
 # Run in detached mode for long scans
 docker run -d \
-  --name apileak-scan \
+  --name apileaks-scan \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileak:v1.0.0 \
+  apileaks:v1.0.1 \
   --config config/production_config.yaml
 ```
 
@@ -299,7 +299,7 @@ After installation, verify APILeak works correctly:
 python apileaks.py --help
 
 # Should show:
-# APILeak v1.0.0 - Enterprise API Fuzzing Tool
+# APILeak v1.0.1 — Enterprise API Security Testing Tool
 # Usage: apileaks.py [OPTIONS]
 ```
 
@@ -399,7 +399,7 @@ virtualenv venv
 pip install --user -r requirements.txt
 
 # Fix permissions (Linux/macOS)
-sudo chown -R $USER:$USER /path/to/apileak
+sudo chown -R $USER:$USER /path/to/apileaks
 
 # Run with sudo (not recommended)
 sudo pip install -r requirements.txt
@@ -450,7 +450,7 @@ docker --version
 docker info
 
 # Build with verbose output
-docker build --no-cache -t apileak:latest .
+docker build --no-cache -t apileaks:latest .
 
 # Check for permission issues (Linux)
 sudo usermod -aG docker $USER
@@ -502,7 +502,7 @@ sudo yum install python3.11-devel openssl-devel libffi-devel
 
 If you encounter issues not covered here:
 
-1. **Check existing issues**: Search [GitHub Issues](https://github.com/your-org/apileak/issues)
+1. **Check existing issues**: Search [GitHub Issues](https://github.com/MoisesTapia/apileaks/issues)
 2. **Create new issue**: Include:
    - Operating system and version
    - Python version

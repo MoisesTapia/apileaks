@@ -60,20 +60,11 @@ AI Agent (Claude / Kiro / custom)
 
 ## Installation
 
-### Option A — pip (recommended)
+!!! note "Not on PyPI yet"
+    APILeak is not published to PyPI. Install from source with an editable
+    install — this provides the `apileaks` command (run it from the cloned repo).
 
-```bash
-# MCP server only
-pip install 'apileaks[mcp]'
-
-# MCP server + AI triage/dedup features
-pip install 'apileaks[mcp,ai]'
-
-# MCP server + AI + Amazon Bedrock support
-pip install 'apileaks[mcp,ai,aws]'
-```
-
-### Option B — from source
+### From source
 
 ```bash
 git clone https://github.com/MoisesTapia/apileaks.git
@@ -679,9 +670,9 @@ export AWS_DEFAULT_REGION=us-east-1
 ## Troubleshooting
 
 ### `ImportError: No module named 'mcp'`
-The MCP extra is not installed:
+The MCP extra is not installed (from the cloned repo):
 ```bash
-pip install 'apileaks[mcp]'
+pip install -e '.[mcp]'
 ```
 
 ### `HTTP transport requires an authentication token`
@@ -713,7 +704,7 @@ apileaks mcp-server --audit-log /var/log/apileaks/mcp-audit.jsonl ...
 ### Self-audit fails with HIGH findings
 Run the audit locally and inspect the report:
 ```bash
-pip install 'apileaks[mcp]'
+pip install -e '.[mcp]'
 apileaks mcp-audit \
   --target "apileaks mcp-server --transport stdio" \
   --output json

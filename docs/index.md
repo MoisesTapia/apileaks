@@ -33,23 +33,9 @@ APILeak is a CLI and MCP-based tool for automated penetration testing of REST AP
 
 ## 5-Minute Quick Start
 
-=== "pip"
-
-    ```bash
-    pip install 'apileaks[mcp]'
-    apileaks scan --target https://api.example.com
-    ```
-
-=== "Docker"
-
-    ```bash
-    # Pull or build
-    docker build -f Dockerfile.mcp -t apileak-mcp:latest .
-
-    # Run a scan
-    docker run --rm apileak-mcp:latest \
-      python apileaks.py scan --target https://api.example.com
-    ```
+!!! note "Not on PyPI yet"
+    APILeak is not published to PyPI. Install from source (below) — the editable
+    install provides the `apileaks` command; run it from the cloned repo.
 
 === "From source"
 
@@ -58,6 +44,17 @@ APILeak is a CLI and MCP-based tool for automated penetration testing of REST AP
     cd apileaks
     pip install -e '.[mcp,ai]'
     apileaks scan --target https://api.example.com
+    ```
+
+=== "Docker"
+
+    ```bash
+    # Build the MCP image
+    docker build -f Dockerfile.mcp -t apileaks-mcp:latest .
+
+    # Run a scan
+    docker run --rm apileaks-mcp:latest \
+      python apileaks.py scan --target https://api.example.com
     ```
 
 ---

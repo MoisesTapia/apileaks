@@ -625,7 +625,7 @@ All ten OWASP API Security Top 10 2023 modules are fully implemented and registe
 
 ### Report Issues
 - **Troubleshooting:** First check the [Troubleshooting Guide](troubleshooting-guide.md)
-- **GitHub Issues:** [APILeak Issues](https://github.com/your-org/apileak/issues)
+- **GitHub Issues:** [APILeak Issues](https://github.com/MoisesTapia/apileaks/issues)
 - **Documentation:** [APILeak Docs](https://docs.apileak.com)
 
 ---

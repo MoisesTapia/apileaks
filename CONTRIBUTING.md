@@ -54,11 +54,11 @@ We welcome contributions in these areas:
 
 ```bash
 # Fork the repository on GitHub, then clone your fork
-git clone https://github.com/YOUR_USERNAME/apileak.git
-cd apileak
+git clone https://github.com/YOUR_USERNAME/apileaks.git
+cd apileaks
 
 # Add upstream remote
-git remote add upstream https://github.com/ORIGINAL_OWNER/apileak.git
+git remote add upstream https://github.com/MoisesTapia/apileaks.git
 ```
 
 ### 2. Set Up Development Environment

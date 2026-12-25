@@ -114,9 +114,10 @@ dev = [
 apileaks = "apileaks:cli"
 
 [project.urls]
-Homepage = "https://github.com/apileak/owasp-enhancement"
-Repository = "https://github.com/apileak/owasp-enhancement"
-"Bug Tracker" = "https://github.com/apileak/owasp-enhancement/issues"
+Homepage = "https://github.com/MoisesTapia/apileaks"
+Repository = "https://github.com/MoisesTapia/apileaks"
+Documentation = "https://moisestapia.github.io/apileaks/"
+"Bug Tracker" = "https://github.com/MoisesTapia/apileaks/issues"
 
 [tool.ruff]
 target-version = "py311"
@@ -176,6 +177,14 @@ exclude = '''(?x)(
 # with precise per-line `# type: ignore[...]` comments in utils/jwt_utils.py
 # instead of a whole-module exemption — so new type errors there are still caught.
 # Do NOT add modules here without an individually verified, documented rationale.
+
+[tool.setuptools]
+# `apileaks.py` is a top-level single-file module (not a package), so it must
+# be declared explicitly — `packages.find` only discovers packages (dirs with
+# __init__.py). Without this, the `apileaks = "apileaks:cli"` console script and
+# `import apileaks` break on any install, including editable (`pip install -e .`,
+# used by `make setup-dev`).
+py-modules = ["apileaks"]
 
 [tool.setuptools.packages.find]
 # Incluye los paquetes Python (cli, core, modules, utils, mcp_server)

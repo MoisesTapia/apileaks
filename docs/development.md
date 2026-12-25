@@ -26,11 +26,11 @@ Before setting up the development environment, ensure you have the following ins
 
 ```bash
 # Fork the repository on GitHub first, then clone your fork
-git clone https://github.com/YOUR_USERNAME/apileak.git
-cd apileak
+git clone https://github.com/YOUR_USERNAME/apileaks.git
+cd apileaks
 
 # Add upstream remote for syncing
-git remote add upstream https://github.com/original-org/apileak.git
+git remote add upstream https://github.com/MoisesTapia/apileaks.git
 ```
 
 ### 2. Environment Setup

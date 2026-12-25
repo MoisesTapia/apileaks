@@ -543,8 +543,8 @@ docker run --rm apileak:latest dir --target https://api.example.com --help
 ### Build from Source
 ```bash
 # Clone repository
-git clone https://github.com/your-org/apileak.git
-cd apileak
+git clone https://github.com/MoisesTapia/apileaks.git
+cd apileaks
 
 # Build Docker image
 docker build -t apileak:latest .

@@ -56,12 +56,14 @@ The AI assistance layer is **entirely optional** and **completely non-blocking**
 
 ## Installing the AI extra
 
+APILeak is not on PyPI yet — install from a clone of the repo (editable):
+
 ```bash
 # Anthropic + OpenAI providers
-pip install 'apileaks[mcp,ai]'
+pip install -e '.[mcp,ai]'
 
 # All providers (including Amazon Bedrock via boto3)
-pip install 'apileaks[mcp,ai,aws]'
+pip install -e '.[mcp,ai,aws]'
 ```
 
 Verify:
@@ -165,7 +167,7 @@ Amazon Bedrock lets you use Claude and other foundation models within your AWS V
 
 - An AWS account with Bedrock access enabled in your region.
 - Model access granted in the AWS Bedrock console (Models → Request access).
-- `boto3` installed (`pip install 'apileaks[ai,aws]'`).
+- `boto3` installed (`pip install -e '.[ai,aws]'` from the repo).
 
 ### 2. Set up AWS credentials
 
@@ -398,9 +400,9 @@ They are **never** stored in `apileaks.yaml`, scan reports, or the audit log.
 ## Troubleshooting
 
 ### `ValueError: Unknown LLM provider 'anthropic'`
-The `[ai]` extra is not installed:
+The `[ai]` extra is not installed (from the cloned repo):
 ```bash
-pip install 'apileaks[ai]'
+pip install -e '.[ai]'
 ```
 
 ### `LLMProviderUnavailableError: Authentication failed`
