@@ -4,7 +4,7 @@ All notable changes to APILeak are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] — 2026-12-26
 
 ### Added
 - **JWT `x5u` / `x5c` header-injection attacks** as first-class vectors:
@@ -21,6 +21,8 @@ All notable changes to APILeak are documented here. The format follows
   `--delete`) and re-sign with `none` / `hs256` (`--secret`) / `rs256`
   (`--key`), with optional live replay (`--url`) comparing the tampered token
   to the original baseline.
+
+**Full changelog**: https://github.com/MoisesTapia/apileaks/compare/v1.0.1...v1.1.0
 
 ## [1.0.1] — 2026-12-16
 

@@ -70,31 +70,37 @@ jobs:
           name: "APILeak ${{ github.ref_name }}"
           generate_release_notes: true
           body: |
-            ## APILeak ${{ github.ref_name }} — Reflected XSS request plugin
+            ## APILeak ${{ github.ref_name }} — JWT x5u/x5c, JWE, and claim tamper
 
-            Point release adding a **reflected-XSS testing plugin** to the
-            `request` command, alongside the existing SQL injection plugin, plus
-            documentation for both on the GitHub Pages site.
+            Minor release expanding the JWT toolkit toward jwt_tool-level parity.
 
             ### What's New
 
-            #### Reflected XSS plugin (`apileaks req --plugin xss`)
-            - Injects 10 built-in XSS payloads into the target parameter(s)
-            - Flags only responses where the active markup is reflected
-              **unescaped** (verbatim); HTML-encoded echoes (`&lt;…&gt;`) are
-              reported as `encoded`, not as hits
-            - Mirrors the `sqlinjection` plugin UX; supports `--payload-file`
+            #### JWT x5u / x5c header-injection attacks
+            - `jwt test-x5u` and `jwt test-x5c` — first-class X.509 URL and
+              cert-chain header-injection vectors. The engine forges a fresh
+              attacker RSA key (and a self-signed cert for x5c), RS256-signs,
+              and sets `x5u`/`x5c`. New findings `JWT_X5U_INJECTION` /
+              `JWT_X5C_INJECTION` (HIGH, API2); also run by `jwt attack-test`.
+
+            #### JWE (encrypted JWT) support
+            - `jwt decode` now detects 5-segment JWE tokens and prints the
+              protected header + a read-only `alg`/`enc` security assessment
+              (no decryption, no network).
+
+            #### Claim tamper mode
+            - `jwt tamper` — edit claims/headers (`--set`, `--set-header`,
+              `--delete`) and re-sign with `none` / `hs256` / `rs256`, with
+              optional live replay (`--url`) vs the original baseline.
 
             ```bash
-            apileaks req GET "https://api.example.com/support/search?query=test" \
-              --plugin xss --parameters query
+            apileaks jwt test-x5u TOKEN --url https://api.example.com/protected
+            apileaks jwt tamper TOKEN --set role=admin --sign none
             ```
 
             #### Documentation
-            - New **Security testing plugins (SQLi & XSS)** section in the
-              [request command guide](https://moisestapia.github.io/apileaks/request-command/)
-            - Options reference updated with `--plugin`, `--parameters`,
-              `--payload-file`
+            - JWT guide updated with the new subcommands:
+              https://moisestapia.github.io/apileaks/jwt-attacks/
 
             ### Install
 
@@ -108,14 +114,13 @@ jobs:
             ```
 
             ### Quality gates
-            - ruff 0.9.10 + mypy clean, full test suite green (incl. new XSS
-              plugin tests)
+            - ruff 0.9.10 + mypy clean, full test suite green (incl. new JWT tests)
 
             See [`CHANGELOG.md`](https://github.com/MoisesTapia/apileaks/blob/main/CHANGELOG.md) for details.
 
             ---
 
-            **Full Changelog**: https://github.com/${{ github.repository }}/compare/v1.0.0...${{ github.ref_name }}
+            **Full Changelog**: https://github.com/${{ github.repository }}/compare/v1.0.1...${{ github.ref_name }}
           draft: false
           prerelease: false
 
