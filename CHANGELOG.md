@@ -4,6 +4,24 @@ All notable changes to APILeak are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **JWT `x5u` / `x5c` header-injection attacks** as first-class vectors:
+  `jwt test-x5u` and `jwt test-x5c`. The engine generates a fresh attacker RSA
+  key (and, for x5c, a self-signed certificate), RS256-signs the token, and
+  sets `x5u` to attacker URLs / embeds the cert in `x5c`. New finding
+  categories `JWT_X5U_INJECTION` / `JWT_X5C_INJECTION` (HIGH, API2); both are
+  also exercised by `jwt attack-test`.
+- **JWE (encrypted JWT) support**: `jwt decode` now detects 5-segment JWE
+  tokens and prints the protected header plus a read-only security assessment
+  of the `alg`/`enc` algorithms (no decryption, no network). New
+  `is_jwe` / `decode_jwe` helpers.
+- **`jwt tamper`**: edit arbitrary claims/headers (`--set`, `--set-header`,
+  `--delete`) and re-sign with `none` / `hs256` (`--secret`) / `rs256`
+  (`--key`), with optional live replay (`--url`) comparing the tampered token
+  to the original baseline.
+
 ## [1.0.1] — 2026-12-16
 
 ### Added

@@ -40,6 +40,9 @@ EXPECTED_JWT_SUBCOMMANDS = {
     "test-kid-injection",
     "test-jwks-spoof",
     "test-inline-jwks",
+    "test-x5u",
+    "test-x5c",
+    "tamper",
     "attack-test",
     "login",
 }
@@ -155,7 +158,7 @@ def test_owasp_dir_and_owasp_par_error_nonzero():
 # --------------------------------------------------------------------------- #
 
 def test_jwt_group_has_exactly_the_twelve_named_subcommands():
-    """The ``jwt`` group exposes exactly the fourteen named subcommands (R7.1).
+    """The ``jwt`` group exposes exactly the named subcommands (R7.1).
 
     No subcommand is added to or removed from the set.
 
@@ -163,7 +166,7 @@ def test_jwt_group_has_exactly_the_twelve_named_subcommands():
     """
     jwt_group = _jwt_group()
     assert set(jwt_group.commands) == EXPECTED_JWT_SUBCOMMANDS
-    assert len(jwt_group.commands) == 14
+    assert len(jwt_group.commands) == len(EXPECTED_JWT_SUBCOMMANDS)
 
 
 def test_jwt_subcommand_names_match_character_for_character():

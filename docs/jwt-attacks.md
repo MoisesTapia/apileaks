@@ -364,10 +364,10 @@ python apileaks.py scan \
 
 ## Subcommands
 
-The `jwt` group has exactly **14** subcommands: five utilities (`decode`, `encode`, `verify`,
-`genkey`, `jwks-to-key`) and nine attack commands (`login`, `test-alg-none`, `test-null-signature`,
-`test-alg-confusion`, `brute-secret`, `test-kid-injection`, `test-jwks-spoof`, `test-inline-jwks`,
-`attack-test`).
+The `jwt` group has **17** subcommands: five utilities (`decode` — also detects/decodes JWE,
+`encode`, `verify`, `genkey`, `jwks-to-key`) and twelve attack/tamper commands (`login`,
+`test-alg-none`, `test-null-signature`, `test-alg-confusion`, `brute-secret`, `test-kid-injection`,
+`test-jwks-spoof`, `test-inline-jwks`, `test-x5u`, `test-x5c`, `tamper`, `attack-test`).
 
 ---
 
@@ -947,6 +947,60 @@ python apileaks.py jwt test-inline-jwks TOKEN --url https://api.example.com/admi
 # Live endpoint with a custom header
 python apileaks.py jwt test-inline-jwks TOKEN -u https://api.example.com/admin -H "X-API-Key: key123"
 ```
+
+---
+
+### `jwt test-x5u` — X.509 URL (x5u) header injection
+
+**Purpose:** Test whether the server fetches and trusts a certificate from an attacker-controlled
+`x5u` URL. The engine generates a fresh attacker RSA key, RS256-signs the token with it, and points
+`x5u` at attacker-controlled URLs. Acceptance confirms the flaw (the real key never signed it).
+
+**Severity:** HIGH.
+
+```bash
+python apileaks.py jwt test-x5u TOKEN [-u URL] [-H "Name: Value"]... [-d DATA] [--timeout SECONDS]
+```
+
+---
+
+### `jwt test-x5c` — X.509 cert chain (x5c) header injection
+
+**Purpose:** Test whether the server trusts a self-signed certificate embedded in the token's `x5c`
+header array. The engine builds an attacker self-signed cert, embeds its base64 DER in `x5c`, and
+RS256-signs with the matching key. Acceptance means the server did not validate the chain against a
+trust store.
+
+**Severity:** HIGH.
+
+```bash
+python apileaks.py jwt test-x5c TOKEN [-u URL] [-H "Name: Value"]... [-d DATA] [--timeout SECONDS]
+```
+
+---
+
+### `jwt tamper` — edit claims/headers and re-sign
+
+**Purpose:** Modify arbitrary payload claims and header fields, then re-sign the token with `none`,
+a weak HMAC secret (`hs256`), or an RSA private key (`rs256`). Optionally replay the tampered token
+against a live URL and compare the response to the original (baseline) token.
+
+```bash
+# Strip the signature (alg:none) and elevate the role
+python apileaks.py jwt tamper TOKEN --set role=admin --sign none
+
+# Re-sign HS256 with a known/weak secret, override several claims
+python apileaks.py jwt tamper TOKEN --set role=admin --set exp=9999999999 \
+  --sign hs256 --secret secret
+
+# Re-sign RS256 with an attacker key and replay live
+python apileaks.py jwt tamper TOKEN --set role=admin --sign rs256 --key priv.pem \
+  --url https://api.example.com/admin
+```
+
+**Options:** `--set CLAIM=VALUE` (repeatable; JSON-aware), `--set-header NAME=VALUE`,
+`--delete CLAIM`, `--sign [none|hs256|rs256]`, `--secret`, `--key`, and the live-replay options
+`-u/--url`, `-X/--method`, `-H/--header`, `--timeout`, `--no-ssl-verify`.
 
 ---
 
