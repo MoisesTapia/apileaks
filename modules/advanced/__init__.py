@@ -1,5 +1,5 @@
 """
-Advanced APILeak Modules
+Advanced APILeaks Modules
 Advanced discovery and security analysis modules
 """
 

@@ -327,7 +327,7 @@ def _build_and_run(ctx, *, selected_keys, descriptors, opts, config_path=None):
     )
     logger = get_logger("build_and_run")
     logger.info(
-        "APILeak scan starting",
+        "APILeaks scan starting",
         version=APILEAK_VERSION,
         ci_mode=opts.get("ci_mode", False),
         modules=list(selected_keys),
@@ -848,7 +848,7 @@ _ORCHESTRATOR_EXTRA_OPTIONS = [
         is_flag=True,
         default=False,
         help="Run AI-assisted triage on scan findings after the scan completes. "
-        "Requires a configured LLM provider (set 'ai_provider' in the APILeak "
+        "Requires a configured LLM provider (set 'ai_provider' in the APILeaks "
         "YAML config or the APILEAK_AI_PROVIDER environment variable). When the "
         "provider is absent or unavailable the scan completes normally without "
         "the AI section — the scan is never failed by AI errors (Requirement 5.3).",
@@ -1058,10 +1058,10 @@ def main(ctx, config, target, output, log_level, log_file, json_logs, modules, r
 
 async def run_apileak(config):
     """
-    Run APILeak scan with the provided configuration (legacy compatibility)
+    Run APILeaks scan with the provided configuration (legacy compatibility)
 
     Args:
-        config: APILeak configuration
+        config: APILeaks configuration
     """
     # Delegate to enhanced version with default CI settings
     await runner.run_enhanced_apileak(config, ci_mode=False, fail_on="critical")

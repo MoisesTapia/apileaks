@@ -1,4 +1,4 @@
-"""Shared_Option_Mechanism for the restructured APILeak CLI.
+"""Shared_Option_Mechanism for the restructured APILeaks CLI.
 
 This module declares every Transversal_Option exactly once (design §2) and
 exposes the ``transversal_options`` decorator that attaches the whole set to a

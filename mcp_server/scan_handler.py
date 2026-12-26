@@ -8,7 +8,7 @@ The handler runs the scan programmatically using the same core engine that
 the CLI uses (``ConfigurationManager`` + ``APILeakCore``), avoiding any
 dependency on Click context or ``sys.exit()`` calls.  Findings are collected
 from :class:`~utils.findings.FindingsCollector` and returned in the standard
-APILeak :class:`~utils.findings.Finding` format inside an
+APILeaks :class:`~utils.findings.Finding` format inside an
 :class:`~mcp_server.schemas.MCPToolResult` (Requirements 1.2, 1.4).
 
 Tool name: ``apileak.scan``
@@ -181,7 +181,7 @@ SCAN_OUTPUT_SCHEMA: dict[str, Any] = {
             "type": "array",
             "items": {
                 "type": "object",
-                "description": "APILeak Finding in standard format.",
+                "description": "APILeaks Finding in standard format.",
             },
         },
         "metadata": {
@@ -290,7 +290,7 @@ def _build_scan_config(params: dict[str, Any]):
 
 
 async def _scan_handler(params: dict[str, Any]) -> MCPToolResult:
-    """Execute an APILeak scan and return findings in structured MCP format.
+    """Execute an APILeaks scan and return findings in structured MCP format.
 
     This is the ``handler`` for the ``apileak.scan`` :class:`MCPToolSpec`.
     It is called by :meth:`~mcp_server.tool_registry.MCPToolRegistry.invoke`
@@ -409,7 +409,7 @@ def build_scan_tool_spec() -> MCPToolSpec:
             "(BOLA, Auth, Property, Resource, BFLA, Business Flow, SSRF, "
             "Security Misconfiguration, Inventory, Unsafe Consumption, "
             "Parameter Pollution, Spec-Driven Testing). "
-            "Returns structured findings in APILeak's standard Finding format. "
+            "Returns structured findings in APILeaks's standard Finding format. "
             "Maps to `apileaks scan` on the CLI."
         ),
         input_schema=SCAN_INPUT_SCHEMA,

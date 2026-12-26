@@ -21,7 +21,7 @@ import json
 
 def main():
     """Demonstrate FindingsCollector functionality"""
-    print("=== APILeak FindingsCollector Demo ===\n")
+    print("=== APILeaks FindingsCollector Demo ===\n")
     
     # Initialize collector
     scan_id = str(uuid4())

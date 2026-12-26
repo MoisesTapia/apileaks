@@ -1,7 +1,7 @@
-# GitHub Actions Workflow for APILeak OWASP Enhancement
+# GitHub Actions Workflow for APILeaks OWASP Enhancement
 # Enterprise-grade API security testing in CI/CD pipelines
 
-name: APILeak Security Scan
+name: APILeaks Security Scan
 
 on:
   push:
@@ -37,7 +37,7 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}/apileak
   
-  # APILeak configuration
+  # APILeaks configuration
   APILEAK_LOG_LEVEL: WARNING
   APILEAK_RATE_LIMIT: 20
   APILEAK_TIMEOUT: 30
@@ -87,7 +87,7 @@ env:
   APILEAK_USE_VPC_ENDPOINT: ${{ vars.APILEAK_USE_VPC_ENDPOINT || 'false' }}
 
 jobs:
-  # Build and test APILeak
+  # Build and test APILeaks
   build-and-test:
     runs-on: ubuntu-latest
     permissions:
@@ -120,7 +120,7 @@ jobs:
     - name: Run unit tests
       run: |
         python -m pytest tests/ -v --cov=core --cov=modules --cov=utils --cov-report=xml
-        python -c "from core import APILeakCore; print('APILeak modules import successfully')"
+        python -c "from core import APILeakCore; print('APILeaks modules import successfully')"
     
     - name: Upload coverage reports
       uses: codecov/codecov-action@v3
@@ -177,7 +177,7 @@ jobs:
     - name: Create reports directory
       run: mkdir -p reports
     
-    - name: Run APILeak directory scan
+    - name: Run APILeaks directory scan
       run: |
         docker run --rm \
           -e APILEAK_LOG_LEVEL=${{ env.APILEAK_LOG_LEVEL }} \
@@ -222,7 +222,7 @@ jobs:
     - name: Create reports directory
       run: mkdir -p reports
     
-    - name: Run APILeak parameter scan
+    - name: Run APILeaks parameter scan
       run: |
         docker run --rm \
           -e APILEAK_LOG_LEVEL=${{ env.APILEAK_LOG_LEVEL }} \
@@ -269,7 +269,7 @@ jobs:
     - name: Create reports directory
       run: mkdir -p reports
     
-    - name: Run APILeak full scan
+    - name: Run APILeaks full scan
       run: |
         docker run --rm \
           -e APILEAK_LOG_LEVEL=${{ env.APILEAK_LOG_LEVEL }} \
@@ -319,7 +319,7 @@ jobs:
     - name: Create reports directory
       run: mkdir -p reports
     
-    - name: Run APILeak scan
+    - name: Run APILeaks scan
       run: |
         docker run --rm \
           -e APILEAK_LOG_LEVEL=${{ env.APILEAK_LOG_LEVEL }} \
@@ -434,7 +434,7 @@ jobs:
             const results = JSON.parse(fs.readFileSync(path, 'utf8'));
             const stats = results.statistics || {};
             
-            const comment = `## 🔒 APILeak Security Scan Results
+            const comment = `## 🔒 APILeaks Security Scan Results
             
             **Scan Type:** Quick Directory Fuzzing
             **Target:** ${{ vars.API_TARGET_URL }}

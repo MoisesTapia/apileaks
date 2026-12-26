@@ -1,6 +1,6 @@
-# 📖 APILeak CLI Reference
+# 📖 APILeaks CLI Reference
 
-Complete command-line interface reference for APILeak v1.0.0 - Enterprise API security testing tool.
+Complete command-line interface reference for APILeaks v1.0.0 - Enterprise API security testing tool.
 
 ## Table of Contents
 
@@ -47,7 +47,7 @@ These options are available for all commands:
 
 ## Commands Overview
 
-APILeak provides the following main commands:
+APILeaks provides the following main commands:
 
 | Command | Purpose | Use Case |
 |---------|---------|----------|
@@ -61,7 +61,7 @@ APILeak provides the following main commands:
 
 ### Help System
 
-APILeak provides comprehensive help at multiple levels:
+APILeaks provides comprehensive help at multiple levels:
 
 ```bash
 # Main help - shows all commands and global options
@@ -1130,7 +1130,7 @@ python apileaks.py par \
 
 ## Security Scan (`scan`)
 
-The `scan` command is APILeak's **primary orchestrator**. It runs endpoint discovery and then executes **all registered OWASP API Security Top 10 modules by default**, aggregating every finding through the unified reporting pipeline and driving the CI/CD severity gate. Use `--modules a,b` to restrict the run to selected module keys.
+The `scan` command is APILeaks's **primary orchestrator**. It runs endpoint discovery and then executes **all registered OWASP API Security Top 10 modules by default**, aggregating every finding through the unified reporting pipeline and driving the CI/CD severity gate. Use `--modules a,b` to restrict the run to selected module keys.
 
 To run a **single** OWASP module in isolation (red-team focus), use the [`owasp <key>`](#owasp-module-commands-owasp) command instead.
 
@@ -1606,7 +1606,7 @@ python apileaks.py owasp ssrf --target https://api.example.com
 
 ## JWT Utilities
 
-APILeak includes comprehensive JWT security testing utilities organized as a command group.
+APILeaks includes comprehensive JWT security testing utilities organized as a command group.
 
 ### JWT Command Group
 
@@ -1712,7 +1712,7 @@ python apileaks.py jwt encode \
 
 ### JWT Security Testing
 
-APILeak provides advanced JWT security testing capabilities to identify common vulnerabilities.
+APILeaks provides advanced JWT security testing capabilities to identify common vulnerabilities.
 
 #### Algorithm Confusion Attack (`jwt test-alg-none`)
 
@@ -1925,7 +1925,7 @@ python apileaks.py jwt attack-test $TOKEN --url https://api.example.com/protecte
 
 ## Proxy Integration
 
-APILeak can route all of its HTTP traffic (discovery, parameter/header fuzzing, OWASP testing, and the targeted follow-up scan) through an intercepting proxy so that every request and response can be captured, inspected, and replayed in tools like **Burp Suite**, **Caido**, or **Hetty**.
+APILeaks can route all of its HTTP traffic (discovery, parameter/header fuzzing, OWASP testing, and the targeted follow-up scan) through an intercepting proxy so that every request and response can be captured, inspected, and replayed in tools like **Burp Suite**, **Caido**, or **Hetty**.
 
 ### Flags
 
@@ -1987,7 +1987,7 @@ python apileaks.py dir \
 
 ## Environment Variables
 
-APILeak supports configuration through environment variables:
+APILeaks supports configuration through environment variables:
 
 | Variable | Description | Default | CLI Equivalent |
 |----------|-------------|---------|----------------|
@@ -2017,7 +2017,7 @@ python apileaks.py scan
 
 ## Exit Codes
 
-APILeak uses specific exit codes to indicate scan results:
+APILeaks uses specific exit codes to indicate scan results:
 
 | Exit Code | Meaning | Description |
 |-----------|---------|-------------|

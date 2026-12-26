@@ -1,5 +1,5 @@
 """
-APILeak HTTP Request Engine
+APILeaks HTTP Request Engine
 Advanced HTTP client with rate limiting, retry logic, and authentication support
 """
 
@@ -140,7 +140,7 @@ class UserAgentRotator:
                 return user_agent
         else:
             # Default user agent
-            return "APILeak/1.0.0"
+            return "APILeaks/1.0.0"
 
 
 class RequestMethod(str, Enum):

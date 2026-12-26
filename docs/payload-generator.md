@@ -1,6 +1,6 @@
 # Payload Generator
 
-The **Payload Generator** is an advanced APILeak component that provides sophisticated payload generation, encoding, and obfuscation capabilities for API security testing. This module implements advanced WAF evasion techniques and vulnerability-specific payload generation.
+The **Payload Generator** is an advanced APILeaks component that provides sophisticated payload generation, encoding, and obfuscation capabilities for API security testing. This module implements advanced WAF evasion techniques and vulnerability-specific payload generation.
 
 ## 📋 Table of Contents
 

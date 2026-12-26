@@ -1,4 +1,4 @@
-"""Shared test-support harness for the APILeak test suite.
+"""Shared test-support harness for the APILeaks test suite.
 
 This package hosts reusable, network-free doubles used by property and example
 tests. See :mod:`tests.support.http_stub` for the offline ``HTTPRequestEngine``

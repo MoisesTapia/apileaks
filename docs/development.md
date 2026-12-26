@@ -1,6 +1,6 @@
 # 🛠️ Development Guide
 
-This guide provides comprehensive information for developers who want to contribute to APILeak, set up a development environment, or extend the tool's functionality.
+This guide provides comprehensive information for developers who want to contribute to APILeaks, set up a development environment, or extend the tool's functionality.
 
 ## Prerequisites
 
@@ -82,7 +82,7 @@ python apileaks.py dir --target https://httpbin.org --wordlist wordlists/endpoin
 
 ## Available Commands
 
-APILeak provides a comprehensive set of Make commands for development workflows:
+APILeaks provides a comprehensive set of Make commands for development workflows:
 
 ```bash
 make help              # Show all available commands
@@ -221,7 +221,7 @@ git push origin feature/amazing-feature
 
 ### 2. Testing Strategy
 
-APILeak uses a comprehensive testing approach:
+APILeaks uses a comprehensive testing approach:
 
 #### Unit Tests
 ```bash
@@ -573,4 +573,4 @@ docker logs container_id
 
 ---
 
-This development guide provides the foundation for contributing to APILeak. For specific questions or advanced topics, please refer to the project's GitHub repository or contact the maintainers.
+This development guide provides the foundation for contributing to APILeaks. For specific questions or advanced topics, please refer to the project's GitHub repository or contact the maintainers.

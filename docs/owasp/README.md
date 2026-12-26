@@ -1,6 +1,6 @@
 # OWASP API Security Top 10 Coverage
 
-APILeak provides comprehensive coverage of the OWASP API Security Top 10 2023, the definitive list of the most critical API security risks.
+APILeaks provides comprehensive coverage of the OWASP API Security Top 10 2023, the definitive list of the most critical API security risks.
 
 ## 📊 Coverage Overview
 
@@ -92,7 +92,7 @@ All OWASP modules provide:
 
 ### Property-Based Testing
 
-APILeak uses property-based testing with Hypothesis to ensure comprehensive coverage:
+APILeaks uses property-based testing with Hypothesis to ensure comprehensive coverage:
 
 ```python
 @given(endpoints=endpoint_strategy(), auth_contexts=auth_context_strategy())
@@ -157,7 +157,7 @@ owasp_testing:
 
 ## 📊 Coverage Analysis
 
-APILeak provides real-time OWASP coverage analysis:
+APILeaks provides real-time OWASP coverage analysis:
 
 ### Coverage Metrics
 
@@ -277,7 +277,7 @@ For the `auth` (API2) module JWT attack vectors and manual utilities, see the **
 
 ### Severity Classification
 
-APILeak automatically classifies findings by severity:
+APILeaks automatically classifies findings by severity:
 
 - **CRITICAL**: Immediate security risk (unauthorized admin access, data exposure)
 - **HIGH**: Significant security impact (privilege escalation, authentication bypass)  

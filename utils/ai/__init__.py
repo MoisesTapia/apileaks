@@ -1,5 +1,5 @@
 """
-utils.ai — Optional AI assistance layer for APILeak.
+utils.ai — Optional AI assistance layer for APILeaks.
 
 Provides a multi-provider LLM abstraction used by the finding triage
 assistant and semantic deduplicator.

@@ -3,7 +3,7 @@ cli.commands.mcp_cmds — MCP server and audit CLI commands.
 
 Adds two top-level commands to the ``apileaks`` CLI:
 
-* ``apileaks mcp-server``  — Starts the APILeak MCP server (Requirement 2.1, 2.2).
+* ``apileaks mcp-server``  — Starts the APILeaks MCP server (Requirement 2.1, 2.2).
 * ``apileaks mcp-audit``   — Audits a third-party MCP server (Requirement 8.1, Task 11.7).
 
 Task 3.1 implements ``mcp-server`` with ``--transport stdio`` only.
@@ -93,9 +93,9 @@ def mcp_server_cmd(
     allow_destructive_mcp: bool,
     audit_log: str | None,
 ) -> None:
-    """Start the APILeak MCP server.
+    """Start the APILeaks MCP server.
 
-    Exposes all APILeak scan capabilities (scan, OWASP modules, JWT testing,
+    Exposes all APILeaks scan capabilities (scan, OWASP modules, JWT testing,
     discovery, cloud audit) as MCP tools invocable by an AI agent such as
     Claude or Kiro.
 

@@ -1,4 +1,4 @@
-# Docker Compose para APILeak OWASP Enhancement
+# Docker Compose para APILeaks OWASP Enhancement
 # Enterprise-grade API fuzzing and OWASP testing tool
 version: '3.8'
 
@@ -51,7 +51,7 @@ services:
     
     # Health check mejorado (Requirements 13.4)
     healthcheck:
-      test: ["CMD", "python", "-c", "import sys; from core import APILeakCore; print('APILeak container healthy'); sys.exit(0)"]
+      test: ["CMD", "python", "-c", "import sys; from core import APILeakCore; print('APILeaks container healthy'); sys.exit(0)"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -120,7 +120,7 @@ services:
   # Start with:
   #   APILEAKS_MCP_AUTH_TOKEN=your-secret docker compose --profile mcp up
   #
-  # The server exposes all APILeak capabilities as MCP tools on port 8080.
+  # The server exposes all APILeaks capabilities as MCP tools on port 8080.
   # Connect any MCP-compatible AI client (Claude, Kiro) to http://localhost:8080/sse
   # with the Bearer token set in APILEAKS_MCP_AUTH_TOKEN.
   # ---------------------------------------------------------------------------

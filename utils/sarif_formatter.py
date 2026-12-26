@@ -1,7 +1,7 @@
 """
 SARIF Formatter
 
-Converts APILeak security findings into a SARIF 2.1.0 document so that scan
+Converts APILeaks security findings into a SARIF 2.1.0 document so that scan
 results can be consumed by CI/CD systems and code scanning tools (e.g. GitHub
 Code Scanning).
 
@@ -23,7 +23,7 @@ class SARIFFormatter:
     SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
     VERSION = "2.1.0"
 
-    TOOL_NAME = "APILeak"
+    TOOL_NAME = "APILeaks"
     TOOL_VERSION = "1.1.0"
 
     @staticmethod

@@ -155,7 +155,7 @@ JWT_ATTACK_TEST_OUTPUT_SCHEMA: dict[str, Any] = {
             "type": "array",
             "items": {
                 "type": "object",
-                "description": "APILeak Finding in standard format.",
+                "description": "APILeaks Finding in standard format.",
             },
         },
         "metadata": {

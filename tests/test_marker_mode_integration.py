@@ -306,7 +306,7 @@ def test_marker_requests_flow_through_rate_limited_user_agent_client():
     """
     target = f"{BASE_HOST}/api/FUZZ"
     values = ["users", "orders", "admin"]
-    custom_ua = "APILeak-Test-UA/9.9"
+    custom_ua = "APILeaks-Test-UA/9.9"
 
     fake_httpx = _RecordingHttpxClient()
     # A generous token bucket so acquire never sleeps -- we assert the acquire

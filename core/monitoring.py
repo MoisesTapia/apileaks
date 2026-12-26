@@ -1,5 +1,5 @@
 """
-APILeak Monitoring System
+APILeaks Monitoring System
 Advanced monitoring, metrics collection, and anomaly detection
 """
 

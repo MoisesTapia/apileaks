@@ -3,9 +3,9 @@ CLI command: apileaks cloud-audit
 
 Audits the configuration of cloud API gateways (AWS API Gateway, GCP API
 Gateway / Cloud Endpoints, Azure API Management) using read-only management-
-plane SDK calls.  Findings are normalised to standard APILeak Finding objects
+plane SDK calls.  Findings are normalised to standard APILeaks Finding objects
 under OWASP API8 (Security Misconfiguration) and written to the output
-directory using the same ReportGenerator pipeline as every other APILeak scan.
+directory using the same ReportGenerator pipeline as every other APILeaks scan.
 
 All cloud operations are read-only by default.  Use
 --allow-destructive-cloud-audit to enable write operations (none are
@@ -13,7 +13,7 @@ currently implemented — the flag exists for future extensibility and as an
 explicit safety knob).
 
 Req 1.5 / 7.4: cloud findings go through ReportGenerator, the same pipeline
-used by every other APILeak module, making combined and standalone reports
+used by every other APILeaks module, making combined and standalone reports
 consistent.
 """
 
@@ -271,7 +271,7 @@ def _save_cloud_audit_reports(
 ) -> list[dict]:
     """
     Populate a FindingsCollector with cloud findings and persist them via
-    ReportGenerator — the same pipeline used by every other APILeak scan
+    ReportGenerator — the same pipeline used by every other APILeaks scan
     (Req 1.5 / 7.4).
 
     Parameters

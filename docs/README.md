@@ -1,6 +1,6 @@
-# APILeak Documentation
+# APILeaks Documentation
 
-Welcome to the APILeak documentation! This directory contains comprehensive documentation for developers, users, and contributors.
+Welcome to the APILeaks documentation! This directory contains comprehensive documentation for developers, users, and contributors.
 
 ## 📚 Documentation Structure
 

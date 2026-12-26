@@ -1,14 +1,14 @@
 # 🌈 Colored HTTP Output
 
-APILeak provides advanced HTTP output visualization with colored status indicators and powerful filtering capabilities for enhanced security testing workflows.
+APILeaks provides advanced HTTP output visualization with colored status indicators and powerful filtering capabilities for enhanced security testing workflows.
 
 ## Overview
 
-APILeak displays all HTTP requests with colored status indicators for instant visual feedback during scanning operations. This feature is enabled by default for all scan types and provides immediate visual feedback on request success/failure patterns.
+APILeaks displays all HTTP requests with colored status indicators for instant visual feedback during scanning operations. This feature is enabled by default for all scan types and provides immediate visual feedback on request success/failure patterns.
 
 ## Status Code Colors
 
-APILeak uses a consistent color scheme to represent different HTTP response categories:
+APILeaks uses a consistent color scheme to represent different HTTP response categories:
 
 - **`[+]` Green** - 2xx Success responses (200, 201, 204, etc.)
 - **`[-]` Yellow** - 3xx Redirect responses (301, 302, 304, etc.)
@@ -25,7 +25,7 @@ APILeak uses a consistent color scheme to represent different HTTP response cate
 
 ## 🎨 Status Code Filtering
 
-APILeak includes a powerful status code filtering feature that allows you to display only specific HTTP status codes during scanning. This is extremely useful for focusing on specific response types or reducing noise in the output.
+APILeaks includes a powerful status code filtering feature that allows you to display only specific HTTP status codes during scanning. This is extremely useful for focusing on specific response types or reducing noise in the output.
 
 ### Usage
 Use the `--status-code` option with any scan mode to filter HTTP output:
@@ -194,7 +194,7 @@ python apileaks.py dir \
 
 ### Configuration Display
 
-When using status code filtering, APILeak displays the active filter in the scan configuration:
+When using status code filtering, APILeaks displays the active filter in the scan configuration:
 
 ```bash
 🎯 Target: https://api.example.com
@@ -263,7 +263,7 @@ docker run --rm \
 ## Advanced Features
 
 ### Integration with WAF Evasion
-The colored HTTP output works seamlessly with APILeak's WAF evasion features:
+The colored HTTP output works seamlessly with APILeaks's WAF evasion features:
 
 ```bash
 # Combine status filtering with user agent rotation
@@ -320,7 +320,7 @@ The colored HTTP output feature is implemented in the `HTTPRequestEngine` class 
 - **Performance Optimization**: Minimal overhead during high-volume scanning
 
 ### Configuration Integration
-The feature integrates with APILeak's configuration system:
+The feature integrates with APILeaks's configuration system:
 
 ```yaml
 http_output:
@@ -331,4 +331,4 @@ This allows for persistent filter settings across scan sessions and integration 
 
 ---
 
-The colored HTTP output feature enhances the APILeak user experience by providing immediate visual feedback and powerful filtering capabilities for focused security analysis.
+The colored HTTP output feature enhances the APILeaks user experience by providing immediate visual feedback and powerful filtering capabilities for focused security analysis.

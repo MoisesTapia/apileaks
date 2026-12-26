@@ -1,10 +1,10 @@
 # 🛡️ OWASP API Security Top 10 2023 Coverage
 
-APILeak provides comprehensive coverage of the OWASP API Security Top 10 2023, the industry standard for API security vulnerabilities.
+APILeaks provides comprehensive coverage of the OWASP API Security Top 10 2023, the industry standard for API security vulnerabilities.
 
 ## Coverage Overview
 
-APILeak implements and registers all ten OWASP API Security Top 10 2023 categories. Every module is wired into the engine (`core/engine.py`) and enabled by default via `enabled_modules` (`core/config.py`).
+APILeaks implements and registers all ten OWASP API Security Top 10 2023 categories. Every module is wired into the engine (`core/engine.py`) and enabled by default via `enabled_modules` (`core/config.py`).
 
 | Category | Module | Status | Enable string | Module file | Description |
 |----------|--------|--------|---------------|-------------|-------------|

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-APILeak Payload Generator Demo
+APILeaks Payload Generator Demo
 
-This script demonstrates the advanced payload generation capabilities of APILeak,
+This script demonstrates the advanced payload generation capabilities of APILeaks,
 including encoding, obfuscation, and vulnerability-specific payload generation.
 
 Usage:
@@ -232,7 +232,7 @@ def demonstrate_advanced_configuration():
 
 def main():
     """Main demonstration function"""
-    print("APILeak Payload Generator Demonstration")
+    print("APILeaks Payload Generator Demonstration")
     print("=" * 60)
     print()
     

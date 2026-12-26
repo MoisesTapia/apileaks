@@ -1,6 +1,6 @@
 # `apileaks req` — Single HTTP Request
 
-`apileaks req` (alias `apileaks request`) sends a single arbitrary HTTP request and prints a rich, coloured request/response dump directly in the terminal. It is the `curl` / `httpie` of the APILeak toolchain — with native proxy routing, secret scanning, and session persistence built in.
+`apileaks req` (alias `apileaks request`) sends a single arbitrary HTTP request and prints a rich, coloured request/response dump directly in the terminal. It is the `curl` / `httpie` of the APILeaks toolchain — with native proxy routing, secret scanning, and session persistence built in.
 
 ---
 
@@ -378,7 +378,7 @@ print(f\"Status: {r['status_code']}, Elapsed: {r['elapsed']}s\")
 
 ## Secret scanning
 
-`--scan-response` runs APILeak's built-in credential pattern library against the response body and headers after the request completes.
+`--scan-response` runs APILeaks's built-in credential pattern library against the response body and headers after the request completes.
 
 ```bash
 apileaks req GET https://api.example.com/config --scan-response
@@ -626,7 +626,7 @@ Testing plugins:
 
 Control options:
   --fail-on-error            Exit 1 on HTTP 4xx or 5xx response
-  --no-banner                Suppress the APILeak banner
+  --no-banner                Suppress the APILeaks banner
   --help                     Show this message and exit
 ```
 
@@ -635,5 +635,5 @@ Control options:
 ## See Also
 
 - [`apileaks replay`](docs/cli-reference.md) — re-issue saved requests with modifications
-- [MCP Tools Reference](mcp-tools-reference.md) — use all APILeak capabilities via AI agents
-- [Docker Deployment](mcp-docker.md) — run APILeak in containers
+- [MCP Tools Reference](mcp-tools-reference.md) — use all APILeaks capabilities via AI agents
+- [Docker Deployment](mcp-docker.md) — run APILeaks in containers

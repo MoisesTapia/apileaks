@@ -1,6 +1,6 @@
 # Parameter Fuzzing Guide
 
-Parameter fuzzing discovers hidden, undocumented, or debug parameters accepted by an API endpoint. APILeak's `par` command injects candidate parameter names from a wordlist and compares responses against a baseline to detect parameters that alter application behavior — even when status codes remain unchanged.
+Parameter fuzzing discovers hidden, undocumented, or debug parameters accepted by an API endpoint. APILeaks's `par` command injects candidate parameter names from a wordlist and compares responses against a baseline to detect parameters that alter application behavior — even when status codes remain unchanged.
 
 ## 📋 Table of Contents
 

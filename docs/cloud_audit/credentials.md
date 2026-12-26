@@ -219,7 +219,7 @@ The built-in **API Management Service Reader** role covers the APIM-specific per
 
 ## YAML Config (`cloud_audit` section)
 
-Add a `cloud_audit` top-level section to your APILeak YAML configuration file to persist settings across runs. All fields are optional and fall back to their defaults or the SDK credential chain when omitted.
+Add a `cloud_audit` top-level section to your APILeaks YAML configuration file to persist settings across runs. All fields are optional and fall back to their defaults or the SDK credential chain when omitted.
 
 ```yaml
 # apileaks.yaml
@@ -303,7 +303,7 @@ apileaks cloud-audit --provider azure \
 
 ## No Plaintext Secrets in YAML
 
-APILeak enforces a **no-secret-in-YAML** policy. If `azure_client_secret` (or any other sensitive field) contains a raw value in the YAML file, the tool logs a warning and `CloudAuditConfig.has_plaintext_secret()` returns `True`.
+APILeaks enforces a **no-secret-in-YAML** policy. If `azure_client_secret` (or any other sensitive field) contains a raw value in the YAML file, the tool logs a warning and `CloudAuditConfig.has_plaintext_secret()` returns `True`.
 
 Use environment variable references instead:
 

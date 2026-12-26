@@ -1,6 +1,6 @@
 # HTTP Parameter Pollution Testing
 
-> **Not a strict OWASP API Security Top 10 mapping.** This module is filed under API8 (Security Misconfiguration) as the closest fit — inconsistent/unenforced parameter-resolution handling is a validation misconfiguration, but HTTP Parameter Pollution (HPP) doesn't correspond to a single Top 10 category. It extends APILeak's coverage beyond the Top 10.
+> **Not a strict OWASP API Security Top 10 mapping.** This module is filed under API8 (Security Misconfiguration) as the closest fit — inconsistent/unenforced parameter-resolution handling is a validation misconfiguration, but HTTP Parameter Pollution (HPP) doesn't correspond to a single Top 10 category. It extends APILeaks's coverage beyond the Top 10.
 
 ## What it detects
 
@@ -16,7 +16,7 @@ This module issues three requests per candidate parameter — single value A, si
 
 ## Two independent probe sources
 
-Unlike every value-based payload test in APILeak, this module is useful with or without live discovery, because it has two independent sources of candidate parameters:
+Unlike every value-based payload test in APILeaks, this module is useful with or without live discovery, because it has two independent sources of candidate parameters:
 
 ### 1. Discovered endpoints
 

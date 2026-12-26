@@ -3,7 +3,7 @@ cli.commands.request_cmd -- Single-shot HTTP request command.
 
 Sends a single arbitrary HTTP request and prints a rich, coloured
 request/response dump -- like curl or httpie, but integrated into the
-APILeak toolchain with the same proxy, auth, and TLS options used by
+APILeaks toolchain with the same proxy, auth, and TLS options used by
 every other command.
 
 Registered under two names in ``apileaks.py``:

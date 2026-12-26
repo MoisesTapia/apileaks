@@ -5,7 +5,7 @@
 
 
 ============================================================
-APILeak Enhanced Scan Completed Successfully
+APILeaks Enhanced Scan Completed Successfully
 ============================================================
 Target: https://api.example.test
 Scan ID: <SCAN_ID>

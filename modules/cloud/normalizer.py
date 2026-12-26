@@ -2,7 +2,7 @@
 GatewayFindingNormalizer
 
 Converts provider-specific GatewayFinding objects to the standard
-APILeak Finding model, filing every finding under owasp_category="API8"
+APILeaks Finding model, filing every finding under owasp_category="API8"
 (Security Misconfiguration) so they integrate seamlessly into the existing
 reporting and CI/CD gate pipelines.
 

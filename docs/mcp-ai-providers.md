@@ -1,6 +1,6 @@
-# APILeak MCP Server — AI Provider Configuration
+# APILeaks MCP Server — AI Provider Configuration
 
-APILeak v1.0.0 includes an optional AI assistance layer (`apileaks[ai]`) that uses a large language model to triage scan findings, generate contextualised remediation advice, and semantically deduplicate overlapping findings from different OWASP modules.
+APILeaks v1.0.0 includes an optional AI assistance layer (`apileaks[ai]`) that uses a large language model to triage scan findings, generate contextualised remediation advice, and semantically deduplicate overlapping findings from different OWASP modules.
 
 This guide covers setup and configuration for all three supported providers: **Anthropic**, **OpenAI**, and **Amazon Bedrock**.
 
@@ -34,7 +34,7 @@ The AI assistance layer is **entirely optional** and **completely non-blocking**
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                  APILeak scan results                │
+│                  APILeaks scan results                │
 │                                                     │
 │  Finding #1: BOLA on /users/123                     │
 │  Finding #2: Weak JWT secret                        │
@@ -56,7 +56,7 @@ The AI assistance layer is **entirely optional** and **completely non-blocking**
 
 ## Installing the AI extra
 
-APILeak is not on PyPI yet — install from a clone of the repo (editable):
+APILeaks is not on PyPI yet — install from a clone of the repo (editable):
 
 ```bash
 # Anthropic + OpenAI providers
@@ -171,7 +171,7 @@ Amazon Bedrock lets you use Claude and other foundation models within your AWS V
 
 ### 2. Set up AWS credentials
 
-APILeak uses the standard AWS credential chain — no special configuration needed:
+APILeaks uses the standard AWS credential chain — no special configuration needed:
 
 ```bash
 # Option A — AWS profile
@@ -412,7 +412,7 @@ echo $ANTHROPIC_API_KEY   # should print your key
 ```
 
 ### `LLMRateLimitError: Rate limit exceeded`
-The provider's rate limit was hit. APILeak will retry automatically. If it keeps happening, reduce scan frequency or upgrade your provider plan.
+The provider's rate limit was hit. APILeaks will retry automatically. If it keeps happening, reduce scan frequency or upgrade your provider plan.
 
 ### Bedrock `AccessDeniedException`
 Model access not enabled in the Bedrock console. Go to AWS → Bedrock → Model access → Request access for the model you're using.

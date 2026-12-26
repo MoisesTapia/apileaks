@@ -1,4 +1,4 @@
-# 🚀 APILeak - Quick Reference
+# 🚀 APILeaks - Quick Reference
 
 ## Basic Commands
 

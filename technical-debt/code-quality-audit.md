@@ -1,4 +1,4 @@
-# APILeak — Auditoría de Calidad de Código / Technical Debt
+# APILeaks — Auditoría de Calidad de Código / Technical Debt
 
 **Fecha:** 2026-09-30 (última actualización: 2026-10-02)
 **Alcance:** código de producción de `apileaks` (excluye `venv/`, `tests/`, `.hypothesis/`)

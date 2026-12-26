@@ -1,6 +1,6 @@
-# APILeak User Guide
+# APILeaks User Guide
 
-Complete guide for using APILeak to perform comprehensive API security testing with OWASP API Security Top 10 2023 coverage.
+Complete guide for using APILeaks to perform comprehensive API security testing with OWASP API Security Top 10 2023 coverage.
 
 ## Table of Contents
 
@@ -57,7 +57,7 @@ python apileaks.py scan --target https://api.example.com --modules bola,auth,pro
 
 ### Command Structure
 
-APILeak's main commands:
+APILeaks's main commands:
 
 1. **Directory Fuzzing (`dir`)** - Discover hidden endpoints
 2. **Parameter Fuzzing (`par`)** - Find hidden parameters
@@ -224,7 +224,7 @@ python apileaks.py scan \
 
 ## OWASP Module Testing
 
-APILeak provides specialized modules for each OWASP API Security Top 10 category:
+APILeaks provides specialized modules for each OWASP API Security Top 10 category:
 
 ### API1 - Broken Object Level Authorization (BOLA)
 
@@ -362,7 +362,7 @@ python apileaks.py scan \
 
 ### Configuration File Structure
 
-APILeak uses YAML configuration files for complex testing scenarios:
+APILeaks uses YAML configuration files for complex testing scenarios:
 
 ```yaml
 # Basic configuration structure
@@ -422,7 +422,7 @@ python apileaks.py scan --config config/examples/ci_cd_config.yaml
 
 ## WAF Evasion Techniques
 
-APILeak provides multiple strategies for bypassing Web Application Firewalls:
+APILeaks provides multiple strategies for bypassing Web Application Firewalls:
 
 ### User Agent Rotation
 
@@ -518,7 +518,7 @@ jobs:
         run: |
           pip install -r requirements.txt
       
-      - name: Run APILeak Security Scan
+      - name: Run APILeaks Security Scan
         env:
           API_ENDPOINT: ${{ secrets.API_ENDPOINT }}
           JWT_TOKEN: ${{ secrets.JWT_TOKEN }}

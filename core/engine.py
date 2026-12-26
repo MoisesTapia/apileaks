@@ -1,5 +1,5 @@
 """
-APILeak Core Engine
+APILeaks Core Engine
 Main orchestrator for fuzzing and OWASP testing operations
 """
 
@@ -199,7 +199,7 @@ class ScanResults:
 
 class APILeakCore:
     """
-    APILeak Core Engine - Main orchestrator for fuzzing and OWASP testing
+    APILeaks Core Engine - Main orchestrator for fuzzing and OWASP testing
 
     Responsibilities:
     - Orchestrate complete fuzzing and OWASP testing execution
@@ -210,10 +210,10 @@ class APILeakCore:
 
     def __init__(self, config: APILeakConfig):
         """
-        Initialize APILeak Core Engine
+        Initialize APILeaks Core Engine
 
         Args:
-            config: APILeak configuration
+            config: APILeaks configuration
         """
         self.config = config
         self.scan_id = str(uuid4())
@@ -235,7 +235,7 @@ class APILeakCore:
         self._progress_stream: ToolProgressStream | None = None
 
         self.logger.info(
-            "APILeak Core Engine initialized",
+            "APILeaks Core Engine initialized",
             target=config.target.base_url,
             enabled_modules=config.owasp_testing.enabled_modules,
         )
@@ -247,7 +247,7 @@ class APILeakCore:
         progress_stream: ToolProgressStream | None = None,
     ) -> ScanResults:
         """
-        Execute complete APILeak scan with enhanced orchestration
+        Execute complete APILeaks scan with enhanced orchestration
 
         Args:
             target: Target URL to scan
@@ -289,7 +289,7 @@ class APILeakCore:
         self.is_running = True
         start_time = datetime.now()
 
-        self.logger.info("Starting APILeak scan with enhanced orchestration", target=target)
+        self.logger.info("Starting APILeaks scan with enhanced orchestration", target=target)
 
         try:
             # Initialize scan results
@@ -336,7 +336,7 @@ class APILeakCore:
                 )
 
             self.logger.info(
-                "APILeak scan completed successfully with enhanced orchestration",
+                "APILeaks scan completed successfully with enhanced orchestration",
                 duration=duration.total_seconds(),
                 total_requests=statistics.total_requests,
                 findings=statistics.findings_count,
@@ -529,7 +529,7 @@ class APILeakCore:
                 )
             elif headers_config.custom_headers.get("User-Agent"):
                 custom_ua = headers_config.custom_headers["User-Agent"]
-                if custom_ua != "APILeak/1.0.0":  # Only use custom if it's not the default
+                if custom_ua != "APILeaks/1.0.0":  # Only use custom if it's not the default
                     user_agent_rotator = UserAgentRotator(
                         mode="custom", custom_user_agent=custom_ua
                     )
@@ -1004,7 +1004,7 @@ class APILeakCore:
                 )
             elif headers_config.custom_headers.get("User-Agent"):
                 custom_ua = headers_config.custom_headers["User-Agent"]
-                if custom_ua != "APILeak/1.0.0":  # Only use custom if it's not the default
+                if custom_ua != "APILeaks/1.0.0":  # Only use custom if it's not the default
                     user_agent_rotator = UserAgentRotator(
                         mode="custom", custom_user_agent=custom_ua
                     )
@@ -1196,7 +1196,7 @@ class APILeakCore:
                 )
             elif headers_config.custom_headers.get("User-Agent"):
                 custom_ua = headers_config.custom_headers["User-Agent"]
-                if custom_ua != "APILeak/1.0.0":
+                if custom_ua != "APILeaks/1.0.0":
                     user_agent_rotator = UserAgentRotator(
                         mode="custom", custom_user_agent=custom_ua
                     )

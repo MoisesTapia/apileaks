@@ -9,7 +9,7 @@ No API keys are hardcoded or read from config files.  Credentials are
 resolved exclusively via the standard AWS credential chain: environment
 variables (``AWS_ACCESS_KEY_ID`` / ``AWS_SECRET_ACCESS_KEY`` /
 ``AWS_SESSION_TOKEN``), ``~/.aws/credentials`` profiles, EC2/ECS instance
-profiles, or IAM roles — exactly how the rest of APILeak's AWS integrations
+profiles, or IAM roles — exactly how the rest of APILeaks's AWS integrations
 work (Requirement 7.3).
 
 The provider uses the ``bedrock-runtime`` *converse* API which provides a
@@ -116,7 +116,7 @@ class BedrockProvider(LLMProvider):
         """Return (and cache) the boto3 bedrock-runtime client.
 
         Region is resolved in the following order:
-        1. ``AWS_DEFAULT_REGION`` environment variable (APILeak convention).
+        1. ``AWS_DEFAULT_REGION`` environment variable (APILeaks convention).
         2. ``AWS_REGION`` environment variable (Lambda / ECS convention).
         3. boto3's own resolution chain (``~/.aws/config``, instance metadata).
         """

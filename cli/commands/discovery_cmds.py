@@ -1446,7 +1446,7 @@ async def _discover_endpoints_for_triage(
     ``None`` when no baseline was captured).
 
     Args:
-        apileak_config: The loaded APILeak configuration.
+        apileak_config: The loaded APILeaks configuration.
         discovery_progress: Optional live Progress_Display (Requirement 32),
             attached to the core before discovery runs so the endpoint fuzzer can
             render live progress. ``None`` (or a disabled instance) runs discovery
@@ -3309,7 +3309,7 @@ def par(
     setup_logging(level=log_level, json_logs=json_logs, log_file=log_file)
     logger = get_logger("par")
 
-    logger.info("APILeak parameter fuzzing starting", version=APILEAK_VERSION, target=target)
+    logger.info("APILeaks parameter fuzzing starting", version=APILEAK_VERSION, target=target)
 
     # Build --match-*/--filter-* expressions into the '<attribute>:<expression>'
     # grammar understood by parse_selectors, reusing `dir`'s selector plumbing

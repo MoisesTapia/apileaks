@@ -1,6 +1,6 @@
-# 📁 Configuraciones de Ejemplo - APILeak
+# 📁 Configuraciones de Ejemplo - APILeaks
 
-Este directorio contiene configuraciones de ejemplo para diferentes casos de uso de APILeak.
+Este directorio contiene configuraciones de ejemplo para diferentes casos de uso de APILeaks.
 
 > **Nota de deprecación:** `full` y `main` son alias ocultos y deprecados de `scan`. Usa `scan` en su lugar. Para ejecutar un único módulo OWASP en aislamiento, usa `apileaks owasp <key> --target URL` (por ejemplo, `full --modules bola` → `apileaks owasp bola`).
 

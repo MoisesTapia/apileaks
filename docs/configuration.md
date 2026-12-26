@@ -1,6 +1,6 @@
 # Configuration Guide
 
-This guide covers all configuration options for APILeak, from basic setup to advanced OWASP module configuration.
+This guide covers all configuration options for APILeaks, from basic setup to advanced OWASP module configuration.
 
 ## 📋 Table of Contents
 
@@ -20,7 +20,7 @@ This guide covers all configuration options for APILeak, from basic setup to adv
 
 ## 🎯 Configuration Overview
 
-APILeak uses YAML configuration files with Pydantic validation for type safety and comprehensive error checking. The configuration system supports:
+APILeaks uses YAML configuration files with Pydantic validation for type safety and comprehensive error checking. The configuration system supports:
 
 - **Hierarchical Structure**: Organized sections for different components
 - **Type Validation**: Automatic validation of all configuration values
@@ -125,7 +125,7 @@ target:
   
   # Optional: Custom headers for all requests
   headers:
-    User-Agent: "APILeak/1.0.0"
+    User-Agent: "APILeaks/1.0.0"
     Accept: "application/json"
 ```
 
@@ -1002,7 +1002,7 @@ Configure Web Application Firewall evasion techniques to improve testing effecti
 
 ### User Agent Strategies
 
-APILeak supports multiple user agent strategies for bypassing WAF detection:
+APILeaks supports multiple user agent strategies for bypassing WAF detection:
 
 #### 1. Random User Agent Rotation (CLI)
 

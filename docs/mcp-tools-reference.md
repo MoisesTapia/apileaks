@@ -1,4 +1,4 @@
-# APILeak MCP Tools — Complete Reference
+# APILeaks MCP Tools — Complete Reference
 
 This reference covers every MCP tool exposed by `apileaks mcp-server`, including its JSON Schema, parameters, outputs, and example invocations from an AI conversation.
 

@@ -1,6 +1,6 @@
 # Advanced Discovery Module
 
-The **Advanced Discovery** module of APILeak provides advanced attack surface mapping capabilities that go beyond traditional fuzzing. This module includes subdomain discovery, CORS policy analysis, and security header verification.
+The **Advanced Discovery** module of APILeaks provides advanced attack surface mapping capabilities that go beyond traditional fuzzing. This module includes subdomain discovery, CORS policy analysis, and security header verification.
 
 ## 📋 Table of Contents
 
@@ -15,7 +15,7 @@ The **Advanced Discovery** module of APILeak provides advanced attack surface ma
 
 ## Overview
 
-Advanced Discovery extends APILeak's capabilities to provide complete attack surface mapping, including:
+Advanced Discovery extends APILeaks's capabilities to provide complete attack surface mapping, including:
 
 ### 🎯 **Main Objectives**
 - **Complete Mapping**: Discover all infrastructure related to the API
@@ -332,7 +332,7 @@ python apileaks.py scan \
 2026-01-07 [info] Security headers analysis completed endpoints_analyzed=3
 
 ==================================================
-APILeak Scan Completed Successfully
+APILeaks Scan Completed Successfully
 ==================================================
 Target: https://api.example.com
 Discovered Subdomains: 2
@@ -401,7 +401,7 @@ The HTML report includes:
 ### GitHub Actions
 
 ```yaml
-name: APILeak Advanced Discovery
+name: APILeaks Advanced Discovery
 on: [push, pull_request]
 
 jobs:
@@ -415,7 +415,7 @@ jobs:
         with:
           python-version: '3.11'
       
-      - name: Install APILeak
+      - name: Install APILeaks
         run: |
           pip install -r requirements.txt
       

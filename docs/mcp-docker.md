@@ -1,6 +1,6 @@
-# APILeak MCP Server — Docker Deployment Guide
+# APILeaks MCP Server — Docker Deployment Guide
 
-This guide covers everything you need to run the APILeak MCP server in Docker, from a single `docker run` to a full `docker compose` stack with the audit tool.
+This guide covers everything you need to run the APILeaks MCP server in Docker, from a single `docker run` to a full `docker compose` stack with the audit tool.
 
 ---
 
@@ -23,7 +23,7 @@ This guide covers everything you need to run the APILeak MCP server in Docker, f
 
 ## Docker Images: base vs MCP
 
-APILeak ships two Dockerfiles:
+APILeaks ships two Dockerfiles:
 
 | File | Image Tag | Contents | Extras |
 |------|-----------|----------|--------|

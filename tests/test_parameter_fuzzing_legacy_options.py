@@ -125,7 +125,7 @@ def test_par_accepts_full_legacy_option_surface(offline_http, stub_reports, tmp_
     """
     wordlist = _write_wordlist(tmp_path, ["debug", "admin"])
     ua_file = tmp_path / "agents.txt"
-    ua_file.write_text("APILeak-Test-Agent/1.0\n", encoding="utf-8")
+    ua_file.write_text("APILeaks-Test-Agent/1.0\n", encoding="utf-8")
 
     result = _invoke_cli(
         [

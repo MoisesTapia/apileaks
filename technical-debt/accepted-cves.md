@@ -20,7 +20,7 @@ ignore, with the rationale and review conditions. Each entry is passed to
 
 **Rationale.** These four advisories were published against orjson 3.13.0, which
 is the latest release — there is no version to upgrade to. orjson is used only
-for fast JSON serialisation of scan output; APILeak does not deserialise
+for fast JSON serialisation of scan output; APILeaks does not deserialise
 untrusted third-party JSON with orjson in a way that reaches the reported sinks.
 Blocking the entire pipeline on an unfixable advisory provides no security
 benefit, so the advisories are ignored in CI and tracked here.

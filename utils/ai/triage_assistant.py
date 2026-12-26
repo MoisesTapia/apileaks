@@ -419,7 +419,7 @@ class FindingTriageAssistant:
                     "ai_triage_skipped_no_provider: No LLM provider is configured. "
                     "The AI triage section will be omitted from the report. "
                     "To enable AI triage, set 'ai_provider' (anthropic, openai, or bedrock) "
-                    "in your APILeak YAML config and supply the corresponding credentials "
+                    "in your APILeaks YAML config and supply the corresponding credentials "
                     "via environment variable or secrets vault "
                     "(see Requirement 7.3 for details).",
                 )
@@ -469,7 +469,7 @@ class FindingTriageAssistant:
                 logger.warning(
                     "ai_remediation_skipped_no_provider: No LLM provider is configured. "
                     "AI-assisted remediation will be omitted for finding '%s'. "
-                    "To enable AI remediation, set 'ai_provider' in your APILeak YAML config "
+                    "To enable AI remediation, set 'ai_provider' in your APILeaks YAML config "
                     "(Requirement 7.2).",
                     finding.id,
                 )

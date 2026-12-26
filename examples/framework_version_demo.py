@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Framework Detection and Version Fuzzing Demo
-Demonstrates the advanced capabilities of APILeak for framework detection and API version discovery
+Demonstrates the advanced capabilities of APILeaks for framework detection and API version discovery
 """
 
 import asyncio
@@ -270,7 +270,7 @@ async def demo_integrated_discovery():
 
 async def main():
     """Main demo function"""
-    print("APILeak Framework Detection & Version Fuzzing Demo")
+    print("APILeaks Framework Detection & Version Fuzzing Demo")
     print("=" * 60)
     print("This demo showcases the advanced capabilities for:")
     print("- Automatic framework detection (FastAPI, Express, Django, Flask, etc.)")

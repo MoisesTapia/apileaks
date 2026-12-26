@@ -2,7 +2,7 @@
 
 ## Overview
 
-APILeak v1.0.0 includes advanced framework detection and API version fuzzing capabilities that allow identifying specific technologies and mapping different API versions for more comprehensive security analysis.
+APILeaks v1.0.0 includes advanced framework detection and API version fuzzing capabilities that allow identifying specific technologies and mapping different API versions for more comprehensive security analysis.
 
 ## Framework Detection
 
@@ -75,7 +75,7 @@ python apileaks.py dir --target https://api.example.com --df
 
 ### Framework-Specific Payloads
 
-Once the framework is detected, APILeak automatically generates specific payloads:
+Once the framework is detected, APILeaks automatically generates specific payloads:
 
 #### FastAPI
 - Pydantic model injection

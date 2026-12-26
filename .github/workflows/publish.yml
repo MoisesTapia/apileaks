@@ -67,10 +67,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: "APILeak ${{ github.ref_name }}"
+          name: "APILeaks ${{ github.ref_name }}"
           generate_release_notes: true
           body: |
-            ## APILeak ${{ github.ref_name }} — JWT x5u/x5c, JWE, and claim tamper
+            ## APILeaks ${{ github.ref_name }} — JWT x5u/x5c, JWE, and claim tamper
 
             Minor release expanding the JWT toolkit toward jwt_tool-level parity.
 
@@ -104,7 +104,7 @@ jobs:
 
             ### Install
 
-            APILeak is not on PyPI yet — install from source (editable):
+            APILeaks is not on PyPI yet — install from source (editable):
 
             ```bash
             git clone https://github.com/MoisesTapia/apileaks.git && cd apileaks

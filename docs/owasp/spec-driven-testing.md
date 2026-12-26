@@ -1,10 +1,10 @@
 # Spec-Driven Testing
 
-> **Not a strict OWASP API Security Top 10 mapping.** This module is filed under API8 (Security Misconfiguration) as the closest fit — a spec that documents validation the implementation doesn't perform is fundamentally a misconfigured-validation gap, but spec/implementation contract drift doesn't correspond to a single Top 10 category. It extends APILeak's coverage beyond the Top 10.
+> **Not a strict OWASP API Security Top 10 mapping.** This module is filed under API8 (Security Misconfiguration) as the closest fit — a spec that documents validation the implementation doesn't perform is fundamentally a misconfigured-validation gap, but spec/implementation contract drift doesn't correspond to a single Top 10 category. It extends APILeaks's coverage beyond the Top 10.
 
 ## What it detects
 
-`utils/spec_import.py` parses an OpenAPI/Swagger (or Postman) document into a rich `SpecSchema`: for every declared parameter it captures the declared `type` (string/integer/number/boolean), the `required` flag, `enum` values, and `example` values — far more than just "this endpoint exists". Before this module existed, nothing in APILeak read that per-parameter metadata to drive test logic; the other spec-aware modules (`bola`, `property`, `ssrf`) only used the spec to look up the raw request-body JSON Schema for building a plausible request body, never the per-parameter constraints.
+`utils/spec_import.py` parses an OpenAPI/Swagger (or Postman) document into a rich `SpecSchema`: for every declared parameter it captures the declared `type` (string/integer/number/boolean), the `required` flag, `enum` values, and `example` values — far more than just "this endpoint exists". Before this module existed, nothing in APILeaks read that per-parameter metadata to drive test logic; the other spec-aware modules (`bola`, `property`, `ssrf`) only used the spec to look up the raw request-body JSON Schema for building a plausible request body, never the per-parameter constraints.
 
 This module is what consumes that previously-unused metadata. For every declared operation it checks whether the live API actually enforces:
 
@@ -12,11 +12,11 @@ This module is what consumes that previously-unused metadata. For every declared
 - **Declared type** — a parameter is declared `integer`/`number`/`boolean`; sending a wrong-typed value (a string where a number was declared) and getting success means the backend doesn't validate type.
 - **Required presence** — a parameter is declared `required: true`; omitting it entirely and still getting success means the backend doesn't enforce the contract it publishes.
 
-None of these probes are injection payloads. The signal is purely "does the server enforce the contract it itself publishes?" — undeclared/invalid input reaching business logic that assumed the contract held is a real, if often individually low-severity, security-relevant gap (it means the published spec cannot be trusted as a description of what the server actually accepts, which undermines every other tool — including APILeak's own `dir --openapi` seeding — that trusts the spec).
+None of these probes are injection payloads. The signal is purely "does the server enforce the contract it itself publishes?" — undeclared/invalid input reaching business logic that assumed the contract held is a real, if often individually low-severity, security-relevant gap (it means the published spec cannot be trusted as a description of what the server actually accepts, which undermines every other tool — including APILeaks's own `dir --openapi` seeding — that trusts the spec).
 
 ## Drives its attack surface from the spec, not from discovery
 
-This is the one OWASP-registered module in APILeak that does **not** primarily rely on crawled/discovered endpoints for its targets. Every declared operation in the supplied `--openapi`/`--postman` source is audited directly, whether or not the discovery phase ever found it — so it audits the full documented surface, including operations discovery never reached (undocumented-but-crawlable endpoints are the `inventory` module's concern; documented-but-uncrawled endpoints are this module's).
+This is the one OWASP-registered module in APILeaks that does **not** primarily rely on crawled/discovered endpoints for its targets. Every declared operation in the supplied `--openapi`/`--postman` source is audited directly, whether or not the discovery phase ever found it — so it audits the full documented surface, including operations discovery never reached (undocumented-but-crawlable endpoints are the `inventory` module's concern; documented-but-uncrawled endpoints are this module's).
 
 A single discovered endpoint is still required to derive the target's `scheme://host` — this module doesn't take a bare `--target` without at least one endpoint having been found first in a `scan` run, or without `dir` having run before it in the same invocation.
 

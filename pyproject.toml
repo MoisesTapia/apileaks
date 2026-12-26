@@ -9,7 +9,7 @@ description = "Enterprise-grade API fuzzing and OWASP testing tool"
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
-    { name = "APILeak Team", email = "team@apileak.com" }
+    { name = "APILeaks Team", email = "team@apileak.com" }
 ]
 keywords = ["api", "security", "fuzzing", "owasp", "pentest", "apileaks"]
 classifiers = [
@@ -78,7 +78,7 @@ azure = [
     "azure-mgmt-apimanagement>=3.0.0",
     "azure-mgmt-authorization>=3.0.0",
 ]
-# Servidor MCP: expone las capacidades de APILeak como MCP tools invocables
+# Servidor MCP: expone las capacidades de APILeaks como MCP tools invocables
 # por agentes de IA (Claude, Kiro, etc.).
 # Instalar con: `pip install apileaks[mcp]`
 mcp = [

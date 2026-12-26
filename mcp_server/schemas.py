@@ -1,5 +1,5 @@
 """
-mcp_server.schemas — Core data models and exceptions for the APILeak MCP Server.
+mcp_server.schemas — Core data models and exceptions for the APILeaks MCP Server.
 
 Defines the canonical types shared across tool_registry, server, and
 confirmation_gate:
@@ -94,12 +94,12 @@ class MCPToolResult:
 
     Requirement 1.4 mandates that the output is structured (not raw text) and
     uses the same :class:`~utils.findings.Finding` format as the rest of
-    APILeak when the tool produces security findings.
+    APILeaks when the tool produces security findings.
     """
 
     tool_name: str
     findings: list[Any] = field(default_factory=list)
-    """Security findings in the standard APILeak Finding format."""
+    """Security findings in the standard APILeaks Finding format."""
 
     metadata: dict[str, Any] = field(default_factory=dict)
     """Arbitrary key/value context produced by the tool (phase info, stats, …)."""
@@ -119,7 +119,7 @@ class MCPToolResult:
 class MCPToolSpec:
     """Specification of a single MCP tool exposed by :class:`APILeakMCPServer`.
 
-    Each spec maps 1-to-1 to an existing APILeak CLI command / OWASP module.
+    Each spec maps 1-to-1 to an existing APILeaks CLI command / OWASP module.
     The ``input_schema`` and ``output_schema`` are plain JSON Schema dicts
     (draft-07 compatible) used both for MCP protocol advertisement and for
     runtime parameter validation before the handler is called.

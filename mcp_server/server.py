@@ -83,7 +83,7 @@ _UNAUTHORIZED_BODY = json.dumps(
 
 _UNAUTHORIZED_HEADERS = [
     (b"content-type", b"application/json"),
-    (b"www-authenticate", b'Bearer realm="APILeak MCP Server"'),
+    (b"www-authenticate", b'Bearer realm="APILeaks MCP Server"'),
     (b"content-length", str(len(_UNAUTHORIZED_BODY)).encode()),
 ]
 
@@ -96,7 +96,7 @@ class _BearerAuthMiddleware:
 
     This satisfies Requirement 2.3 without pulling in a full OAuth2 stack —
     a single shared token is sufficient for the local/VPN deployment model
-    APILeak targets.
+    APILeaks targets.
     """
 
     def __init__(self, app: Any, token: str) -> None:
@@ -131,7 +131,7 @@ class _BearerAuthMiddleware:
 
 
 class APILeakMCPServer:
-    """MCP server that exposes APILeak capabilities as invocable tools.
+    """MCP server that exposes APILeaks capabilities as invocable tools.
 
     Lifecycle::
 

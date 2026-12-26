@@ -1,5 +1,5 @@
 """
-APILeak Payload Generator with Advanced Encoding and Obfuscation
+APILeaks Payload Generator with Advanced Encoding and Obfuscation
 
 This module provides comprehensive payload generation capabilities including:
 - Multiple encoding types (URL, Base64, HTML, Unicode)

@@ -95,7 +95,7 @@ def _resolve_api_key() -> str:
         raise LLMProviderUnavailableError(
             f"OpenAI API key not found. "
             f"Set the {_API_KEY_ENV_VAR!r} environment variable. "
-            "Never put credentials in the APILeak YAML config (Requirement 7.3)."
+            "Never put credentials in the APILeaks YAML config (Requirement 7.3)."
         )
     return key
 

@@ -1,6 +1,6 @@
 # JWT Attack Testing
 
-The `jwt` command group is APILeak's **manual, operator-driven JWT toolkit**. It bundles
+The `jwt` command group is APILeaks's **manual, operator-driven JWT toolkit**. It bundles
 everyday JWT utilities (decode, encode, verify, key generation, JWKS conversion) together
 with attack primitives (algorithm confusion, null-signature bypass, weak-secret brute-force,
 RS256→HS256 key confusion, kid injection, JWKS spoofing, inline JWKS injection) and a
@@ -9,7 +9,7 @@ craft tokens and probe a target's JWT handling.
 
 ## Manual toolkit vs. automated scan detection
 
-APILeak has **two distinct paths** for JWT security. Use the right one for the job.
+APILeaks has **two distinct paths** for JWT security. Use the right one for the job.
 
 | | Manual `jwt` group | Automated detection in a scan |
 |---|---|---|
@@ -40,7 +40,7 @@ Every `test-*` subcommand and `attack-test` shares the same engine model:
 - **No `--url` → offline token generation.** The command decodes your base token, builds the
   attack tokens through the single-source-of-truth `JWTAttackEngine`, and prints them so you can
   test them by hand. This makes the toolkit useful even without a live target.
-- **`--url` given → live execution.** The forged tokens are sent to the target through APILeak's
+- **`--url` given → live execution.** The forged tokens are sent to the target through APILeaks's
   shared HTTP request engine, which applies rate limiting, proxy support, User-Agent rotation, and
   TLS handling consistently with the rest of the tool.
 - **Success is decided by the response analyzer**, not by keyword matching. The engine compares
@@ -1006,7 +1006,7 @@ python apileaks.py jwt tamper TOKEN --set role=admin --sign rs256 --key priv.pem
 
 ### 14. `jwt attack-test` — comprehensive automated suite
 
-**Purpose:** Run APILeak's full JWT attack suite against a live endpoint and produce a vulnerability
+**Purpose:** Run APILeaks's full JWT attack suite against a live endpoint and produce a vulnerability
 assessment with baseline comparison and confidence scoring. It exercises algorithm confusion,
 null/empty signatures, weak-secret brute-force, kid injection, JWKS spoofing, inline JWKS injection,
 and payload manipulation (privilege escalation, impersonation, expiration bypass).
@@ -1254,7 +1254,7 @@ full details on the auth module.
 - Reject user-controlled `jku`, `x5u`, `jwk`, and `x5c` parameters.
 - Prefer static key stores and certificate pinning over dynamic fetching.
 
-## Integration with APILeak
+## Integration with APILeaks
 
 The `--jwt` option lets discovery and scan commands authenticate with a token:
 
@@ -1310,7 +1310,7 @@ this only against systems you control.
 
 ---
 
-For more on APILeak's other capabilities, see:
+For more on APILeaks's other capabilities, see:
 - [OWASP Testing Guide](owasp-modules-guide.md)
 - [User Guide](user-guide.md)
 - [Usage Examples](usage-examples.md)

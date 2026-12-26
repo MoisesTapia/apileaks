@@ -1,7 +1,7 @@
 """
-Integration tests for Payload Generator with APILeak components
+Integration tests for Payload Generator with APILeaks components
 
-This module tests the integration of the Payload Generator with other APILeak components
+This module tests the integration of the Payload Generator with other APILeaks components
 to ensure seamless operation within the broader system.
 """
 

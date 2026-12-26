@@ -1,5 +1,5 @@
 """
-Scan runner — orchestrates a full APILeak run and the CI severity gate.
+Scan runner — orchestrates a full APILeaks run and the CI severity gate.
 
 Extracted from ``apileaks.py`` (monolith decomposition, Phase 4a). Hosts
 ``run_enhanced_apileak`` (the core scan execution consumed by the dir/par/scan
@@ -380,10 +380,10 @@ async def run_enhanced_apileak(
     ai_dedup_config=None,
 ):
     """
-    Run enhanced APILeak scan with full integration of all components
+    Run enhanced APILeaks scan with full integration of all components
 
     Args:
-        config: APILeak configuration
+        config: APILeaks configuration
         ci_mode: Whether running in CI/CD mode
         fail_on: Severity level to fail on in CI mode
         baseline: Optional path to a baseline JSON report. When provided,
@@ -420,7 +420,7 @@ async def run_enhanced_apileak(
     """
     logger = get_logger("run_enhanced_apileak")
 
-    # Initialize APILeak Core with enhanced orchestration
+    # Initialize APILeaks Core with enhanced orchestration
     core = APILeakCore(config)
 
     # Attach the live Progress_Display (if any) before discovery runs so the
@@ -446,7 +446,7 @@ async def run_enhanced_apileak(
 
     # Run the enhanced scan with intelligent orchestration
     target_url = config.target.base_url
-    logger.info("Starting enhanced APILeak scan", target=target_url, ci_mode=ci_mode)
+    logger.info("Starting enhanced APILeaks scan", target=target_url, ci_mode=ci_mode)
 
     # Show enhanced scan configuration
     click.echo(f"\n🎯 Target: {target_url}")
@@ -531,7 +531,7 @@ async def run_enhanced_apileak(
 
         # Display enhanced summary with advanced features results
         click.echo("\n" + "=" * 60)
-        click.echo("APILeak Enhanced Scan Completed Successfully")
+        click.echo("APILeaks Enhanced Scan Completed Successfully")
         click.echo("=" * 60)
         click.echo(f"Target: {target_url}")
         click.echo(f"Scan ID: {results.scan_id}")

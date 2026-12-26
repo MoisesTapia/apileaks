@@ -8,7 +8,7 @@ Feature: cloud-gateway-security-audit
 For ANY valid ``CloudAuditConfig`` without explicit credentials in
 ``Cloud_Audit_Config``, the system SHALL resolve credentials exclusively through
 the native SDK chain of the corresponding provider (never requiring a secret
-pasted in the APILeak YAML).
+pasted in the APILeaks YAML).
 
 Specifically validated:
 

@@ -172,7 +172,7 @@ CLOUD_AUDIT_OUTPUT_SCHEMA: dict[str, Any] = {
         "findings": {
             "type": "array",
             "description": (
-                "Normalised APILeak Finding objects (OWASP API8 — Security "
+                "Normalised APILeaks Finding objects (OWASP API8 — Security "
                 "Misconfiguration) produced by the cloud auditors."
             ),
         },

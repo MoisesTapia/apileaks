@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-APILeak HTTP Client Demo
+APILeaks HTTP Client Demo
 Demonstrates the HTTP Request Engine capabilities
 """
 
@@ -36,7 +36,7 @@ async def demo_basic_requests():
         response = await http_engine.request(
             'POST', 
             'https://httpbin.org/post',
-            json={'message': 'Hello from APILeak!', 'test': True}
+            json={'message': 'Hello from APILeaks!', 'test': True}
         )
         print(f"POST Response: {response.status_code} - {len(response.content)} bytes")
         
@@ -45,7 +45,7 @@ async def demo_basic_requests():
         response = await http_engine.request(
             'GET',
             'https://httpbin.org/headers',
-            headers={'X-Custom-Header': 'APILeak-Demo', 'User-Agent': 'APILeak/1.0.0'}
+            headers={'X-Custom-Header': 'APILeaks-Demo', 'User-Agent': 'APILeaks/1.0.0'}
         )
         print(f"Headers Response: {response.status_code}")
         
@@ -205,7 +205,7 @@ async def main():
     # Setup logging
     setup_logging(level="INFO")
     
-    print("APILeak HTTP Request Engine Demo")
+    print("APILeaks HTTP Request Engine Demo")
     print("=" * 40)
     
     try:

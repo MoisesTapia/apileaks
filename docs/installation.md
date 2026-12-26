@@ -1,6 +1,6 @@
 # Installation Guide
 
-This guide covers all installation methods for APILeak, from development setup to production deployment.
+This guide covers all installation methods for APILeaks, from development setup to production deployment.
 
 ## 📋 Table of Contents
 
@@ -34,7 +34,7 @@ This guide covers all installation methods for APILeak, from development setup t
 
 ## 🚀 Quick Start
 
-The fastest way to get APILeak running:
+The fastest way to get APILeaks running:
 
 ```bash
 # Clone repository
@@ -131,7 +131,7 @@ make setup-dev
 
 ## 🛠️ Development Setup
 
-For contributors and developers who want to modify APILeak:
+For contributors and developers who want to modify APILeaks:
 
 ### 1. Fork and Clone
 
@@ -215,7 +215,7 @@ cd apileaks
 # Build Docker image
 docker build -t apileaks:latest .
 
-# Run APILeak in Docker
+# Run APILeaks in Docker
 docker run --rm \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
@@ -290,7 +290,7 @@ docker run -d \
 
 ## ✅ Verification
 
-After installation, verify APILeak works correctly:
+After installation, verify APILeaks works correctly:
 
 ### 1. Basic Verification
 
@@ -299,7 +299,7 @@ After installation, verify APILeak works correctly:
 python apileaks.py --help
 
 # Should show:
-# APILeak v1.1.0 — Enterprise API Security Testing Tool
+# APILeaks v1.1.0 — Enterprise API Security Testing Tool
 # Usage: apileaks.py [OPTIONS]
 ```
 
@@ -521,7 +521,7 @@ python --version
 pip --version
 git --version
 
-# APILeak information
+# APILeaks information
 python apileaks.py --help
 
 # Environment information
@@ -543,4 +543,4 @@ After successful installation:
 
 ---
 
-Welcome to APILeak! 🚀
+Welcome to APILeaks! 🚀

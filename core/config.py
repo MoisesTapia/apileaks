@@ -1,5 +1,5 @@
 """
-APILeak Configuration Manager
+APILeaks Configuration Manager
 Handles YAML/JSON configuration with Pydantic validation
 """
 
@@ -1410,7 +1410,7 @@ class SecretScanConfig:
 
 @dataclass
 class APILeakConfig:
-    """Main APILeak configuration"""
+    """Main APILeaks configuration"""
 
     target: TargetConfig
     fuzzing: FuzzingConfig = field(default_factory=FuzzingConfig)

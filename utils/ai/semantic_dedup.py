@@ -508,7 +508,7 @@ class SemanticDeduplicator:
                     "ai_dedup_skipped_no_provider: No LLM provider configured. "
                     "Semantic deduplication will be skipped. "
                     "To enable AI-assisted deduplication, set 'ai_provider' in your "
-                    "APILeak YAML config (Requirement 7.2). Cause: %s",
+                    "APILeaks YAML config (Requirement 7.2). Cause: %s",
                     exc,
                 )
             else:

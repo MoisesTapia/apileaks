@@ -1,14 +1,14 @@
 # 🥷 WAF Evasion Features
 
-APILeak includes advanced WAF (Web Application Firewall) evasion capabilities to improve testing effectiveness and bypass common security controls during authorized penetration testing.
+APILeaks includes advanced WAF (Web Application Firewall) evasion capabilities to improve testing effectiveness and bypass common security controls during authorized penetration testing.
 
 ## Overview
 
-Web Application Firewalls (WAFs) are designed to filter, monitor, and block HTTP traffic to and from web applications. During legitimate security testing, WAFs can interfere with comprehensive vulnerability assessment. APILeak's WAF evasion features help security professionals conduct thorough API testing while respecting rate limits and avoiding detection.
+Web Application Firewalls (WAFs) are designed to filter, monitor, and block HTTP traffic to and from web applications. During legitimate security testing, WAFs can interfere with comprehensive vulnerability assessment. APILeaks's WAF evasion features help security professionals conduct thorough API testing while respecting rate limits and avoiding detection.
 
 ## User Agent Strategies
 
-APILeak provides multiple user agent strategies to evade WAF detection and improve testing coverage.
+APILeaks provides multiple user agent strategies to evade WAF detection and improve testing coverage.
 
 ### Strategy Overview
 
@@ -20,7 +20,7 @@ APILeak provides multiple user agent strategies to evade WAF detection and impro
 
 ### Built-in User Agent Categories
 
-APILeak includes a comprehensive database of realistic user agents across multiple categories:
+APILeaks includes a comprehensive database of realistic user agents across multiple categories:
 
 #### Desktop Browsers
 - **Chrome**: Latest versions across Windows, macOS, and Linux
@@ -145,7 +145,7 @@ Mozilla/5.0 (compatible; OWASP ZAP 2.14.0)
 ## Advanced Evasion Techniques
 
 ### Request Timing Variation
-APILeak automatically varies request timing to avoid pattern detection:
+APILeaks automatically varies request timing to avoid pattern detection:
 
 ```bash
 # Use adaptive rate limiting with user agent rotation
@@ -157,7 +157,7 @@ python apileaks.py scan \
 ```
 
 ### Header Randomization
-Combined with user agent rotation, APILeak can randomize other headers:
+Combined with user agent rotation, APILeaks can randomize other headers:
 
 ```bash
 # Enable comprehensive header randomization
@@ -393,4 +393,4 @@ Ensure all WAF evasion testing complies with applicable laws, regulations, and o
 
 ---
 
-For more information about integrating WAF evasion with other APILeak features, see the [Usage Examples](usage-examples.md) and [CI/CD Integration](ci-cd-integration.md) documentation.
+For more information about integrating WAF evasion with other APILeaks features, see the [Usage Examples](usage-examples.md) and [CI/CD Integration](ci-cd-integration.md) documentation.

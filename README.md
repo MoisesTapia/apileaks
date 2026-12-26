@@ -1,10 +1,10 @@
-# APILeak v1.1.0
+# APILeaks v1.1.0
 
 <div align="center">
-  <img src="images/apileaks_logo.png" alt="APILeak Logo" width="500"/>
+  <img src="images/apileaks_logo.png" alt="APILeaks Logo" width="500"/>
 </div>
 
-## APILeak v1.1.0 — Enterprise API Security Testing Tool
+## APILeaks v1.1.0 — Enterprise API Security Testing Tool
 
 **Enterprise-grade API security testing tool with full OWASP API Security Top 10 2023 coverage, JWT attack suite, cloud gateway auditing, and an MCP server that lets AI agents run scans via natural language.**
 
@@ -35,7 +35,7 @@
 
 ## 🚀 Quick Start
 
-> **Install:** APILeak is not on PyPI yet — install from source. The editable
+> **Install:** APILeaks is not on PyPI yet — install from source. The editable
 > install (`pip install -e .`) provides the `apileaks` command; run it from the
 > cloned repository directory.
 
@@ -56,7 +56,7 @@ apileaks --help
 
 ## 🤖 MCP Server — AI Agent Integration
 
-APILeak v1.1.0 exposes every scan capability as an MCP tool. Connect Claude Desktop, Kiro, or any MCP-compatible AI agent and run full API security tests via natural language.
+APILeaks v1.1.0 exposes every scan capability as an MCP tool. Connect Claude Desktop, Kiro, or any MCP-compatible AI agent and run full API security tests via natural language.
 
 ### Connect Claude Desktop (stdio — 1 config line)
 

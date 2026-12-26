@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-APILeak Container Health Check Script
-Validates that APILeak container is healthy and ready to accept requests
+APILeaks Container Health Check Script
+Validates that APILeaks container is healthy and ready to accept requests
 """
 
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 def check_python_imports():
-    """Check that core APILeak modules can be imported"""
+    """Check that core APILeaks modules can be imported"""
     try:
         from core import APILeakCore  # noqa: F401  (import is the availability check)
         from core.config import ConfigurationManager  # noqa: F401
@@ -150,9 +150,9 @@ def main():
     else:
         # Human-readable output
         if healthy:
-            print("✅ APILeak container is healthy")
+            print("✅ APILeaks container is healthy")
         else:
-            print("❌ APILeak container is unhealthy")
+            print("❌ APILeaks container is unhealthy")
 
         if verbose or not healthy:
             print("\nHealth Check Results:")

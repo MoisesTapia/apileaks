@@ -1,6 +1,6 @@
 # Testing Guide
 
-This guide covers APILeak's comprehensive testing strategy, including unit tests, integration tests, and property-based testing.
+This guide covers APILeaks's comprehensive testing strategy, including unit tests, integration tests, and property-based testing.
 
 ## 📋 Table of Contents
 
@@ -16,7 +16,7 @@ This guide covers APILeak's comprehensive testing strategy, including unit tests
 
 ## 🎯 Testing Philosophy
 
-APILeak follows a comprehensive testing approach that ensures:
+APILeaks follows a comprehensive testing approach that ensures:
 
 - **Correctness**: All functionality works as specified
 - **Reliability**: System behaves consistently under various conditions
@@ -210,7 +210,7 @@ from core.config import APILeakConfig, TargetConfig
 
 
 class TestCoreEngineIntegration:
-    """Integration tests for APILeak Core Engine"""
+    """Integration tests for APILeaks Core Engine"""
     
     @pytest.fixture
     def config(self):
@@ -222,7 +222,7 @@ class TestCoreEngineIntegration:
     
     @pytest.fixture
     def core(self, config):
-        """Create APILeak core instance"""
+        """Create APILeaks core instance"""
         return APILeakCore(config)
     
     @pytest.mark.asyncio

@@ -1,5 +1,5 @@
 """
-APILeak Structured Logging System
+APILeaks Structured Logging System
 Provides structured logging with DEBUG, INFO, WARNING, ERROR levels
 """
 
@@ -15,7 +15,7 @@ def setup_logging(
     level: str = "INFO", json_logs: bool = False, log_file: str | None = None
 ) -> structlog.stdlib.BoundLogger:
     """
-    Configure structured logging for APILeak
+    Configure structured logging for APILeaks
 
     Args:
         level: Logging level (DEBUG, INFO, WARNING, ERROR)
@@ -67,7 +67,7 @@ def setup_logging(
 
 class APILeakLogger:
     """
-    APILeak logging wrapper with context management
+    APILeaks logging wrapper with context management
     """
 
     def __init__(self, logger: structlog.stdlib.BoundLogger):
@@ -102,5 +102,5 @@ class APILeakLogger:
 
 
 def get_logger(name: str = "apileak") -> APILeakLogger:
-    """Get a configured APILeak logger"""
+    """Get a configured APILeaks logger"""
     return APILeakLogger(structlog.get_logger(name))

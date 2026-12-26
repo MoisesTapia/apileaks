@@ -1,8 +1,8 @@
-# Gitleaks configuration for APILeak
+# Gitleaks configuration for APILeaks
 # Extends the default ruleset and suppresses false positives from
 # documentation examples, sample configs, and test fixtures.
 
-title = "APILeak Gitleaks Config"
+title = "APILeaks Gitleaks Config"
 
 [extend]
 # Inherit all default rules

@@ -16,7 +16,7 @@ from core import __version__ as APILEAK_VERSION
 
 
 def print_banner():
-    """Print APILeak banner"""
+    """Print APILeaks banner"""
     banner = (
         r"""
       .o.       ooooooooo.   ooooo ooooo                            oooo
@@ -27,7 +27,7 @@ def print_banner():
  .8'     `888.   888          888   888       o 888    .o d8(  888   888 `88b.  o.  )88b
 o88o     o8888o o888o        o888o o888ooooood8 `Y8bod8P' `Y888""8o o888o o888o 8""888P'
 """
-        + f"\nAPILeak v{APILEAK_VERSION} - Enterprise API Fuzzing Tool - by Cl0wnR3v\n"
+        + f"\nAPILeaks v{APILEAK_VERSION} - Enterprise API Fuzzing Tool - by Cl0wnR3v\n"
     )
     click.echo(banner, color=True)
 

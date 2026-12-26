@@ -1,5 +1,5 @@
 """
-JWT Utilities for APILeak
+JWT Utilities for APILeaks
 Handles JWT encoding, decoding, and manipulation
 """
 

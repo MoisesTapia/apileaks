@@ -1,14 +1,14 @@
-# 🏗️ APILeak Architecture
+# 🏗️ APILeaks Architecture
 
-This document provides a comprehensive overview of APILeak's system architecture, design patterns, and component interactions.
+This document provides a comprehensive overview of APILeaks's system architecture, design patterns, and component interactions.
 
 ## System Overview
 
-APILeak follows a modular, plugin-based architecture designed for extensibility, maintainability, and performance. The system is built around a core engine that orchestrates various specialized modules for different types of security testing.
+APILeaks follows a modular, plugin-based architecture designed for extensibility, maintainability, and performance. The system is built around a core engine that orchestrates various specialized modules for different types of security testing.
 
 ```mermaid
 graph TB
-    CLI[CLI Interface] --> Core[APILeak Core]
+    CLI[CLI Interface] --> Core[APILeaks Core]
     Core --> Fuzzer[Fuzzing Engine]
     Core --> OWASP[OWASP Modules]
     
@@ -49,7 +49,7 @@ graph TB
 > monolith into the modular `cli/` package. Command behavior is unchanged; command
 > families are registered onto the root group with `cli.add_command(...)`.
 
-### 2. APILeak Core (`core/engine.py`)
+### 2. APILeaks Core (`core/engine.py`)
 - **Purpose**: Main orchestrator and coordinator
 - **Responsibilities**:
   - Manage scan lifecycle
@@ -122,7 +122,7 @@ graph LR
     File[Config File] --> CM
     Env[Environment] --> CM
     CM --> Validation[Validation]
-    Validation --> Config[APILeak Config]
+    Validation --> Config[APILeaks Config]
 ```
 
 The configuration system supports multiple sources with precedence:
@@ -154,7 +154,7 @@ sequenceDiagram
 
 ```mermaid
 graph TB
-    Core[APILeak Core] --> Registry[Module Registry]
+    Core[APILeaks Core] --> Registry[Module Registry]
     Registry --> FM[Fuzzing Modules]
     Registry --> OM[OWASP Modules]
     Registry --> AM[Advanced Modules]

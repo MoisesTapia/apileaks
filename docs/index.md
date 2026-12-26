@@ -1,11 +1,11 @@
 ---
-title: APILeak — Enterprise API Security Testing
+title: APILeaks — Enterprise API Security Testing
 ---
 
-# APILeak v1.1.0
+# APILeaks v1.1.0
 
 <div align="center">
-  <img src="assets/logo.png" alt="APILeak Logo" width="400" style="margin: 20px auto; display: block;"/>
+  <img src="assets/logo.png" alt="APILeaks Logo" width="400" style="margin: 20px auto; display: block;"/>
 </div>
 
 **Enterprise-grade API security testing tool with full OWASP API Security Top 10 2023 coverage, JWT attack testing, and a built-in MCP server that lets AI agents like Claude or Kiro run security scans via natural language.**
@@ -17,9 +17,9 @@ title: APILeak — Enterprise API Security Testing
 
 ---
 
-## What is APILeak?
+## What is APILeaks?
 
-APILeak is a CLI and MCP-based tool for automated penetration testing of REST APIs. It combines:
+APILeaks is a CLI and MCP-based tool for automated penetration testing of REST APIs. It combines:
 
 - **12 OWASP testing modules** covering the full API Security Top 10 2023 + HPP + spec-driven testing
 - **JWT attack suite** — 8 attack types including none algorithm, weak secret brute-force, algorithm confusion, and key injection
@@ -34,7 +34,7 @@ APILeak is a CLI and MCP-based tool for automated penetration testing of REST AP
 ## 5-Minute Quick Start
 
 !!! note "Not on PyPI yet"
-    APILeak is not published to PyPI. Install from source (below) — the editable
+    APILeaks is not published to PyPI. Install from source (below) — the editable
     install provides the `apileaks` command; run it from the cloned repo.
 
 === "From source"
@@ -61,7 +61,7 @@ APILeak is a CLI and MCP-based tool for automated penetration testing of REST AP
 
 ## Start the MCP Server
 
-Give your AI agent full access to APILeak:
+Give your AI agent full access to APILeaks:
 
 === "stdio (Claude Desktop / Kiro)"
 
@@ -76,7 +76,7 @@ Give your AI agent full access to APILeak:
       }
     }
     ```
-    Restart Claude Desktop. APILeak tools appear in the tools panel.
+    Restart Claude Desktop. APILeaks tools appear in the tools panel.
 
 === "HTTP (persistent server)"
 
@@ -127,12 +127,12 @@ Destructive tools (those that modify state) require a `ConfirmationToken` — th
 -   :material-rocket-launch: **[Getting Started](installation.md)**
 
     ---
-    Install APILeak, set up your environment, run your first scan.
+    Install APILeaks, set up your environment, run your first scan.
 
 -   :material-robot: **[MCP Server Guide](mcp-server.md)**
 
     ---
-    Connect Claude Desktop, Kiro, or any MCP client to APILeak in minutes.
+    Connect Claude Desktop, Kiro, or any MCP client to APILeaks in minutes.
 
 -   :material-docker: **[Docker Deployment](mcp-docker.md)**
 
@@ -186,7 +186,7 @@ Destructive tools (those that modify state) require a `ConfirmationToken` — th
 
 ## Security Philosophy
 
-APILeak is built with the same security controls it tests for in others:
+APILeaks is built with the same security controls it tests for in others:
 
 - **No AI-initiated destructive actions** — AI agents must receive a human confirmation token for any destructive scan
 - **Append-only audit log** — every tool invocation is recorded; no handler can erase it

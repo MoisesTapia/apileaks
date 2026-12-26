@@ -1,12 +1,12 @@
-# APILeak CI/CD Integration
+# APILeaks CI/CD Integration
 
-This directory contains templates and scripts for integrating APILeak OWASP Enhancement into CI/CD pipelines.
+This directory contains templates and scripts for integrating APILeaks OWASP Enhancement into CI/CD pipelines.
 
 ## Overview
 
-APILeak provides enterprise-grade API security testing capabilities that can be seamlessly integrated into your DevSecOps workflows. The CI/CD integration supports:
+APILeaks provides enterprise-grade API security testing capabilities that can be seamlessly integrated into your DevSecOps workflows. The CI/CD integration supports:
 
-- **Automated Security Scanning**: Run APILeak scans on every commit, pull request, or scheduled basis
+- **Automated Security Scanning**: Run APILeaks scans on every commit, pull request, or scheduled basis
 - **Threshold-Based Pipeline Control**: Configure security thresholds to fail pipelines on critical findings
 - **Multi-Format Reporting**: Generate reports in HTML, JSON, XML, and SARIF formats
 - **Container-Based Execution**: Run scans in isolated Docker containers
@@ -162,7 +162,7 @@ Set the following variables in your CI/CD platform:
 
 #### Optional Variables
 - `API_JWT_TOKEN`: JWT token for authenticated scanning
-- `API_CONFIG_FILE`: Path to custom APILeak configuration file
+- `API_CONFIG_FILE`: Path to custom APILeaks configuration file
 - `OWASP_MODULES`: Comma-separated list of OWASP modules to enable
 - `ENABLE_FULL_SCAN`: Enable comprehensive OWASP security scanning
 - `CRITICAL_THRESHOLD`: Maximum critical findings before pipeline fails (default: 0)
@@ -291,7 +291,7 @@ environment {
 
 ## Report Generation
 
-APILeak generates multiple report formats:
+APILeaks generates multiple report formats:
 
 ### HTML Reports
 - **Purpose**: Human-readable reports with interactive elements
@@ -326,7 +326,7 @@ volumes:
 
 ### Configuration Files
 
-Use custom APILeak configuration:
+Use custom APILeaks configuration:
 
 ```yaml
 volumes:
@@ -381,7 +381,7 @@ docker run --rm \
 
 ### Health Checks
 
-Verify APILeak container health:
+Verify APILeaks container health:
 
 ```bash
 docker run --rm apileak:latest --help
@@ -423,7 +423,7 @@ Contributions to CI/CD templates and scripts are welcome:
 
 ## License
 
-APILeak CI/CD integration templates are provided under the same license as the main project.
+APILeaks CI/CD integration templates are provided under the same license as the main project.
 
 
 ---

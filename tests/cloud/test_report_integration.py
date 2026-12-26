@@ -3,7 +3,7 @@ Integration tests — cloud-audit findings through the ReportGenerator pipeline.
 
 Covers Req 1.5 and 7.4:
   1.5: Cloud-audit findings are routed through ReportGenerator, the same
-       pipeline used by every other APILeak scan.
+       pipeline used by every other APILeaks scan.
   7.4: When the engine runs cloud-audit alongside a normal OWASP scan, both
        sets of findings are combined in a single consolidated report.
 

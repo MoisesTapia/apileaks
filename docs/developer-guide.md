@@ -1,6 +1,6 @@
-# APILeak Developer Guide
+# APILeaks Developer Guide
 
-Comprehensive guide for developers working on APILeak, including architecture, development setup, testing strategies, and contribution guidelines.
+Comprehensive guide for developers working on APILeaks, including architecture, development setup, testing strategies, and contribution guidelines.
 
 ## Table of Contents
 
@@ -102,7 +102,7 @@ pip install mkdocs mkdocs-material
          │                        │                        │
          ▼                        ▼                        ▼
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   APILeak Core  │◄──►│   HTTP Request   │◄──►│   Response      │
+│   APILeaks Core  │◄──►│   HTTP Request   │◄──►│   Response      │
 │   Orchestrator  │    │   Engine         │    │   Analyzer      │
 └─────────────────┘    └──────────────────┘    └─────────────────┘
          │                        │                        │
@@ -125,7 +125,7 @@ pip install mkdocs mkdocs-material
 
 ### Core Components
 
-#### APILeak Core Orchestrator
+#### APILeaks Core Orchestrator
 - **Purpose**: Central coordination of all testing modules
 - **Location**: `core/engine.py`
 - **Responsibilities**:
@@ -383,7 +383,7 @@ class TestBOLAIntegration:
 
 ## Property-Based Testing
 
-APILeak uses Hypothesis for property-based testing to ensure robustness across a wide range of inputs.
+APILeaks uses Hypothesis for property-based testing to ensure robustness across a wide range of inputs.
 
 ### Property Test Examples
 
@@ -658,7 +658,7 @@ import logging
 from typing import Any, Dict
 
 def configure_logging(level: str = "INFO", format_json: bool = False) -> None:
-    """Configure structured logging for APILeak."""
+    """Configure structured logging for APILeaks."""
     
     processors = [
         structlog.stdlib.filter_by_level,
@@ -878,4 +878,4 @@ def analyze_response(self, response: httpx.Response, patterns: List[str]) -> Ana
     pass
 ```
 
-This completes the comprehensive developer guide for APILeak. The guide covers all essential aspects of development, from environment setup to contribution guidelines, ensuring that developers can effectively work on and extend the APILeak project.
+This completes the comprehensive developer guide for APILeaks. The guide covers all essential aspects of development, from environment setup to contribution guidelines, ensuring that developers can effectively work on and extend the APILeaks project.

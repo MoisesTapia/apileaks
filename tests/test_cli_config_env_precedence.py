@@ -41,7 +41,7 @@ CLI_TARGET = "http://cli-target.example"
 ENV_TARGET = "http://env-target.example"
 CONFIG_TARGET = "http://config-target.example"
 
-DEFAULT_USER_AGENT = f"APILeak/{_APILEAK_VERSION}"
+DEFAULT_USER_AGENT = f"APILeaks/{_APILEAK_VERSION}"
 DEFAULT_TIMEOUT = 10
 
 

@@ -5,7 +5,7 @@ Covers Req 1.1 and 1.5:
   1.1: ``apileaks cloud-audit --provider aws`` produces Gateway_Findings and
        exits with code 0 (no HIGH/CRITICAL) or 1 (HIGH/CRITICAL present).
   1.5: Cloud findings go through the same ReportGenerator pipeline as every
-       other APILeak scan.
+       other APILeaks scan.
 
 Tests use Click's CliRunner to invoke the command end-to-end against mocked
 dependencies — no real cloud credentials or network access required.

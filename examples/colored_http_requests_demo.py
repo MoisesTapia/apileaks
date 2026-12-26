@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-APILeak Colored HTTP Requests Demo
+APILeaks Colored HTTP Requests Demo
 Demonstrates the colored HTTP request output feature with status code filtering
 """
 

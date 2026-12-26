@@ -1,6 +1,6 @@
-# APILeak MCP Server — Complete Guide
+# APILeaks MCP Server — Complete Guide
 
-APILeak v1.0.0 exposes its full API security-testing capability as **MCP tools** that any AI agent (Claude Desktop, Kiro, custom LLM workflows) can invoke via natural language. This guide covers everything from installation to production deployment.
+APILeaks v1.0.0 exposes its full API security-testing capability as **MCP tools** that any AI agent (Claude Desktop, Kiro, custom LLM workflows) can invoke via natural language. This guide covers everything from installation to production deployment.
 
 ---
 
@@ -27,7 +27,7 @@ APILeak v1.0.0 exposes its full API security-testing capability as **MCP tools**
 
 ## Overview
 
-The MCP server is a **transport layer** on top of the existing APILeak engine. It translates between the MCP protocol (what your AI agent speaks) and APILeak's internal scan / module system. The engine itself is unchanged — if `apileaks scan` found it before, the MCP tool finds it too.
+The MCP server is a **transport layer** on top of the existing APILeaks engine. It translates between the MCP protocol (what your AI agent speaks) and APILeaks's internal scan / module system. The engine itself is unchanged — if `apileaks scan` found it before, the MCP tool finds it too.
 
 ```
 AI Agent (Claude / Kiro / custom)
@@ -61,7 +61,7 @@ AI Agent (Claude / Kiro / custom)
 ## Installation
 
 !!! note "Not on PyPI yet"
-    APILeak is not published to PyPI. Install from source with an editable
+    APILeaks is not published to PyPI. Install from source with an editable
     install — this provides the `apileaks` command (run it from the cloned repo).
 
 ### From source
@@ -88,9 +88,9 @@ Expected output:
 ```
 Usage: apileaks mcp-server [OPTIONS]
 
-  Start the APILeak MCP server.
+  Start the APILeaks MCP server.
 
-  Exposes all APILeak scan capabilities (scan, OWASP modules, JWT testing,
+  Exposes all APILeaks scan capabilities (scan, OWASP modules, JWT testing,
   discovery, cloud audit) as MCP tools invocable by an AI agent such as
   Claude or Kiro.
 ...
@@ -199,7 +199,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
     "apileaks": {
       "command": "apileaks",
       "args": ["mcp-server", "--transport", "stdio"],
-      "description": "APILeak API Security Testing"
+      "description": "APILeaks API Security Testing"
     }
   }
 }
@@ -217,7 +217,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
         "apileak-mcp:latest",
         "mcp-server", "--transport", "stdio"
       ],
-      "description": "APILeak MCP Server (Docker)"
+      "description": "APILeaks MCP Server (Docker)"
     }
   }
 }
@@ -232,7 +232,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
       "headers": {
         "Authorization": "Bearer YOUR_TOKEN_HERE"
       },
-      "description": "APILeak MCP Server (HTTP)"
+      "description": "APILeaks MCP Server (HTTP)"
     }
   }
 }
@@ -293,7 +293,7 @@ Or connect to an already-running HTTP server (the Kiro MCP server needs to accep
 
 ### Generic MCP client
 
-Any client that implements the MCP specification can connect to APILeak.
+Any client that implements the MCP specification can connect to APILeaks.
 
 **List available tools** (JSON-RPC over stdio):
 ```bash
@@ -631,7 +631,7 @@ Options:
 
 ## Configuration File Reference
 
-You can set AI provider configuration in your APILeak YAML config:
+You can set AI provider configuration in your APILeaks YAML config:
 
 ```yaml
 # config/apileaks.yaml

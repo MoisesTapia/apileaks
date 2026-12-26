@@ -1,6 +1,6 @@
-# 🚀 CI/CD Integration - APILeak
+# 🚀 CI/CD Integration - APILeaks
 
-This guide covers integrating APILeak into CI/CD pipelines to automate API security testing.
+This guide covers integrating APILeaks into CI/CD pipelines to automate API security testing.
 
 ## 📋 Table of Contents
 
@@ -18,9 +18,9 @@ This guide covers integrating APILeak into CI/CD pipelines to automate API secur
 
 ## ⚙️ Basic Configuration
 
-### APILeak Exit Codes
+### APILeaks Exit Codes
 
-APILeak uses standard exit codes for CI/CD integration:
+APILeaks uses standard exit codes for CI/CD integration:
 
 - **0**: No critical/high vulnerabilities found ✅
 - **1**: High severity vulnerabilities found ⚠️
@@ -55,11 +55,11 @@ MODULES="${MODULES:-bola,auth,property,resource}"
 RATE_LIMIT="${RATE_LIMIT:-3}"
 OUTPUT_DIR="${OUTPUT_DIR:-security_reports}"
 
-echo "🔍 Starting APILeak security scan..."
+echo "🔍 Starting APILeaks security scan..."
 echo "Target: $API_ENDPOINT"
 echo "Modules: $MODULES"
 
-# Run APILeak
+# Run APILeaks
 python apileaks.py scan \
   --target "$API_ENDPOINT" \
   --jwt "$JWT_TOKEN" \
@@ -130,7 +130,7 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
     
-    - name: Run APILeak Security Scan
+    - name: Run APILeaks Security Scan
       env:
         API_ENDPOINT: ${{ secrets.STAGING_API_URL }}
         JWT_TOKEN: ${{ secrets.API_JWT_TOKEN }}
@@ -229,7 +229,7 @@ jobs:
       with:
         python-version: '3.9'
     
-    - name: Install APILeak
+    - name: Install APILeaks
       run: |
         pip install -r requirements.txt
     
@@ -538,7 +538,7 @@ pipeline {
 
 ## 🐳 Docker Integration
 
-### Dockerfile for APILeak
+### Dockerfile for APILeaks
 
 ```dockerfile
 # Dockerfile
@@ -618,7 +618,7 @@ IMAGE_NAME="apileak:latest"
 CONTAINER_NAME="apileak-scan-$(date +%s)"
 
 # Build image
-echo "🏗️ Building APILeak Docker image..."
+echo "🏗️ Building APILeaks Docker image..."
 docker build -t $IMAGE_NAME .
 
 # Run scan
@@ -674,7 +674,7 @@ export APILEAK_VERIFY_SSL="true"
 
 # Advanced configuration
 export APILEAK_MAX_DEPTH="3"
-export APILEAK_USER_AGENT="APILeak-CI/1.0.0"
+export APILEAK_USER_AGENT="APILeaks-CI/1.0.0"
 ```
 
 ### Per-Environment Variables
@@ -832,4 +832,4 @@ done
 
 ---
 
-This guide provides a solid foundation for integrating APILeak into any CI/CD pipeline, ensuring that APIs stay secure throughout the development lifecycle.
+This guide provides a solid foundation for integrating APILeaks into any CI/CD pipeline, ensuring that APIs stay secure throughout the development lifecycle.

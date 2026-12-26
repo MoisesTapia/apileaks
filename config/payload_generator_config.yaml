@@ -1,4 +1,4 @@
-# APILeak Payload Generator Configuration
+# APILeaks Payload Generator Configuration
 # This configuration demonstrates advanced payload generation settings
 
 payload_generation:
@@ -209,7 +209,7 @@ payload_generation:
         enabled: true
         techniques: ["whitespace_variations", "string_concatenation"]
 
-# Integration with other APILeak modules
+# Integration with other APILeaks modules
 integration:
   # Use payload generator in fuzzing modules
   fuzzing_integration:

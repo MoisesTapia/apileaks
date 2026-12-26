@@ -1,4 +1,4 @@
-"""Shared pytest configuration for the APILeak test suite.
+"""Shared pytest configuration for the APILeaks test suite.
 
 Registers Hypothesis profiles so property-based tests can trade example
 count for speed. The active profile is selected via the ``HYPOTHESIS_PROFILE``

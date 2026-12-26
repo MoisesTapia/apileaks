@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-APILeak SARIF Report Generator
+APILeaks SARIF Report Generator
 Generates SARIF (Static Analysis Results Interchange Format) reports for GitHub Security integration
 """
 
@@ -15,7 +15,7 @@ import uuid
 
 
 def load_scan_results(input_dir: str) -> List[Dict[str, Any]]:
-    """Load all APILeak scan results from input directory"""
+    """Load all APILeaks scan results from input directory"""
     results = []
     
     # Find all JSON report files
@@ -34,7 +34,7 @@ def load_scan_results(input_dir: str) -> List[Dict[str, Any]]:
 
 
 def severity_to_sarif_level(severity: str) -> str:
-    """Convert APILeak severity to SARIF level"""
+    """Convert APILeaks severity to SARIF level"""
     severity_map = {
         'CRITICAL': 'error',
         'HIGH': 'error', 
@@ -46,14 +46,14 @@ def severity_to_sarif_level(severity: str) -> str:
 
 
 def category_to_rule_id(category: str) -> str:
-    """Convert APILeak category to SARIF rule ID"""
+    """Convert APILeaks category to SARIF rule ID"""
     # Clean category name for rule ID
     rule_id = category.replace(' ', '_').replace('-', '_').lower()
     return f"apileak_{rule_id}"
 
 
 def generate_sarif_report(results: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Generate SARIF report from APILeak scan results"""
+    """Generate SARIF report from APILeaks scan results"""
     
     # SARIF 2.1.0 schema
     sarif_report = {
@@ -70,13 +70,13 @@ def generate_sarif_report(results: List[Dict[str, Any]]) -> Dict[str, Any]:
         # Determine scan type from file path
         file_path = result.get('_file_path', '')
         if 'endpoints' in file_path:
-            tool_name = 'APILeak Directory Fuzzer'
+            tool_name = 'APILeaks Directory Fuzzer'
         elif 'parameters' in file_path:
-            tool_name = 'APILeak Parameter Fuzzer'
+            tool_name = 'APILeaks Parameter Fuzzer'
         elif 'full' in file_path:
-            tool_name = 'APILeak OWASP Scanner'
+            tool_name = 'APILeaks OWASP Scanner'
         else:
-            tool_name = 'APILeak Security Scanner'
+            tool_name = 'APILeaks Security Scanner'
         
         # Create rules from unique categories
         rules = {}
@@ -89,10 +89,10 @@ def generate_sarif_report(results: List[Dict[str, Any]]) -> Dict[str, Any]:
                     "id": rule_id,
                     "name": category,
                     "shortDescription": {
-                        "text": f"APILeak {category} Detection"
+                        "text": f"APILeaks {category} Detection"
                     },
                     "fullDescription": {
-                        "text": f"APILeak detected a potential {category.lower()} vulnerability"
+                        "text": f"APILeaks detected a potential {category.lower()} vulnerability"
                     },
                     "defaultConfiguration": {
                         "level": severity_to_sarif_level(finding.get('severity', 'INFO'))
@@ -164,12 +164,12 @@ def generate_sarif_report(results: List[Dict[str, Any]]) -> Dict[str, Any]:
                     "name": tool_name,
                     "version": "1.0.0",
                     "informationUri": "https://github.com/apileak/apileak",
-                    "organization": "APILeak Team",
+                    "organization": "APILeaks Team",
                     "shortDescription": {
                         "text": "Enterprise-grade API fuzzing and OWASP testing tool"
                     },
                     "fullDescription": {
-                        "text": "APILeak provides comprehensive API security testing including traditional fuzzing and OWASP API Security Top 10 testing"
+                        "text": "APILeaks provides comprehensive API security testing including traditional fuzzing and OWASP API Security Top 10 testing"
                     },
                     "rules": list(rules.values())
                 }
@@ -200,10 +200,10 @@ def generate_sarif_report(results: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Generate SARIF report from APILeak scan results'
+        description='Generate SARIF report from APILeaks scan results'
     )
     parser.add_argument('--input-dir', required=True,
-                       help='Directory containing APILeak JSON reports')
+                       help='Directory containing APILeaks JSON reports')
     parser.add_argument('--output', required=True,
                        help='Output path for SARIF report')
     
@@ -214,7 +214,7 @@ def main():
     results = load_scan_results(args.input_dir)
     
     if not results:
-        print("Warning: No APILeak scan results found")
+        print("Warning: No APILeaks scan results found")
         # Create empty SARIF report
         sarif_report = {
             "version": "2.1.0",

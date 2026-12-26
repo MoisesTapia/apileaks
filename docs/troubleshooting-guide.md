@@ -1,6 +1,6 @@
-# 🔧 APILeak Troubleshooting Guide
+# 🔧 APILeaks Troubleshooting Guide
 
-This guide covers the most common issues when using APILeak and their solutions.
+This guide covers the most common issues when using APILeaks and their solutions.
 
 > **Command note:** `scan` is the primary command (discovery plus all OWASP modules by default; use `--modules a,b` to restrict). Run a single module in isolation with `apileaks owasp <key>`. The `full` and `main` commands are deprecated, hidden aliases of `scan` — they still work and forward to `scan`, but examples below use `scan`. For a single module, `full --modules bola` becomes `apileaks owasp bola`.
 

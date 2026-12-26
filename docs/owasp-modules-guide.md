@@ -1,6 +1,6 @@
-# 🛡️ Complete OWASP Modules Guide - APILeak
+# 🛡️ Complete OWASP Modules Guide - APILeaks
 
-This guide covers all OWASP modules implemented in APILeak, from basic concepts to advanced usage examples.
+This guide covers all OWASP modules implemented in APILeaks, from basic concepts to advanced usage examples.
 
 ## 📋 Table of Contents
 
@@ -16,7 +16,7 @@ This guide covers all OWASP modules implemented in APILeak, from basic concepts 
 
 ## 🎯 Introduction
 
-APILeak implements specialized modules for each category of the **OWASP API Security Top 10 2023**. Each module is designed to detect specific vulnerabilities through advanced automated testing techniques.
+APILeaks implements specialized modules for each category of the **OWASP API Security Top 10 2023**. Each module is designed to detect specific vulnerabilities through advanced automated testing techniques.
 
 ### Why use OWASP modules?
 
@@ -625,9 +625,9 @@ All ten OWASP API Security Top 10 2023 modules are fully implemented and registe
 
 ### Report Issues
 - **Troubleshooting:** First check the [Troubleshooting Guide](troubleshooting-guide.md)
-- **GitHub Issues:** [APILeak Issues](https://github.com/MoisesTapia/apileaks/issues)
-- **Documentation:** [APILeak Docs](https://docs.apileak.com)
+- **GitHub Issues:** [APILeaks Issues](https://github.com/MoisesTapia/apileaks/issues)
+- **Documentation:** [APILeaks Docs](https://docs.apileak.com)
 
 ---
 
-*This documentation covers APILeak version 0.3.0. For updates, check the [project releases](https://github.com/apileak/owasp-enhancement/releases).*
+*This documentation covers APILeaks version 0.3.0. For updates, check the [project releases](https://github.com/apileak/owasp-enhancement/releases).*

@@ -138,7 +138,7 @@ def demo_system_status():
 
 def main():
     """Run all demos"""
-    print("🔒 APILeak WAF Detection and Adaptive Throttling System Demo")
+    print("🔒 APILeaks WAF Detection and Adaptive Throttling System Demo")
     print("=" * 60)
     
     # Setup basic logging

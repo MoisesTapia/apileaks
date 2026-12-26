@@ -3,7 +3,7 @@ Cloud API Gateway Security Audit modules.
 
 Provides credentialed, read-only auditing of cloud API gateway configurations
 (AWS API Gateway, GCP API Gateway/Cloud Endpoints, Azure API Management),
-normalizing findings to the standard APILeak Finding model under OWASP API8
+normalizing findings to the standard APILeaks Finding model under OWASP API8
 (Security Misconfiguration).
 """
 

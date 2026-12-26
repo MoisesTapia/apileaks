@@ -1,6 +1,6 @@
 # Scan Guide — Orchestrated OWASP Assessment
 
-`scan` is APILeak's primary command. It runs endpoint discovery and then executes all twelve registered OWASP modules by default (the ten OWASP API Security Top 10 2023 categories plus `parameter_pollution` and `spec_driven_testing`), aggregating every finding through the unified reporting pipeline and driving the CI/CD severity gate.
+`scan` is APILeaks's primary command. It runs endpoint discovery and then executes all twelve registered OWASP modules by default (the ten OWASP API Security Top 10 2023 categories plus `parameter_pollution` and `spec_driven_testing`), aggregating every finding through the unified reporting pipeline and driving the CI/CD severity gate.
 
 Use [`owasp <key>`](owasp-command.md) to run a single module in isolation.
 

@@ -1,8 +1,8 @@
-# Contributing to APILeak
+# Contributing to APILeaks
 
-Thank you for your interest in contributing to APILeak! 🎉
+Thank you for your interest in contributing to APILeaks! 🎉
 
-We welcome contributions from the community and are pleased to have you join us in making APILeak better.
+We welcome contributions from the community and are pleased to have you join us in making APILeaks better.
 
 ## 📋 Table of Contents
 
@@ -278,14 +278,14 @@ class ExampleClass:
     """Example class following project conventions.
     
     This class demonstrates the coding style and patterns
-    used throughout the APILeak project.
+    used throughout the APILeaks project.
     """
     
     def __init__(self, config: APILeakConfig) -> None:
         """Initialize the example class.
         
         Args:
-            config: APILeak configuration object
+            config: APILeaks configuration object
         """
         self.config = config
         self.logger = get_logger(__name__)
@@ -332,7 +332,7 @@ class ExampleClass:
 
 > **⚠️ Mandatory policy: PRs that bump the MCP SDK version (`mcp==X.Y.Z` in `pyproject.toml`) will NOT be merged without evidence of a manual changelog review in the PR description.**
 
-The MCP SDK is a security-critical dependency — it defines the protocol surface that APILeak exposes to AI agents. An unchecked upgrade can silently introduce breaking changes, new attack surfaces, or transitive vulnerabilities. This policy exists to satisfy **OWASP MCP04** supply-chain security requirements and is verified as part of the CI pipeline.
+The MCP SDK is a security-critical dependency — it defines the protocol surface that APILeaks exposes to AI agents. An unchecked upgrade can silently introduce breaking changes, new attack surfaces, or transitive vulnerabilities. This policy exists to satisfy **OWASP MCP04** supply-chain security requirements and is verified as part of the CI pipeline.
 
 #### Where to find the MCP SDK changelog
 
@@ -346,7 +346,7 @@ Always review the changelog for **every version between the current pinned versi
 1. **Review the changelog** — Read the release notes for every version between the current pin and the target. Pay particular attention to:
    - 🔴 **Breaking changes**: API removals, renamed symbols, changed behavior, updated JSON Schema for tool definitions.
    - 🟠 **Security fixes**: Any CVE patches, input validation improvements, or protocol-level security hardening.
-   - 🟡 **New features**: New transport options, new tool capabilities, or behavioral additions that may require updates to APILeak's `MCPToolSpec` definitions or guardrails.
+   - 🟡 **New features**: New transport options, new tool capabilities, or behavioral additions that may require updates to APILeaks's `MCPToolSpec` definitions or guardrails.
 
 2. **Update `pyproject.toml`** — Change the pinned version using an exact `==` operator:
    ```toml
@@ -385,7 +385,7 @@ Always review the changelog for **every version between the current pinned versi
    - **Versions reviewed**: vX.Y.Z+1 → vA.B.C
    - **Breaking changes**: None / <describe if any>
    - **Security fixes**: None / <describe CVEs or hardening>
-   - **New features relevant to APILeak**: <describe or "N/A">
+   - **New features relevant to APILeaks**: <describe or "N/A">
    - **Required follow-up tasks**: <link issues or "None">
    ```
 
@@ -514,4 +514,4 @@ If you have questions about contributing, please:
 3. Create a new discussion
 4. Reach out to maintainers
 
-Thank you for contributing to APILeak! 🚀
+Thank you for contributing to APILeaks! 🚀

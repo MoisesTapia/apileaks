@@ -60,7 +60,7 @@ from mcp_server.tool_registry import MCPToolRegistry  # noqa: E402
 
 @dataclass
 class _MockFinding:
-    """Minimal stand-in for a real APILeak Finding sufficient for isolation tests."""
+    """Minimal stand-in for a real APILeaks Finding sufficient for isolation tests."""
 
     finding_id: str
     source_tool: str

@@ -37,7 +37,7 @@ CloudGatewayAuditor ABC  (modules/cloud/base.py)
        │
        ▼
 GatewayFindingNormalizer (modules/cloud/normalizer.py)
-  to_finding()          ─► Finding  (standard APILeak model)
+  to_finding()          ─► Finding  (standard APILeaks model)
 ```
 
 To add a provider you need to:

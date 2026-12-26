@@ -1,4 +1,4 @@
-# GitLab CI/CD Template for APILeak OWASP Enhancement
+# GitLab CI/CD Template for APILeaks OWASP Enhancement
 # Enterprise-grade API security testing in CI/CD pipelines
 
 stages:
@@ -12,7 +12,7 @@ variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
   
-  # APILeak configuration
+  # APILeaks configuration
   APILEAK_IMAGE: "apileak:latest"
   APILEAK_LOG_LEVEL: "WARNING"
   APILEAK_RATE_LIMIT: "20"
@@ -71,7 +71,7 @@ variables:
   APILEAK_S3_BUCKET: ""              # S3 bucket for AWS report upload
   APILEAK_USE_VPC_ENDPOINT: "false"  # Use private VPC endpoint as target (AWS)
 
-# Build APILeak Docker image
+# Build APILeaks Docker image
 build-apileak:
   stage: build
   image: docker:24-dind
@@ -89,7 +89,7 @@ build-apileak:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
-# Unit tests for APILeak
+# Unit tests for APILeaks
 test-apileak:
   stage: test
   image: python:3.11-slim
@@ -98,7 +98,7 @@ test-apileak:
     - pip install pytest pytest-cov
   script:
     - python -m pytest tests/ -v --cov=core --cov=modules --cov=utils
-    - python -c "from core import APILeakCore; print('APILeak modules import successfully')"
+    - python -c "from core import APILeakCore; print('APILeaks modules import successfully')"
   coverage: '/TOTAL.*\s+(\d+%)$/'
   artifacts:
     reports:
@@ -140,7 +140,7 @@ security-scan-endpoints:
     - |
       # Check exit code and thresholds
       EXIT_CODE=$?
-      echo "APILeak directory scan exit code: $EXIT_CODE"
+      echo "APILeaks directory scan exit code: $EXIT_CODE"
       
       # Parse results and check thresholds
       if [ -f "reports/apileak-endpoints-$CI_PIPELINE_ID.json" ]; then
@@ -194,7 +194,7 @@ security-scan-parameters:
     - |
       # Check exit code and thresholds
       EXIT_CODE=$?
-      echo "APILeak parameter scan exit code: $EXIT_CODE"
+      echo "APILeaks parameter scan exit code: $EXIT_CODE"
       
       if [ -f "reports/apileak-parameters-$CI_PIPELINE_ID.json" ]; then
         python ci-cd/scripts/check_thresholds.py \
@@ -250,7 +250,7 @@ security-scan-full:
     - |
       # Check exit code and thresholds
       EXIT_CODE=$?
-      echo "APILeak full scan exit code: $EXIT_CODE"
+      echo "APILeaks full scan exit code: $EXIT_CODE"
       
       if [ -f "reports/apileak-full-$CI_PIPELINE_ID.json" ]; then
         python ci-cd/scripts/check_thresholds.py \

@@ -1,7 +1,7 @@
 """
-mcp_server — APILeak MCP Server package.
+mcp_server — APILeaks MCP Server package.
 
-Exposes the core capabilities of APILeak (scan, OWASP modules, JWT attack
+Exposes the core capabilities of APILeaks (scan, OWASP modules, JWT attack
 testing, discovery, cloud-audit) as MCP tools invocable by AI agents.
 
 Install the optional extra to activate:

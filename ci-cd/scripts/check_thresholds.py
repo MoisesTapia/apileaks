@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-APILeak CI/CD Threshold Checker
+APILeaks CI/CD Threshold Checker
 Validates security scan results against configured thresholds
 """
 
@@ -86,10 +86,10 @@ def print_summary(results: Dict[str, Any], threshold_results: Dict[str, Any],
     if jenkins_mode:
         # Jenkins-friendly output format
         print("="*60)
-        print("APILeak Security Threshold Check")
+        print("APILeaks Security Threshold Check")
         print("="*60)
     else:
-        print("\n🔒 APILeak Security Threshold Check")
+        print("\n🔒 APILeaks Security Threshold Check")
         print("="*50)
     
     print(f"Target: {target}")
@@ -133,14 +133,14 @@ def generate_junit_xml(threshold_results: Dict[str, Any], output_path: str) -> N
     
     # Create JUnit XML content
     junit_xml = f'''<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="APILeak Security Thresholds" tests="3" failures="{1 if threshold_results['should_fail'] else 0}" errors="0" time="0">
-    <testcase name="Critical Findings Threshold" classname="APILeak.Thresholds">
+<testsuite name="APILeaks Security Thresholds" tests="3" failures="{1 if threshold_results['should_fail'] else 0}" errors="0" time="0">
+    <testcase name="Critical Findings Threshold" classname="APILeaks.Thresholds">
         {'<failure message="Critical findings exceed threshold">' + threshold_results['reason'] + '</failure>' if threshold_results['critical_exceeded'] else ''}
     </testcase>
-    <testcase name="High Findings Threshold" classname="APILeak.Thresholds">
+    <testcase name="High Findings Threshold" classname="APILeaks.Thresholds">
         {'<failure message="High findings exceed threshold">' + threshold_results['reason'] + '</failure>' if threshold_results['high_exceeded'] and not threshold_results['critical_exceeded'] else ''}
     </testcase>
-    <testcase name="Medium Findings Threshold" classname="APILeak.Thresholds">
+    <testcase name="Medium Findings Threshold" classname="APILeaks.Thresholds">
         {'<failure message="Medium findings exceed threshold">' + threshold_results['reason'] + '</failure>' if threshold_results['medium_exceeded'] and not threshold_results['high_exceeded'] and not threshold_results['critical_exceeded'] else ''}
     </testcase>
     <system-out>
@@ -159,10 +159,10 @@ Total: {counts['total']}
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Check APILeak scan results against security thresholds'
+        description='Check APILeaks scan results against security thresholds'
     )
     parser.add_argument('--report', required=True, 
-                       help='Path to APILeak JSON report file')
+                       help='Path to APILeaks JSON report file')
     parser.add_argument('--critical-threshold', type=int, default=0,
                        help='Maximum allowed critical findings (default: 0)')
     parser.add_argument('--high-threshold', type=int, default=5,

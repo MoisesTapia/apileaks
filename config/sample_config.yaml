@@ -1,4 +1,4 @@
-# APILeak Sample Configuration
+# APILeaks Sample Configuration
 # Enterprise-grade API fuzzing and OWASP testing configuration
 
 target:
@@ -41,7 +41,7 @@ fuzzing:
     
     # Option 3: Use single custom user agent
     custom_headers:
-      User-Agent: "APILeak/0.2.0"
+      User-Agent: "APILeaks/0.2.0"
       Accept: "application/json"
       # Additional evasion headers (uncomment if needed):
       # X-Forwarded-For: "127.0.0.1"

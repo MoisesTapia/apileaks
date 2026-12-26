@@ -1,5 +1,5 @@
 """
-APILeak Modules Package
+APILeaks Modules Package
 Contains fuzzing orchestrator and OWASP testing modules
 """
 

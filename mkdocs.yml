@@ -1,13 +1,13 @@
-site_name: APILeak Documentation
+site_name: APILeaks Documentation
 site_description: Enterprise-grade API Security Testing Tool with OWASP API Security Top 10 coverage and MCP AI integration
 site_url: https://MoisesTapia.github.io/apileaks/
-site_author: APILeak Team
+site_author: APILeaks Team
 
 repo_name: MoisesTapia/apileaks
 repo_url: https://github.com/MoisesTapia/apileaks
 edit_uri: edit/main/docs/
 
-copyright: Copyright &copy; 2024-2026 APILeak Team — MIT License
+copyright: Copyright &copy; 2024-2026 APILeaks Team — MIT License
 
 # ── Theme ──────────────────────────────────────────────────────────────────
 theme:

@@ -1,5 +1,5 @@
 """
-Configuration builders — assemble the APILeak config dict from CLI inputs.
+Configuration builders — assemble the APILeaks config dict from CLI inputs.
 
 Extracted from ``apileaks.py`` (monolith decomposition, Phase 3). These functions
 build the plain config dictionary that ``ConfigurationManager`` later materializes
@@ -110,7 +110,7 @@ def create_enhanced_config(
 
     # Configure user agent settings with environment variable support
     user_agent_settings = {
-        "User-Agent": os.getenv("APILEAK_USER_AGENT", f"APILeak/{APILEAK_VERSION}"),
+        "User-Agent": os.getenv("APILEAK_USER_AGENT", f"APILeaks/{APILEAK_VERSION}"),
         "Accept": "application/json",
     }
     random_user_agent = False

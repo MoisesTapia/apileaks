@@ -1,10 +1,10 @@
 # 🐳 Docker Usage
 
-APILeak provides comprehensive Docker support for containerized security testing, CI/CD integration, and isolated scanning environments.
+APILeaks provides comprehensive Docker support for containerized security testing, CI/CD integration, and isolated scanning environments.
 
 ## Overview
 
-Docker support in APILeak enables:
+Docker support in APILeaks enables:
 - **Isolated Testing Environment**: Run scans in containers without affecting host system
 - **CI/CD Integration**: Easy integration with containerized build pipelines
 - **Consistent Environment**: Same runtime environment across different platforms
@@ -14,7 +14,7 @@ Docker support in APILeak enables:
 ## Quick Start
 
 ```bash
-# Pull the latest APILeak image (when available)
+# Pull the latest APILeaks image (when available)
 docker pull apileak:latest
 
 # Or build locally
@@ -207,7 +207,7 @@ docker-compose run --rm apileak scan \
 ### GitHub Actions
 
 ```yaml
-- name: Run APILeak Security Scan
+- name: Run APILeaks Security Scan
   run: |
     docker run --rm \
       -v $(pwd)/reports:/app/reports \
@@ -524,7 +524,7 @@ spec:
 }
 ```
 
-This comprehensive Docker usage guide ensures that APILeak can be effectively deployed and used in containerized environments across different platforms and CI/CD systems.
+This comprehensive Docker usage guide ensures that APILeaks can be effectively deployed and used in containerized environments across different platforms and CI/CD systems.
 - **Scalable Deployment**: Deploy multiple scanner instances across infrastructure
 - **Consistent Environment**: Ensure consistent scanning environment across teams
 - **Resource Management**: Control resource usage and limits
@@ -533,7 +533,7 @@ This comprehensive Docker usage guide ensures that APILeak can be effectively de
 
 ### Pull and Run
 ```bash
-# Pull the latest APILeak image
+# Pull the latest APILeaks image
 docker pull apileak:latest
 
 # Run a basic scan
@@ -887,7 +887,7 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Build APILeak Docker Image
+    - name: Build APILeaks Docker Image
       run: docker build -t apileak:ci .
     
     - name: Run Directory Fuzzing

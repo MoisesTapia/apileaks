@@ -18,7 +18,7 @@ and no ``shell=True`` (Requirement 4.6 / OWASP MCP05).
 
 Results are returned as :class:`~mcp_server.schemas.MCPToolResult` objects
 with:
-- ``findings`` — standard APILeak :class:`~utils.findings.Finding` objects
+- ``findings`` — standard APILeaks :class:`~utils.findings.Finding` objects
   produced during the discovery run (secret detections, parameter anomalies).
 - ``metadata`` — rich discovery statistics including discovered endpoint
   summaries.

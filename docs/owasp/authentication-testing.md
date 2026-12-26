@@ -359,7 +359,7 @@ ffuf -w otp-4digit.txt:OTPA \
   -fs 23 -t 10
 ```
 
-Equivalent in APILeak:
+Equivalent in APILeaks:
 
 ```bash
 python apileaks.py owasp auth \
@@ -374,7 +374,7 @@ python apileaks.py owasp auth \
   --hide-errors
 ```
 
-| `ffuf` | APILeak |
+| `ffuf` | APILeaks |
 |--------|---------|
 | `-w otp-4digit.txt:OTPA` + `"OTP":"OTPA"` | `--otp-digits 4 --otp-field OTP` (auto-generates 0000–9999) |
 | `Email` / `NewPassword` in `-d` | `--otp-extra-field 'Email=...'` / `--otp-extra-field 'NewPassword=...'` |

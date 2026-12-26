@@ -1,6 +1,6 @@
 # MCP Server Security Documentation
 
-This document describes the security model of the APILeak MCP server, the OWASP MCP Top 10 controls it implements, and the results of its mandatory self-audit (dogfooding).
+This document describes the security model of the APILeaks MCP server, the OWASP MCP Top 10 controls it implements, and the results of its mandatory self-audit (dogfooding).
 
 ---
 
@@ -31,7 +31,7 @@ This document describes the security model of the APILeak MCP server, the OWASP 
 
 ## Overview
 
-The APILeak MCP server (`apileaks mcp-server`) exposes APILeak's penetration-testing capabilities as invocable MCP tools to AI agents (Claude, Kiro, or any MCP-compatible client). Because it turns APILeak itself into the same kind of MCP server that `apileaks mcp-audit` is designed to attack, it is held to the same security standards it audits in third parties.
+The APILeaks MCP server (`apileaks mcp-server`) exposes APILeaks's penetration-testing capabilities as invocable MCP tools to AI agents (Claude, Kiro, or any MCP-compatible client). Because it turns APILeaks itself into the same kind of MCP server that `apileaks mcp-audit` is designed to attack, it is held to the same security standards it audits in third parties.
 
 The server supports two transports:
 
@@ -140,7 +140,7 @@ Reference: [A Practical Guide for Secure MCP Server Development v1.0](./A-Practi
 
 ## Self-Audit (Dogfooding)
 
-As required by Requirement 9, the APILeak MCP server must pass its own MCP security audit before any release. The `modules/mcp_security/` module (`MCPTargetAuditor`) is run against the server itself in CI.
+As required by Requirement 9, the APILeaks MCP server must pass its own MCP security audit before any release. The `modules/mcp_security/` module (`MCPTargetAuditor`) is run against the server itself in CI.
 
 ### What the Self-Audit Tests
 
@@ -276,6 +276,6 @@ Before any `Finding` evidence is sent to an LLM provider, `redact_secrets` is ap
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in the MCP server or any other part of APILeak, please follow the responsible disclosure process described in [SECURITY.md](../SECURITY.md).
+If you discover a security vulnerability in the MCP server or any other part of APILeaks, please follow the responsible disclosure process described in [SECURITY.md](../SECURITY.md).
 
 Do **not** open a public GitHub issue for security vulnerabilities.

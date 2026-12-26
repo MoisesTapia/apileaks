@@ -1,5 +1,5 @@
 """
-APILeak Enhanced Orchestrator
+APILeaks Enhanced Orchestrator
 Intelligent orchestration system that combines fuzzing, OWASP testing, and advanced features
 """
 
@@ -38,7 +38,7 @@ class OrchestrationResults:
 
 class EnhancedOrchestrator:
     """
-    Enhanced Orchestrator for intelligent coordination of all APILeak components
+    Enhanced Orchestrator for intelligent coordination of all APILeaks components
 
     Responsibilities:
     - Intelligent phase ordering based on dependencies and priorities
@@ -52,7 +52,7 @@ class EnhancedOrchestrator:
         Initialize Enhanced Orchestrator
 
         Args:
-            config: APILeak configuration
+            config: APILeaks configuration
             findings_collector: Findings collector instance
         """
         self.config = config
@@ -159,7 +159,7 @@ class EnhancedOrchestrator:
 
         Args:
             target: Target URL
-            core_engine: APILeak core engine instance
+            core_engine: APILeaks core engine instance
 
         Returns:
             Orchestration results

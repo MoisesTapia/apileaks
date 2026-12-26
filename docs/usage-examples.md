@@ -1,10 +1,10 @@
 # 🎯 Usage Examples
 
-This guide provides comprehensive examples for using APILeak across different scenarios, from basic scans to advanced security testing workflows.
+This guide provides comprehensive examples for using APILeaks across different scenarios, from basic scans to advanced security testing workflows.
 
 ## Quick Start Commands
 
-APILeak supports multiple scan modes for different use cases. Each mode is optimized for specific types of API security testing.
+APILeaks supports multiple scan modes for different use cases. Each mode is optimized for specific types of API security testing.
 
 ## Directory/Endpoint Fuzzing
 
@@ -602,7 +602,7 @@ python apileaks.py par \
 
 ## Security Scan (`scan`)
 
-The `scan` command is APILeak's primary orchestrator: it combines endpoint discovery, parameter fuzzing, and OWASP security testing for comprehensive coverage, running **all** registered OWASP modules by default (restrict with `--modules a,b`). To run a single module in isolation, use `owasp <key>` (see [OWASP Security Testing](#owasp-security-testing) below).
+The `scan` command is APILeaks's primary orchestrator: it combines endpoint discovery, parameter fuzzing, and OWASP security testing for comprehensive coverage, running **all** registered OWASP modules by default (restrict with `--modules a,b`). To run a single module in isolation, use `owasp <key>` (see [OWASP Security Testing](#owasp-security-testing) below).
 
 > **Deprecation.** `full` and `main` are deprecated, hidden aliases of `scan`. They still forward to `scan` (with a one-line stderr notice) — migrate scripts to `scan`. A single-module alias call like `full --modules bola` becomes `apileaks owasp bola`.
 

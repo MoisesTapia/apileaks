@@ -1,5 +1,5 @@
 """
-APILeak Utilities Package
+APILeaks Utilities Package
 Common utilities and helper functions
 """
 

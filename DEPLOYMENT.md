@@ -1,4 +1,4 @@
-# Deployment Guide — APILeak MCP Server (HTTP Transport)
+# Deployment Guide — APILeaks MCP Server (HTTP Transport)
 
 ## TLS Requirements (Requirement 2.5 / OWASP MCP07)
 

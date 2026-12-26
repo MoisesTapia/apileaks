@@ -2,7 +2,7 @@ name: MCP Self-Audit (Dogfooding)
 
 # Requirement 9.1: Every release build must run `apileaks mcp-audit` against
 # the own MCP server before shipping. This job implements that obligation by
-# launching the APILeak MCP server in stdio mode as the audit target, which
+# launching the APILeaks MCP server in stdio mode as the audit target, which
 # means the tool literally audits itself (dogfooding).
 #
 # Task 12.1 — wires up the CI infrastructure.
