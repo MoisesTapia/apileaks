@@ -4,6 +4,7 @@ Handles JWT encoding, decoding, and manipulation
 """
 
 import base64
+import datetime as _dt
 import hashlib
 import hmac
 import json
@@ -28,6 +29,7 @@ from cryptography.hazmat.primitives.serialization import (
     PrivateFormat,
     PublicFormat,
 )
+from cryptography.x509.oid import NameOID
 
 
 def base64url_decode(data: str) -> bytes:
@@ -1216,3 +1218,174 @@ def print_jwt_info(decoded_jwt: dict[str, Any]) -> None:
             click.echo(f"  ✅ Token expires in: {time_left}")
 
     click.echo("\n" + "=" * 60)
+
+
+# ---------------------------------------------------------------------------
+# JWE (encrypted JWT) support — detection and read-only header analysis.
+# A JWS/JWT uses 3 dot-separated segments; a compact-serialization JWE (RFC
+# 7516) uses 5: header.encrypted_key.iv.ciphertext.tag. decode_jwt rejects
+# 5-segment tokens, so these helpers provide a separate, read-only path that
+# never decrypts and never issues network requests.
+# ---------------------------------------------------------------------------
+
+# Content-encryption (``enc``) algorithms worth flagging.
+_JWE_WEAK_ENC: dict[str, str] = {
+    "A128CBC-HS256": "CBC mode — padding-oracle risk if decryption errors leak.",
+    "A192CBC-HS384": "CBC mode — padding-oracle risk if decryption errors leak.",
+    "A256CBC-HS512": "CBC mode — padding-oracle risk if decryption errors leak.",
+}
+
+# Key-management (``alg``) values worth flagging.
+_JWE_WEAK_ALG: dict[str, str] = {
+    "RSA1_5": "RSA PKCS#1 v1.5 key wrap — Bleichenbacher padding-oracle risk.",
+    "dir": "Direct shared-key encryption — collapses if the key is weak/leaked.",
+    "none": "No key management — the content key is effectively unprotected.",
+}
+
+
+def is_jwe(token: str) -> bool:
+    """Return True if ``token`` looks like a compact-serialization JWE.
+
+    A JWE has exactly five dot-separated base64url segments and a protected
+    header that declares an ``enc`` member. Never raises; malformed input
+    returns False.
+    """
+    parts = token.split(".")
+    if len(parts) != 5:
+        return False
+    try:
+        header = json.loads(base64url_decode(parts[0]).decode("utf-8"))
+    except Exception:
+        return False
+    return isinstance(header, dict) and "enc" in header
+
+
+def decode_jwe(token: str) -> dict[str, Any]:
+    """Decode (without decrypting) the structure of a compact JWE.
+
+    Returns the protected header, the raw segments, and a read-only security
+    assessment of the ``alg``/``enc`` algorithms. No decryption is attempted
+    and no network request is issued.
+
+    Raises:
+        ValueError: If the token is not a 5-segment JWE or its header is invalid.
+    """
+    parts = token.split(".")
+    if len(parts) != 5:
+        raise ValueError("Invalid JWE format - must have 5 parts separated by dots")
+    try:
+        header = json.loads(base64url_decode(parts[0]).decode("utf-8"))
+    except Exception as e:
+        raise ValueError(f"Failed to decode JWE header: {e}") from e
+    if not isinstance(header, dict):
+        raise ValueError("Invalid JWE header - not a JSON object")
+
+    alg = str(header.get("alg", ""))
+    enc = str(header.get("enc", ""))
+    warnings: list[str] = []
+    if alg in _JWE_WEAK_ALG:
+        warnings.append(f"alg={alg}: {_JWE_WEAK_ALG[alg]}")
+    if enc in _JWE_WEAK_ENC:
+        warnings.append(f"enc={enc}: {_JWE_WEAK_ENC[enc]}")
+    if "zip" in header:
+        warnings.append(f"zip={header['zip']}: compression can enable oracle side-channels.")
+
+    return {
+        "header": header,
+        "alg": alg,
+        "enc": enc,
+        "raw_header": parts[0],
+        "encrypted_key": parts[1],
+        "iv": parts[2],
+        "ciphertext": parts[3],
+        "tag": parts[4],
+        "warnings": warnings,
+    }
+
+
+def encode_jwt_rsa(
+    header: dict[str, Any],
+    payload: dict[str, Any],
+    private_key: "rsa.RSAPrivateKey",
+    alg: str = "RS256",
+) -> str:
+    """Sign ``header.payload`` with an RSA private key (RS*/PS*).
+
+    Defaults ``alg`` to ``RS256`` and ``typ`` to ``JWT`` when absent, mirroring
+    ``encode_jwt``. RS* uses PKCS#1 v1.5 padding; PS* uses PSS.
+
+    Raises:
+        ValueError: If the header ``alg`` is not a supported RSA algorithm.
+    """
+    header = dict(header)
+    header.setdefault("alg", alg)
+    header.setdefault("typ", "JWT")
+    alg = str(header["alg"]).upper()
+    hash_cls = _RSA_HASHES.get(alg)
+    if hash_cls is None:
+        raise ValueError(f"Unsupported RSA algorithm: {header.get('alg')}")
+
+    header_encoded = base64url_encode(json.dumps(header, separators=(",", ":")).encode("utf-8"))
+    payload_encoded = base64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    message = f"{header_encoded}.{payload_encoded}".encode()
+
+    hash_alg = hash_cls()  # type: ignore[abstract]  # concrete cryptography hash; stubs mark base abstract (audit #16)
+    if alg.startswith("PS"):
+        pad: Any = padding.PSS(mgf=padding.MGF1(hash_alg), salt_length=hash_alg.digest_size)
+    else:
+        pad = padding.PKCS1v15()
+    signature = private_key.sign(message, pad, hash_alg)
+    return f"{header_encoded}.{payload_encoded}.{base64url_encode(signature)}"
+
+
+def generate_self_signed_cert_der(
+    private_key: "rsa.RSAPrivateKey", common_name: str = "apileaks-attacker"
+) -> bytes:
+    """Build a self-signed X.509 certificate for ``private_key`` and return DER.
+
+    Used by the x5c/x5u attack generators to produce an attacker-controlled
+    certificate that embeds the attacker public key. Purely local; issues no
+    network request.
+    """
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)])
+    now = _dt.datetime.now(_dt.UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(private_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - _dt.timedelta(days=1))
+        .not_valid_after(now + _dt.timedelta(days=365))
+        .sign(private_key, hashes.SHA256())  # type: ignore[abstract]  # concrete cryptography hash; stubs mark base abstract (audit #16)
+    )
+    return cert.public_bytes(Encoding.DER)
+
+
+def x5c_header_value(cert_der: bytes) -> str:
+    """Return the standard-base64 (RFC 7515 §4.1.6) encoding of a DER cert.
+
+    The ``x5c`` header is an array of standard base64 (NOT base64url) DER
+    certificates. This encodes a single cert for inclusion in that array.
+    """
+    return base64.b64encode(cert_der).decode("ascii")
+
+
+def generate_rsa_private_key(bits: int = 2048) -> "rsa.RSAPrivateKey":
+    """Return a fresh RSA private-key object (for x5u/x5c attacker signing)."""
+    return rsa.generate_private_key(public_exponent=65537, key_size=bits)
+
+
+def load_rsa_private_key_pem(pem: str) -> "rsa.RSAPrivateKey":
+    """Load an RSA private key from a PEM string (for `jwt tamper --sign rs256`).
+
+    Raises:
+        ValueError: If the PEM is not a loadable RSA private key.
+    """
+    try:
+        key = serialization.load_pem_private_key(pem.encode("utf-8"), password=None)
+    except Exception as e:
+        raise ValueError(f"Could not load RSA private key from PEM: {e}") from e
+    if not isinstance(key, rsa.RSAPrivateKey):
+        raise ValueError("Provided key is not an RSA private key")
+    return key

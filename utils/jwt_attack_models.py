@@ -18,6 +18,8 @@ class AttackType(str, Enum):
     KID_INJECTION = "kid_injection"
     JWKS_SPOOF = "jwks_spoof"
     INLINE_JWKS = "inline_jwks"
+    X5U_INJECTION = "x5u_injection"
+    X5C_INJECTION = "x5c_injection"
     PRIVILEGE_ESCALATION = "privilege_escalation"
     USER_IMPERSONATION = "user_impersonation"
     EXPIRATION_BYPASS = "expiration_bypass"
