@@ -1800,7 +1800,10 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
             return True
         try:
             return str(a) == str(b)
-        except Exception:
+        except (TypeError, ValueError):
+            # Only str()/comparison failures are expected here; narrowing means
+            # any other (unexpected) error propagates instead of being masked
+            # as "not equal".
             return False
 
     async def _verify_persistence(
@@ -1947,7 +1950,15 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
         if self.spec_schema is not None:
             try:
                 write_operation = self.spec_schema.operation_for(identifier.endpoint, method)
-            except Exception:
+            except (KeyError, AttributeError, ValueError) as exc:
+                # Missing/unknown operation is expected; log so a genuine schema
+                # bug is not silently hidden behind the minimal-body fallback.
+                self.logger.debug(
+                    "spec operation lookup failed",
+                    endpoint=identifier.endpoint,
+                    method=method,
+                    error=str(exc),
+                )
                 write_operation = None
 
         # Build the requester's-own and victim URLs by reusing the shared

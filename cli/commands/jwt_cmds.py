@@ -1004,11 +1004,16 @@ def jwt_brute_secret(ctx, token, wordlist, max_attempts, url, header, data, time
                 click.echo(
                     f"🔄 Progress: {i}/{len(candidates)} ({(i / len(candidates) * 100):.1f}%)"
                 )
+            # verify_hmac_secret is designed to return False (never raise) on
+            # malformed input; a raised exception means a real bug in the
+            # verifier, so log it instead of silently skipping the candidate
+            # (which would misreport a broken verifier as "secret not found").
             try:
                 if verify_hmac_secret(token, secret):
                     found_secret = secret
                     break
-            except Exception:
+            except Exception as exc:  # noqa: BLE001 - defensive; logged, not hidden
+                logger.debug("verify_hmac_secret raised unexpectedly", error=str(exc))
                 continue
 
         if found_secret is None:

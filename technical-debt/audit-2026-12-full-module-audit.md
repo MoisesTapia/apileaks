@@ -71,6 +71,8 @@ Pero hay deuda **estructural** acumulada que encarece cada cambio y esconde fall
 
 ## Backlog priorizado
 
+> **Avance (2026-12-28, rama `fix/audit-p0-quickwins`):** ✅ **A01, A02, A03, A04, A05, B09, B10** hechos y verificados (suite 3785 passed, ruff/mypy verdes). Pendientes: resto de P0/P1/P2/P3.
+
 Prioridad: **P0** = seguridad/corrección (hacer ya) · **P1** = alto impacto en velocidad de desarrollo · **P2** = mantenibilidad · **P3** = pulido. Esfuerzo: S (<½ día) · M (1–2 días) · L (>2 días, incremental).
 
 ### P0 — Seguridad y corrección (bajo esfuerzo, alto impacto)

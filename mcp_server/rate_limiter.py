@@ -40,6 +40,11 @@ logger = get_logger(__name__)
 
 _WINDOW_SECONDS: float = 60.0
 
+# When the number of tracked client buckets exceeds this, sweep and drop the
+# ones that are empty after window-eviction so per-client state cannot grow
+# unbounded over a long-running server (audit A03).
+_PRUNE_THRESHOLD: int = 1024
+
 
 class MCPRateLimiter:
     """Sliding-window rate limiter for MCP tool invocations (Requirement 15.2).
@@ -135,6 +140,31 @@ class MCPRateLimiter:
 
             # Record this invocation.
             bucket.append(now)
+
+            # Opportunistically drop idle buckets so per-client state (buckets +
+            # locks) cannot grow without bound on a long-lived server (A03).
+            if len(self._buckets) > _PRUNE_THRESHOLD:
+                self._prune_idle(now)
+
+    def _prune_idle(self, now: float) -> None:
+        """Remove buckets that are empty after window-eviction (and their locks).
+
+        Runs synchronously (no awaits) so it executes atomically with respect to
+        other coroutines under asyncio; a bucket whose lock is currently held is
+        left for a later sweep.
+        """
+        cutoff = now - self._window
+        stale: list[str] = []
+        for cid, bucket in self._buckets.items():
+            while bucket and bucket[0] <= cutoff:
+                bucket.popleft()
+            if not bucket:
+                lock = self._locks.get(cid)
+                if lock is None or not lock.locked():
+                    stale.append(cid)
+        for cid in stale:
+            self._buckets.pop(cid, None)
+            self._locks.pop(cid, None)
 
     def current_count(self, client_id: str) -> int:
         """Return the number of *valid* (within-window) calls recorded for *client_id*.

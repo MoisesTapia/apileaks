@@ -1156,9 +1156,20 @@ class APILeakCore:
             self.logger.info("OWASP modules initialized", modules_count=len(self.owasp_modules))
 
         except ImportError as e:
-            self.logger.error("Failed to import OWASP modules", error=str(e))
+            # A missing OWASP module import is a build/packaging defect, not a
+            # recoverable condition — surface it instead of running a scan with
+            # a silently-partial module set and reporting success (audit A04).
+            self.logger.error(
+                "Failed to import OWASP modules", error=str(e), error_type=type(e).__name__
+            )
+            raise
         except Exception as e:
-            self.logger.error("Failed to initialize OWASP modules", error=str(e))
+            self.logger.error(
+                "Failed to initialize OWASP modules",
+                error=str(e),
+                error_type=type(e).__name__,
+            )
+            raise
 
     async def _initialize_advanced_discovery(self) -> None:
         """Initialize Advanced Discovery Engine"""
