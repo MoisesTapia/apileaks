@@ -3,6 +3,7 @@ Report Generator
 Multi-format report generation for scan results with enterprise-grade features
 """
 
+import html as _html
 import json
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -785,11 +786,11 @@ class ReportGenerator:
             <div class="meta">
                 <div class="meta-item">
                     <strong>Target</strong>
-                    {results.target_url}
+                    {_html.escape(str(results.target_url))}
                 </div>
                 <div class="meta-item">
                     <strong>Scan ID</strong>
-                    {results.scan_id}
+                    {_html.escape(str(results.scan_id))}
                 </div>
                 <div class="meta-item">
                     <strong>Generated</strong>
@@ -987,15 +988,27 @@ class ReportGenerator:
                 else finding.recommendation
             )
 
+            # Escape every target-influenced field (evidence, endpoint, etc.);
+            # finding data can contain markup from scanned responses and must
+            # never be interpolated raw into HTML (audit A01).
+            category_e = _html.escape(str(finding.category))
+            endpoint_e = _html.escape(str(finding.endpoint))
+            method_e = _html.escape(str(finding.method))
+            owasp_e = _html.escape(str(finding.owasp_category)) if finding.owasp_category else ""
+            evidence_attr = _html.escape(str(finding.evidence), quote=True)
+            recommendation_attr = _html.escape(str(finding.recommendation), quote=True)
+            evidence_e = _html.escape(str(evidence_preview))
+            recommendation_e = _html.escape(str(recommendation_preview))
+
             html += f"""
                 <tr>
                     <td><span class="severity-badge {severity_class}">{finding.severity.value}</span></td>
-                    <td>{finding.category}</td>
-                    <td>{f'<span class="owasp-badge">{finding.owasp_category}</span>' if finding.owasp_category else "N/A"}</td>
-                    <td><code>{finding.endpoint}</code></td>
-                    <td><strong>{finding.method}</strong></td>
-                    <td title="{finding.evidence}">{evidence_preview}</td>
-                    <td title="{finding.recommendation}">{recommendation_preview}</td>
+                    <td>{category_e}</td>
+                    <td>{f'<span class="owasp-badge">{owasp_e}</span>' if finding.owasp_category else "N/A"}</td>
+                    <td><code>{endpoint_e}</code></td>
+                    <td><strong>{method_e}</strong></td>
+                    <td title="{evidence_attr}">{evidence_e}</td>
+                    <td title="{recommendation_attr}">{recommendation_e}</td>
                 </tr>
             """
 
@@ -1038,15 +1051,18 @@ class ReportGenerator:
 
             auth_required = getattr(endpoint, "auth_required", False)
             discovered_via = getattr(endpoint, "discovered_via", "unknown")
+            url_e = _html.escape(str(endpoint.url))
+            method_e = _html.escape(str(endpoint.method))
+            discovered_via_e = _html.escape(str(discovered_via))
 
             html += f"""
                 <tr>
-                    <td><code>{endpoint.url}</code></td>
-                    <td><strong>{endpoint.method}</strong></td>
+                    <td><code>{url_e}</code></td>
+                    <td><strong>{method_e}</strong></td>
                     <td><span class="severity-badge {status_class}">{endpoint.status_code}</span></td>
                     <td>{endpoint.response_size} bytes</td>
                     <td>{endpoint.response_time:.3f}s</td>
-                    <td>{discovered_via}</td>
+                    <td>{discovered_via_e}</td>
                     <td>{"Yes" if auth_required else "No"}</td>
                 </tr>
             """
@@ -1093,9 +1109,8 @@ class ReportGenerator:
         if top_vulns:
             html += "<p><strong>Top Vulnerability Categories:</strong></p><ul>"
             for vuln in top_vulns[:3]:  # Top 3
-                html += (
-                    f"<li><strong>{vuln['category']}</strong>: {vuln['total_findings']} findings"
-                )
+                category_e = _html.escape(str(vuln["category"]))
+                html += f"<li><strong>{category_e}</strong>: {vuln['total_findings']} findings"
                 if vuln["critical_findings"] > 0:
                     html += f" ({vuln['critical_findings']} critical)"
                 html += "</li>"
