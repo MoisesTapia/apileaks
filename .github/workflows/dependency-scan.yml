@@ -31,7 +31,7 @@ jobs:
 
       - name: Run pip-audit
         # Accepted CVEs are ignored here and documented in
-        # technical-debt/accepted-cves.md (orjson PYSEC-2026-4403..4406 — no
+        # technical-debt/audit-2026-12-full-module-audit.md (Apéndice B) (orjson PYSEC-2026-4403..4406 — no
         # fixed release exists yet). Review when a patched orjson ships.
         run: |
           pip-audit \

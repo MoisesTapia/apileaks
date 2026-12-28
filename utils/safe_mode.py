@@ -34,7 +34,7 @@ class SafeModeGuard:
     # Declared, not assigned: every consuming class (BOLATestingModule,
     # AuthenticationTestingModule, PropertyLevelAuthModule, FunctionLevelAuthModule)
     # sets these in its own __init__ before any mixin method runs — verified by
-    # inspection (see technical-debt/code-quality-audit.md #16). These bare
+    # inspection (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)). These bare
     # annotations only document that contract for mypy; they have no runtime effect.
     logger: Any
     safe_mode: bool

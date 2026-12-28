@@ -438,7 +438,7 @@ class EnhancedOrchestrator:
             # string instead of a dataclass repr, and downstream JSON
             # serialization of execution_context doesn't choke on a non-JSON
             # -serializable APIVersion object (see
-            # technical-debt/code-quality-audit.md #16).
+            # technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
             versions_found = [v.version for v in await version_fuzzer.fuzz_api_versions(target)]
 
             if versions_found:
@@ -493,7 +493,7 @@ class EnhancedOrchestrator:
                 # WAF was actually detected, silently swallowed by the
                 # `except Exception` below, so this finding was never
                 # successfully reported (see
-                # technical-debt/code-quality-audit.md #16). `waf_type` is a
+                # technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)). `waf_type` is a
                 # str subclass (WAFType(str, Enum)), so it renders cleanly
                 # (e.g. "cloudflare").
                 self.findings_collector.add_finding(

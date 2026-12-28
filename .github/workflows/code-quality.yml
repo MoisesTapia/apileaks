@@ -106,7 +106,7 @@ jobs:
       # Uses hash-verified requirements-mcp.txt (generated via pip-compile
       # --generate-hashes). pip-audit exits non-zero on any CVE, which
       # causes the pipeline to fail. (Requirement 13.2 / OWASP MCP04)
-      # Accepted CVEs are documented in technical-debt/accepted-cves.md
+      # Accepted CVEs are documented in technical-debt/audit-2026-12-full-module-audit.md (Apéndice B)
       # (orjson PYSEC-2026-4403..4406 — no fixed release yet).
       - name: Audit [mcp] extra — hash-verified (requirements-mcp.txt)
         run: |

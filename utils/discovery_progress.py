@@ -147,5 +147,5 @@ class DiscoveryProgress:
         # same effective behavior as the previous `return False` — `bool` as
         # a declared __exit__ return type is a context-manager-protocol smell
         # mypy flags even when the body always returns False (see
-        # technical-debt/code-quality-audit.md #16).
+        # technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
         self.stop()

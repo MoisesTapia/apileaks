@@ -18,7 +18,7 @@ classifiers = [
     # entrypoint monolith was decomposed, the ruff/mypy quality gates are
     # green, and the test suite (2300+ tests) is now gated in CI via the
     # pytest job in .github/workflows/code-quality.yml (see
-    # technical-debt/code-quality-audit.md).
+    # technical-debt/audit-2026-12-full-module-audit.md).
     # Not yet "5 - Production/Stable": PyPI/.deb publishing is currently
     # disabled for this release. Bump to Stable once that is resolved.
     "Development Status :: 5 - Production/Stable",

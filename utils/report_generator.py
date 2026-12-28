@@ -1436,7 +1436,7 @@ For support and documentation: https://github.com/apileak/apileak
         # Return type corrected to list[dict[str, Any]]: this returns
         # `generated_files` (file_info records), not plain path strings — the
         # previous `-> list[str]` signature didn't match (see
-        # technical-debt/code-quality-audit.md #16). `cli/runner.py`'s caller
+        # technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)). `cli/runner.py`'s caller
         # was fixed in the same pass to read `report_file["path"]` instead of
         # treating each entry as a string.
         """
@@ -1502,7 +1502,7 @@ For support and documentation: https://github.com/apileak/apileak
         # requested format names) instead of reassigning it to a dict —
         # reusing the parameter name for a different type was confusing and
         # is what mypy was flagging here (see
-        # technical-debt/code-quality-audit.md #16); behavior is unchanged.
+        # technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)); behavior is unchanged.
         if formats is not None:
             selected_formats = {name: info for name, info in formats_all.items() if name in formats}
         else:

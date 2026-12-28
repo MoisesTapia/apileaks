@@ -226,7 +226,7 @@ class NegativeControlMixin:
     # Declared, not assigned: BOLATestingModule, PropertyLevelAuthModule, and
     # AuthenticationTestingModule each set these in their own __init__ before
     # any mixin method runs — verified by inspection (see
-    # technical-debt/code-quality-audit.md #16). http_client access below is
+    # technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)). http_client access below is
     # unguarded (unlike logger, which already uses getattr defensively), so
     # this annotation documents a real precondition, not just type-checker
     # noise: a future consuming class that forgets to set self.http_client

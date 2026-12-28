@@ -623,7 +623,7 @@ class PayloadGenerator:
         # Declared dict[str, Any], not dict[str, str]: "payload_count" is an
         # int and "encodings"/"obfuscations" are list[str] below, so the
         # previous dict[str, str] signature didn't match the actual return
-        # shape (see technical-debt/code-quality-audit.md #16).
+        # shape (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
         """Get information about templates for a vulnerability type"""
         if vuln_type not in self.templates:
             return []

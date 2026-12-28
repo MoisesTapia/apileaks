@@ -86,7 +86,7 @@ class IntelligentWAFSystem:
         # Both set for real in initialize_for_target() before any other method
         # on this class is called; annotated Optional here to match that
         # two-phase init pattern instead of the plain `None` mypy would
-        # otherwise infer (see technical-debt/code-quality-audit.md #16).
+        # otherwise infer (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
         self.target_url: str | None = None
         self.http_client: Any = None
 

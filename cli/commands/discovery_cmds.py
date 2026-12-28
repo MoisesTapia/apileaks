@@ -1204,7 +1204,7 @@ async def _brute_spec_async(
     result (dicts with keys url, status, content_type, size, spec); ``spec_hits``
     is the subset of ``hits`` where ``spec`` is True (``_looks_like_spec()``
     matched). The signature previously claimed a single ``list`` return while
-    always returning this 2-tuple (see technical-debt/code-quality-audit.md #16)
+    always returning this 2-tuple (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A))
     — the sole caller already unpacks it correctly as
     ``hits, spec_hits = await _brute_spec_async(...)``, so only the annotation
     and docstring were wrong, not the behavior.

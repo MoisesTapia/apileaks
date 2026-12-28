@@ -21,7 +21,7 @@ without live discovery:
    pollution candidate, because parameter pollution is not SSRF-specific —
    generalizing the capture-replay mechanism beyond SSRF is the whole point
    of this module existing separately (see
-   technical-debt/code-quality-audit.md "qué sigue" discussion).
+   technical-debt/audit-2026-12-full-module-audit.md "qué sigue" discussion).
 
 Original headers, cookies, and the HTTP method of a captured request are
 preserved untouched; only the one parameter under test is duplicated per

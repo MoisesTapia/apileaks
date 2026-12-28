@@ -552,7 +552,7 @@ class HTTPRequestEngine:
             # http2=bool). mypy cannot verify a dynamically-built dict against
             # AsyncClient's many mutually-exclusive parameter types; this is
             # safe at runtime by construction (see
-            # technical-debt/code-quality-audit.md #16).
+            # technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
             self.client = httpx.AsyncClient(**client_kwargs)  # type: ignore[arg-type]
 
             self._client_initialized = True
@@ -637,7 +637,7 @@ class HTTPRequestEngine:
             # can surface CancelledError, which in Python 3.8+ inherits from
             # BaseException rather than Exception. Checking only `Exception` let a
             # raw CancelledError slip into `result` as if it were a Response
-            # (see technical-debt/code-quality-audit.md #16).
+            # (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
             if isinstance(response, BaseException):
                 self.logger.error("Batch request failed", request_index=i, error=str(response))
                 # Create error response
@@ -689,7 +689,7 @@ class HTTPRequestEngine:
                 # client_kwargs above (headers=dict[str,str], timeout=float|None,
                 # params=dict, content=bytes|str|None, json=Any) — safe at
                 # runtime, unprovable to mypy without a TypedDict mirroring
-                # httpx's full signature (see technical-debt/code-quality-audit.md #16).
+                # httpx's full signature (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
                 httpx_response = await self.client.request(
                     method=request.method,
                     url=request.url,

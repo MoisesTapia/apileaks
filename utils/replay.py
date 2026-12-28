@@ -223,7 +223,7 @@ async def replay_request(
 
     # RateLimiter takes a single RateLimitConfig, not bare kwargs (BUG: was
     # `RateLimiter(requests_per_second=10)`, which raised TypeError on every
-    # real `apileaks replay <index>` call — see technical-debt/code-quality-audit.md #16).
+    # real `apileaks replay <index>` call — see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
     rate_limiter = RateLimiter(RateLimitConfig(requests_per_second=10))
     retry_config = RetryConfig(max_attempts=1)  # replay: no retries
 

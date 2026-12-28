@@ -625,7 +625,7 @@ async def run_enhanced_apileak(
         # ReportGenerator.save_reports normally returns list[dict] (each a
         # {"path": ..., "format": ..., ...} file_info record) — printing the
         # raw dict showed its Python repr instead of the file path on every
-        # completed scan (see technical-debt/code-quality-audit.md #16).
+        # completed scan (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
         # Some test doubles stub save_reports with a plain list[str] of paths,
         # so accept either shape rather than assuming every caller returns dicts.
         for report_file in report_files:

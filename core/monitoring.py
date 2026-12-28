@@ -389,7 +389,7 @@ class AnomalyDetector:
             # first positional parameter is itself named `message` ("Anomaly
             # detected" above); passing a second `message=` kwarg collided with
             # it and raised "got multiple values for argument 'message'" on
-            # every anomaly alert (see technical-debt/code-quality-audit.md #16).
+            # every anomaly alert (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
             self.logger.warning(
                 "Anomaly detected",
                 alert_id=alert.id,

@@ -191,7 +191,7 @@ class VersionFuzzer:
         # can surface CancelledError, which in Python 3.8+ inherits from
         # BaseException rather than Exception. Checking only `Exception` would
         # let a raw CancelledError slip into `discovered_versions` as if it were
-        # an APIVersion (see technical-debt/code-quality-audit.md #16).
+        # an APIVersion (see technical-debt/audit-2026-12-full-module-audit.md (Apéndice A)).
         for i, result in enumerate(results):
             if isinstance(result, BaseException):
                 self.logger.warning(

@@ -15,7 +15,7 @@ values, and ``example`` — but before this module existed nothing in the
 codebase read ``SpecParameter.type``/``.enum``/``.required`` to drive test
 logic; `bola_testing.py`/`property_level_auth.py`/`ssrf_testing.py` only use
 ``operation_for()`` to read the raw ``request_body_schema`` dict, never the
-per-parameter metadata (see technical-debt/code-quality-audit.md). This
+per-parameter metadata (see technical-debt/audit-2026-12-full-module-audit.md). This
 module is what finally consumes that previously-unused metadata:
 
 * **Enum violation** — a query/header parameter declares a fixed ``enum``;

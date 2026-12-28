@@ -4,7 +4,7 @@
 **Ejes auditados:** buenas prácticas de programación · arquitectura · mantenibilidad · clean code · errores · bugs · duplicidad.
 **Método:** métricas estáticas (LOC, longitud de funciones, conteo de `except`, `type: ignore`, duplicados) + análisis cualitativo por grupos de módulos con evidencia `archivo:línea`. Los hallazgos marcados ✔verificado fueron confirmados leyendo el código directamente.
 
-> Este reporte **complementa y actualiza** `technical-debt/code-quality-audit.md` (auditoría 2026-09/10, en su mayoría ya remediada). Aquello cerró la deuda de aquel momento; este documento es el estado **actual** tras MCP, cloud, JWT v1.1.0 y el rebranding, y es el backlog vigente a trabajar.
+> **Documento único de deuda técnica.** Consolida y reemplaza las auditorías previas (code-quality-audit v0.3.0, refactor-plan, v1.0.0-gap-analysis, packaging-readiness y accepted-cves), ahora recogidas en los apéndices. Es el estado **actual** tras MCP, cloud, JWT v1.1.0 y el rebranding, y el backlog vigente a trabajar.
 
 ---
 
@@ -216,3 +216,53 @@ Cada entrada lista hallazgos con `archivo:línea` y el ID de backlog asociado.
 5. **Continuo (P2/P3):** C05/C06/C07/C08 (descomposición god-objects, template HTML) y los D* como se vayan tocando los archivos.
 
 **Recomendación para "empezar ya":** A04 + A05 + B09 + B10 (todos S, 1 commit cada uno, alto valor: dejan de ocultarse fallos reales y se borra código muerto), y en paralelo A01 (reporte HTML) por ser el único de seguridad con exposición directa al analista.
+
+---
+
+## Apéndice A — Rationale de `# type: ignore` (antes "audit #16")
+
+Los comentarios en el código que dicen *"see technical-debt/... (Apéndice A)"* se refieren a esta
+sección. Todos los `# type: ignore` del repo (~60) caen en patrones de **falso positivo verificado**
+de los *stubs* de terceros, no silencian bugs reales:
+
+1. **`[abstract]` de `cryptography`.** Los stubs de `cryptography` marcan como abstractas clases de
+   hash/curva/padding que en realidad son concretas (`hashes.SHA256()`, `ec.SECP256R1()`,
+   `padding.PKCS1v15()`). Instanciarlas es correcto en runtime; mypy se queja por el stub. Se
+   suprime por línea con el código de error exacto.
+2. **`[assignment]` por dispatch multi-algoritmo.** Una misma variable (`pad`, `public_key`,
+   `key_loader`, `digestmod`) recibe tipos distintos según la rama (PSS vs PKCS1v15, RSA vs EC),
+   y mypy infiere un tipo estrecho de la primera rama. Se anota o se suprime por línea.
+3. **httpx `**kwargs` dinámicos** (`http_client.py`): `**client_kwargs`/`**request_kwargs` chocan
+   con la firma sobrecargada de httpx → `[arg-type]` por línea, documentado.
+
+Regla: ningún `# type: ignore` nuevo sin código de error específico y una línea de justificación.
+El gate de mypy cubre el 100% del código (baseline vacío); estos ignores no lo debilitan.
+
+## Apéndice B — CVEs aceptados (allowlist de `pip-audit`)
+
+Vulnerabilidades que CI ignora deliberadamente, con justificación. Cada ID se pasa a
+`pip-audit --ignore-vuln <ID>` en `code-quality.yml` y `dependency-scan.yml`.
+
+> Política: solo se aceptan vulnerabilidades **sin versión parcheada disponible**, tras revisión.
+> Quitar el ignore en cuanto exista fix.
+
+**`orjson` — PYSEC-2026-4403, 4404, 4405, 4406** (aceptado 2026-12-16). Afecta a orjson 3.13.0, que
+es la **última** release publicada; no hay versión a la que actualizar. orjson se usa solo para
+serialización JSON de salida; APILeaks no deserializa JSON de terceros con orjson hacia los sinks
+reportados. **Revisión:** cuando orjson publique un fix, subir el pin, regenerar
+`requirements-mcp.txt` y quitar los cuatro `--ignore-vuln`.
+
+## Apéndice C — Empaquetado / PyPI (deuda abierta)
+
+**Estado:** no publicable a PyPI todavía; correr desde fuente funciona.
+
+Ya hecho: `[tool.setuptools] py-modules = ["apileaks"]` (arregla el entry-point y el editable
+install de `make setup-dev`); `[project.urls]` corregido; docs sin falsas promesas de `pip install`.
+
+Pendiente para un PyPI funcional (ítems de backlog, prioridad P3 salvo que se decida publicar):
+1. **Bundlear datos** (`wordlists/`, `config/`, `templates/`) — hoy no entran al wheel.
+2. **Resolución de datos vía `importlib.resources`** — ~34 referencias en 8 archivos resuelven por
+   ruta relativa al árbol fuente; una instalación no-editable no encontraría sus datos.
+3. **`MANIFEST.in`** para el sdist.
+4. **Infra PyPI** (Trusted Publishing + descomentar el job) cuando 1–3 estén.
+5. Migrar el clasificador de licencia deprecado a expresión SPDX (`license = "MIT"`).
