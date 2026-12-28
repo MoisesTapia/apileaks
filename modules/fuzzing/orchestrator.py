@@ -805,30 +805,44 @@ class EndpointFuzzer:
 
         return discovered_endpoints
 
+    def _coro_for_item(self, item: tuple):
+        """Build the ``_test_endpoint`` coroutine for one batch item.
+
+        Supports both the legacy 4-tuple and the 5-tuple carrying per-route spec
+        context (query params / extra headers / JSON body from the SpecSchema);
+        the context defaults to ``{}`` for brute-force candidates.
+        """
+        if len(item) == 5:
+            method, url, word, depth, route_ctx = item
+        else:
+            method, url, word, depth = item
+            route_ctx = {}
+        return self._test_endpoint(method, url, word, depth, route_ctx=route_ctx)
+
     async def _execute_batch(self, batch: list[tuple]) -> list[Endpoint]:
-        """Execute a batch of requests"""
-        tasks = []
-        for item in batch:
-            # Unpack supporting both the legacy 4-tuple and the new 5-tuple with
-            # per-route spec context. The 5th element (route_ctx) carries query
-            # params, extra headers, and a JSON body derived from the SpecSchema;
-            # it defaults to {} for brute-force candidates (no spec context).
-            if len(item) == 5:
-                method, url, word, depth, route_ctx = item
-            else:
-                method, url, word, depth = item
-                route_ctx = {}
-            task = self._test_endpoint(method, url, word, depth, route_ctx=route_ctx)
-            tasks.append(task)
+        """Execute a batch of requests in bounded chunks.
 
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-
-        endpoints = []
-        for result in results:
-            if isinstance(result, Endpoint):
-                endpoints.append(result)
-            elif isinstance(result, BaseException):
-                self.logger.debug("Request failed", error=str(result))
+        Coroutines are created and awaited a window at a time (``chunk_size`` ≈ a
+        small multiple of the concurrency limit) instead of materialising one
+        task per request for the ENTIRE budget up front. The
+        :class:`asyncio.Semaphore` in :meth:`_test_endpoint` still bounds
+        in-flight HTTP; chunking additionally bounds the number of pending
+        coroutine/task objects so a large wordlist/budget cannot blow up memory
+        or the scheduler (audit B02).
+        """
+        endpoints: list[Endpoint] = []
+        chunk_size = max(self.concurrency * 4, 1)
+        for start in range(0, len(batch), chunk_size):
+            chunk = batch[start : start + chunk_size]
+            results = await asyncio.gather(
+                *(self._coro_for_item(item) for item in chunk),
+                return_exceptions=True,
+            )
+            for result in results:
+                if isinstance(result, Endpoint):
+                    endpoints.append(result)
+                elif isinstance(result, BaseException):
+                    self.logger.debug("Request failed", error=str(result))
 
         return endpoints
 
