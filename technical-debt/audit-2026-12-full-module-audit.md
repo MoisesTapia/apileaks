@@ -71,7 +71,7 @@ Pero hay deuda **estructural** acumulada que encarece cada cambio y esconde fall
 
 ## Backlog priorizado
 
-> **Avance (2026-12-28, rama `fix/audit-p0-quickwins`):** ✅ **A01, A02, A03, A04, A05, B09, B10** hechos y verificados (suite 3785 passed, ruff/mypy verdes). Pendientes: resto de P0/P1/P2/P3.
+> **Avance (2026-12-28):** ✅ **A01–A07, B09, B10** hechos y verificados (suite 3785 passed, ruff/mypy verdes). **Todos los P0 cerrados.** Bonus: al arreglar A06 se encontró y corrigió un bug latente en `modules/cloud/normalizer.py` (la redacción podía borrar el `account_context` del evidence, rompiendo un property test de forma intermitente en CI). Pendientes: P1 (B01–B08), P2, P3.
 
 Prioridad: **P0** = seguridad/corrección (hacer ya) · **P1** = alto impacto en velocidad de desarrollo · **P2** = mantenibilidad · **P3** = pulido. Esfuerzo: S (<½ día) · M (1–2 días) · L (>2 días, incremental).
 

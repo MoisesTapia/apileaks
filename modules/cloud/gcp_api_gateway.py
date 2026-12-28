@@ -30,6 +30,9 @@ from modules.cloud.base import (
     ProviderThrottledError,
     create_permission_denied_finding,
 )
+from modules.cloud.base import (
+    http_status_of as _http_status_of,
+)
 from utils.cloud.backoff import with_exponential_backoff
 from utils.cloud.gcp_client import GCPGatewayClient
 from utils.cloud.readonly_guard import CloudReadOnlyGuard
@@ -607,26 +610,15 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
         the audit past a failed operation.
         """
         exc_type = type(exc).__name__
-        error_str = str(exc).lower()
+        status = _http_status_of(exc)
 
-        # Check for Google API Core exception types by class name (avoid hard
-        # import of google.api_core.exceptions so the module still loads when
-        # the GCP SDK is not installed).
-        is_permission_denied = (
-            exc_type in ("PermissionDenied", "Forbidden")
-            or "permission" in error_str
-            or "forbidden" in error_str
-            or "403" in error_str
-            or "permission_denied" in error_str
-        )
-        is_throttled = (
-            exc_type in ("ResourceExhausted", "TooManyRequests")
-            or "resource_exhausted" in error_str
-            or "quota" in error_str
-            or "429" in error_str
-            or "rate limit" in error_str
-            or "rateLimitExceeded" in error_str.replace("_", "")
-        )
+        # Classify by the SDK's structured HTTP status and exception class name
+        # (avoid a hard import of google.api_core.exceptions so the module still
+        # loads without the GCP SDK). Do NOT substring-match the message text:
+        # a resource name or detail containing "403"/"429" misclassified errors
+        # and misdrove retry/skip logic (audit A06).
+        is_permission_denied = status == 403 or exc_type in ("PermissionDenied", "Forbidden")
+        is_throttled = status == 429 or exc_type in ("ResourceExhausted", "TooManyRequests")
 
         if is_throttled:
             logger.warning(

@@ -46,6 +46,18 @@ def _format_evidence(gf: GatewayFinding) -> str:
     resource_type, check_id, and every key/value pair from evidence.
     The result is passed through ``redact_secrets`` by the caller.
     """
+    header = _format_evidence_header(gf)
+    detail = _format_evidence_detail(gf)
+    return f"{header} | {detail}" if detail else header
+
+
+def _format_evidence_header(gf: GatewayFinding) -> str:
+    """Structural metadata (provider, account, region, resource, check).
+
+    These are identifiers, not secrets, so they are NOT redacted — redacting
+    them would drop traceability and could mask the account_context when it
+    happens to look secret-like (e.g. an all-digit id).
+    """
     parts = [
         f"Provider: {gf.provider}",
         f"Account/Context: {gf.account_context}",
@@ -55,9 +67,13 @@ def _format_evidence(gf: GatewayFinding) -> str:
     parts.append(f"Resource: {gf.resource_id}")
     parts.append(f"Resource type: {gf.resource_type}")
     parts.append(f"Check: {gf.check_id}")
-    for key, val in gf.evidence.items():
-        parts.append(f"{key}: {val}")
     return " | ".join(parts)
+
+
+def _format_evidence_detail(gf: GatewayFinding) -> str:
+    """Dynamic key/value evidence pulled from scanned config — may hold secrets,
+    so this (and only this) portion is passed through redaction by the caller."""
+    return " | ".join(f"{key}: {val}" for key, val in gf.evidence.items())
 
 
 # ---------------------------------------------------------------------------
@@ -132,7 +148,12 @@ class GatewayFindingNormalizer:
         - 2.9: evidence string is passed through redact_secrets before storage.
         """
         _scan_id = scan_id or str(uuid4())
-        raw_evidence = _format_evidence(gf)
+        # Redact ONLY the dynamic detail (which may contain scanned secrets);
+        # keep the structural header (provider/account/resource) verbatim so
+        # traceability — and the account_context — is never masked away.
+        header = _format_evidence_header(gf)
+        detail = _format_evidence_detail(gf)
+        evidence = f"{header} | {self._redact(detail)}" if detail else header
         return Finding(
             id=str(uuid4()),
             scan_id=_scan_id,
@@ -144,7 +165,7 @@ class GatewayFindingNormalizer:
             status_code=0,
             response_size=0,
             response_time=0.0,
-            evidence=self._redact(raw_evidence),
+            evidence=evidence,
             recommendation=gf.remediation,
         )
 

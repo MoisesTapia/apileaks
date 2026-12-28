@@ -47,6 +47,28 @@ class ProviderThrottledError(CloudAuditError):
     """The provider's management API returned a rate-limit error."""
 
 
+def http_status_of(exc: Exception) -> int | None:
+    """Best-effort extraction of an HTTP status code from an SDK exception.
+
+    Reads the structured attributes the GCP/Azure/AWS SDK exceptions carry
+    (``status_code``, ``code``, or a nested ``response.status_code``) and
+    returns the first integer found. Returns ``None`` when no numeric status is
+    available. Used to classify permission/throttle errors by their real status
+    instead of substring-matching the message text (which misclassified errors
+    whose detail happened to contain "403"/"429" — audit A06).
+    """
+    for attr in ("status_code", "code"):
+        value = getattr(exc, attr, None)
+        if isinstance(value, int):
+            return value
+    response = getattr(exc, "response", None)
+    if response is not None:
+        value = getattr(response, "status_code", None)
+        if isinstance(value, int):
+            return value
+    return None
+
+
 # ---------------------------------------------------------------------------
 # GatewayFinding
 # ---------------------------------------------------------------------------

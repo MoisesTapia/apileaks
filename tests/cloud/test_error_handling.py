@@ -647,19 +647,25 @@ class TestGCPErrorHandling:
                 "list_api_configs", FakeResourceExhausted("quota exceeded")
             )
 
-    def test_handle_gcp_error_maps_429_string_to_throttled(self):
+    def test_handle_gcp_error_maps_429_status_to_throttled(self):
+        """An SDK error carrying HTTP status 429 → ProviderThrottledError."""
         auditor = self._make_gcp_auditor()
+
+        class FakeHttpError(Exception):
+            status_code = 429
 
         with pytest.raises(ProviderThrottledError):
-            auditor._handle_gcp_error("list_apis", Exception("HTTP 429 rate limit exceeded"))
+            auditor._handle_gcp_error("list_apis", FakeHttpError("rate limited"))
 
-    def test_handle_gcp_error_maps_permission_denied_to_insufficient(self):
+    def test_handle_gcp_error_maps_403_status_to_insufficient(self):
+        """An SDK error carrying HTTP status 403 → InsufficientPermissionsError."""
         auditor = self._make_gcp_auditor()
 
+        class FakeHttpError(Exception):
+            status_code = 403
+
         with pytest.raises(InsufficientPermissionsError):
-            auditor._handle_gcp_error(
-                "list_api_configs", Exception("403 PERMISSION_DENIED")
-            )
+            auditor._handle_gcp_error("list_api_configs", FakeHttpError("denied"))
 
 
 class TestAzureErrorHandling:
@@ -678,23 +684,24 @@ class TestAzureErrorHandling:
         )
 
     def test_handle_azure_error_maps_429_to_throttled(self):
-        """HTTP 429 response → ProviderThrottledError."""
+        """An SDK error carrying HTTP status 429 → ProviderThrottledError."""
         auditor = self._make_azure_auditor()
+
+        class FakeHttpError(Exception):
+            status_code = 429
 
         with pytest.raises(ProviderThrottledError):
-            auditor._handle_azure_error(
-                "list_by_resource_group",
-                Exception("429 Too Many Requests — throttling"),
-            )
+            auditor._handle_azure_error("list_by_resource_group", FakeHttpError("throttled"))
 
     def test_handle_azure_error_maps_403_to_insufficient_permissions(self):
+        """An SDK error carrying HTTP status 403 → InsufficientPermissionsError."""
         auditor = self._make_azure_auditor()
 
+        class FakeHttpError(Exception):
+            status_code = 403
+
         with pytest.raises(InsufficientPermissionsError):
-            auditor._handle_azure_error(
-                "list_products",
-                Exception("403 Forbidden — AuthorizationFailed"),
-            )
+            auditor._handle_azure_error("list_products", FakeHttpError("forbidden"))
 
     def test_handle_azure_error_non_fatal_does_not_raise(self):
         """A generic error that is not 403/429 should log but not raise."""

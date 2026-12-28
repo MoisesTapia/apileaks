@@ -29,6 +29,9 @@ from modules.cloud.base import (
     ProviderThrottledError,
     create_permission_denied_finding,
 )
+from modules.cloud.base import (
+    http_status_of as _http_status_of,
+)
 from utils.cloud.azure_client import AzureAPIMClient
 from utils.cloud.backoff import with_exponential_backoff
 from utils.cloud.readonly_guard import CloudReadOnlyGuard
@@ -724,26 +727,15 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
         ``ProviderThrottledError`` for rate-limit failures.
         """
         exc_type = type(exc).__name__
-        error_str = str(exc).lower()
+        status = _http_status_of(exc)
+        # Azure's error code (e.g. "AuthorizationFailed") lives on exc.error.code.
+        error_code = str(getattr(getattr(exc, "error", None), "code", "") or "")
 
-        is_throttled = (
-            (
-                exc_type in ("TooManyRequestsError", "HttpResponseError")
-                and (
-                    "429" in error_str or "too many requests" in error_str or "throttl" in error_str
-                )
-            )
-            or "429" in error_str
-            or "throttl" in error_str
-            or "too many requests" in error_str
-        )
-
-        is_permission_denied = (
-            "authorization" in error_str
-            or "forbidden" in error_str
-            or "403" in error_str
-            or "authorizationfailed" in error_str
-        )
+        # Classify by the SDK's structured HTTP status / error code, not by
+        # substring-matching the message (which misclassified errors whose text
+        # contained "403"/"429" — audit A06).
+        is_throttled = status == 429 or exc_type == "TooManyRequestsError"
+        is_permission_denied = status == 403 or error_code == "AuthorizationFailed"
 
         if is_throttled:
             logger.warning(
