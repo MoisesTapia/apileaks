@@ -345,7 +345,7 @@ class EnhancedOrchestrator:
                 await self._execute_version_fuzzing(target, core_engine)
 
         except Exception as e:
-            self.logger.error("Advanced discovery phase failed", error=str(e))
+            self.logger.error("Advanced discovery phase failed", error=str(e), error_type=type(e).__name__, exc_info=True)
             # Don't fail the entire orchestration for advanced features
 
     def _new_phase_http_client(self):
@@ -412,7 +412,7 @@ class EnhancedOrchestrator:
         except ImportError:
             self.logger.warning("Framework detector module not available")
         except Exception as e:
-            self.logger.error("Framework detection failed", error=str(e))
+            self.logger.error("Framework detection failed", error=str(e), error_type=type(e).__name__, exc_info=True)
 
     async def _execute_version_fuzzing(self, target: str, core_engine: Any) -> None:
         """Execute API version fuzzing"""
@@ -468,7 +468,7 @@ class EnhancedOrchestrator:
         except ImportError:
             self.logger.warning("Version fuzzer module not available")
         except Exception as e:
-            self.logger.error("Version fuzzing failed", error=str(e))
+            self.logger.error("Version fuzzing failed", error=str(e), error_type=type(e).__name__, exc_info=True)
 
     async def _execute_waf_detection_phase(self, target: str, core_engine: Any) -> None:
         """Execute WAF detection phase"""
@@ -518,7 +518,7 @@ class EnhancedOrchestrator:
         except ImportError:
             self.logger.warning("WAF detector module not available")
         except Exception as e:
-            self.logger.error("WAF detection failed", error=str(e))
+            self.logger.error("WAF detection failed", error=str(e), error_type=type(e).__name__, exc_info=True)
 
     async def _execute_traditional_fuzzing_phase(self, core_engine: Any) -> None:
         """Execute traditional fuzzing phase"""
@@ -572,7 +572,7 @@ class EnhancedOrchestrator:
                 await self._execute_subdomain_discovery(target)
 
         except Exception as e:
-            self.logger.error("Security analysis phase failed", error=str(e))
+            self.logger.error("Security analysis phase failed", error=str(e), error_type=type(e).__name__, exc_info=True)
 
     async def _execute_cors_analysis(self, target: str) -> None:
         """Execute CORS analysis"""
@@ -621,7 +621,7 @@ class EnhancedOrchestrator:
         except ImportError:
             self.logger.warning("CORS analyzer module not available")
         except Exception as e:
-            self.logger.error("CORS analysis failed", error=str(e))
+            self.logger.error("CORS analysis failed", error=str(e), error_type=type(e).__name__, exc_info=True)
 
     async def _execute_security_headers_analysis(self, target: str) -> None:
         """Execute security headers analysis"""
@@ -665,7 +665,7 @@ class EnhancedOrchestrator:
         except ImportError:
             self.logger.warning("Security headers analyzer module not available")
         except Exception as e:
-            self.logger.error("Security headers analysis failed", error=str(e))
+            self.logger.error("Security headers analysis failed", error=str(e), error_type=type(e).__name__, exc_info=True)
 
     async def _execute_subdomain_discovery(self, target: str) -> None:
         """Execute subdomain discovery"""
@@ -705,7 +705,7 @@ class EnhancedOrchestrator:
         except ImportError:
             self.logger.warning("Subdomain discovery module not available")
         except Exception as e:
-            self.logger.error("Subdomain discovery failed", error=str(e))
+            self.logger.error("Subdomain discovery failed", error=str(e), error_type=type(e).__name__, exc_info=True)
 
     async def _execute_results_aggregation_phase(self, core_engine: Any) -> None:
         """Execute results aggregation phase"""
