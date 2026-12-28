@@ -36,8 +36,8 @@ from cli.parsers import (
     parse_auth_context_option,
     parse_status_codes,
     parse_status_codes_with_classes,
-    parse_target_file,
     prepare_output_filename,
+    resolve_targets,
     validate_user_agent_options,
 )
 from cli.shared_options import (
@@ -359,26 +359,14 @@ def _build_and_run(ctx, *, selected_keys, descriptors, opts, config_path=None):
     #     single-target path below proceeds unchanged.
     target_file = opts.get("target_file")
     if target_file:
-        try:
-            file_targets = parse_target_file(target_file)
-        except click.BadParameter as exc:
-            click.echo(f"Error: {exc}", err=True)
-            sys.exit(1)
-        if not file_targets:
-            click.echo(
-                f"Error: --target-file '{target_file}' contains no valid targets.",
-                err=True,
-            )
-            sys.exit(1)
-        # Merge explicit --target (if any) as the first entry.
-        explicit_target = opts.get("target")
-        if explicit_target:
-            all_targets = [explicit_target] + [t for t in file_targets if t != explicit_target]
-        else:
-            all_targets = file_targets
-        max_hosts = opts.get("max_hosts")
-        if max_hosts is not None and max_hosts > 0:
-            all_targets = all_targets[:max_hosts]
+        # Shared resolution helper (see cli/parsers.resolve_targets); the
+        # usage_hint is unused here because --target-file is present.
+        all_targets = resolve_targets(
+            opts.get("target"),
+            target_file,
+            opts.get("max_hosts"),
+            usage_hint="  --target URL\n  --target-file FILE",
+        )
         _run_scan_multi_target(
             ctx,
             targets=all_targets,

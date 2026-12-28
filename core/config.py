@@ -5,7 +5,7 @@ Handles YAML/JSON configuration with Pydantic validation
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass
 from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Optional
@@ -1447,12 +1447,34 @@ class APILeakConfig:
 
 class ConfigurationManager:
     """
-    Configuration Manager with YAML/JSON support and Pydantic validation
+    Configuration Manager with YAML/JSON support.
+
+    Configuration is modelled with plain dataclasses (no Pydantic). Unknown or
+    mistyped keys surface as a descriptive ``ValueError`` naming the offending
+    section/key via :meth:`_construct`; semantic checks live in
+    :meth:`validate_configuration`.
     """
 
     def __init__(self):
         self.config: APILeakConfig | None = None
         self.logger = get_logger(__name__)
+
+    @staticmethod
+    def _construct(config_cls, data: dict[str, Any], section: str):
+        """Instantiate a config dataclass from ``data``, turning an unknown or
+        mistyped key into a descriptive ``ValueError`` that names the offending
+        section and key (instead of a raw, opaque ``TypeError`` — audit A07)."""
+        try:
+            return config_cls(**data)
+        except TypeError as exc:
+            valid = {f.name for f in fields(config_cls)} if is_dataclass(config_cls) else set()
+            unknown = sorted(k for k in data if k not in valid) if valid else []
+            if unknown:
+                raise ValueError(
+                    f"Unknown key(s) {unknown} in config section '{section}'. "
+                    f"Allowed keys: {sorted(valid)}."
+                ) from exc
+            raise ValueError(f"Invalid value in config section '{section}': {exc}") from exc
 
     def load_config_from_dict(self, config_data: dict[str, Any]) -> APILeakConfig:
         """
@@ -1465,7 +1487,8 @@ class ConfigurationManager:
             Validated APILeakConfig instance
 
         Raises:
-            ValidationError: If configuration is invalid
+            ValueError: If configuration is invalid (message names the offending
+                section/key for unknown or mistyped entries).
         """
         self.logger.info("Loading configuration from dictionary")
 
@@ -1559,19 +1582,23 @@ class ConfigurationManager:
             auth = self._build_auth_config(auth_data)
 
             rate_limit_data = config_data.get("rate_limiting", {})
-            rate_limiting = RateLimitConfig(**rate_limit_data)
+            rate_limiting = self._construct(RateLimitConfig, rate_limit_data, "rate_limiting")
 
             report_data = config_data.get("reporting", {})
-            reporting = ReportConfig(**report_data)
+            reporting = self._construct(ReportConfig, report_data, "reporting")
 
             advanced_data = config_data.get("advanced_discovery", {})
-            advanced_discovery = AdvancedDiscoveryConfig(**advanced_data)
+            advanced_discovery = self._construct(
+                AdvancedDiscoveryConfig, advanced_data, "advanced_discovery"
+            )
 
             http_output_data = config_data.get("http_output", {})
-            http_output = HTTPOutputConfig(**http_output_data)
+            http_output = self._construct(HTTPOutputConfig, http_output_data, "http_output")
 
             ci_cd_data = config_data.get("ci_cd_integration", {})
-            ci_cd_integration = CICDIntegrationConfig(**ci_cd_data)
+            ci_cd_integration = self._construct(
+                CICDIntegrationConfig, ci_cd_data, "ci_cd_integration"
+            )
 
             secret_scan_data = config_data.get("secret_scan", {})
             secret_scan = self._build_secret_scan_config(secret_scan_data)
@@ -1607,6 +1634,10 @@ class ConfigurationManager:
                 resolve=config_data.get("resolve"),
             )
 
+        except ValueError:
+            # _construct (and other intentional checks) already raise a clear,
+            # section-named message — pass it through unwrapped (audit A07).
+            raise
         except Exception as e:
             self.logger.error("Configuration validation failed", error=str(e))
             raise ValueError(f"Configuration validation failed: {e}") from e
@@ -1890,15 +1921,19 @@ class ConfigurationManager:
         if not self.config.target.base_url:
             errors.append("target.base_url is required")
 
-        # Validate wordlist files exist
-        wordlists = [
-            self.config.fuzzing.endpoints.wordlist,
-            self.config.fuzzing.parameters.query_wordlist,
-            self.config.fuzzing.headers.wordlist,
-        ]
+        # Validate wordlist files exist — but only for phases that are enabled.
+        # A disabled phase must not fail validation on a wordlist it will never
+        # read (audit A07).
+        wordlists = []
+        if self.config.fuzzing.endpoints.enabled:
+            wordlists.append(self.config.fuzzing.endpoints.wordlist)
+        if self.config.fuzzing.parameters.enabled:
+            wordlists.append(self.config.fuzzing.parameters.query_wordlist)
+        if self.config.fuzzing.headers.enabled:
+            wordlists.append(self.config.fuzzing.headers.wordlist)
 
         for wordlist in wordlists:
-            if not Path(wordlist).exists():
+            if wordlist and not Path(wordlist).exists():
                 errors.append(f"Wordlist file not found: {wordlist}")
 
         # Validate auth contexts

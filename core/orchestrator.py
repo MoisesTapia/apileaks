@@ -348,6 +348,19 @@ class EnhancedOrchestrator:
             self.logger.error("Advanced discovery phase failed", error=str(e))
             # Don't fail the entire orchestration for advanced features
 
+    def _new_phase_http_client(self):
+        """Build the HTTP engine used by the advanced-discovery/security phases.
+
+        Centralises the rate-limiter + retry + engine construction that was
+        duplicated verbatim in every phase (audit B06). Retry defaults
+        (3 attempts, backoff 2.0) match the previous per-phase values.
+        """
+        from utils.http_client import HTTPRequestEngine, RateLimiter, RetryConfig
+
+        rate_limiter = RateLimiter(self.config.rate_limiting)
+        retry_config = RetryConfig(max_attempts=3, backoff_factor=2.0)
+        return HTTPRequestEngine(rate_limiter, retry_config)
+
     async def _execute_framework_detection(self, target: str, core_engine: Any) -> None:
         """Execute framework detection"""
         try:
@@ -355,12 +368,9 @@ class EnhancedOrchestrator:
                 FrameworkDetectionConfig,
                 FrameworkDetector,
             )
-            from utils.http_client import HTTPRequestEngine, RateLimiter, RetryConfig
 
             # Create HTTP client for framework detection
-            rate_limiter = RateLimiter(self.config.rate_limiting)
-            retry_config = RetryConfig(max_attempts=3, backoff_factor=2.0)
-            http_client = HTTPRequestEngine(rate_limiter, retry_config)
+            http_client = self._new_phase_http_client()
 
             # Build FrameworkDetectionConfig from the advanced_discovery config dict
             fd_cfg_dict = getattr(self.config.advanced_discovery, "framework_detection", {}) or {}
@@ -408,12 +418,9 @@ class EnhancedOrchestrator:
         """Execute API version fuzzing"""
         try:
             from modules.advanced.version_fuzzer import VersionFuzzer, VersionFuzzingConfig
-            from utils.http_client import HTTPRequestEngine, RateLimiter, RetryConfig
 
             # Create HTTP client for version fuzzing
-            rate_limiter = RateLimiter(self.config.rate_limiting)
-            retry_config = RetryConfig(max_attempts=3, backoff_factor=2.0)
-            http_client = HTTPRequestEngine(rate_limiter, retry_config)
+            http_client = self._new_phase_http_client()
 
             # Build VersionFuzzingConfig from the advanced_discovery config dict
             vf_cfg_dict = getattr(self.config.advanced_discovery, "version_fuzzing", {}) or {}
@@ -469,12 +476,9 @@ class EnhancedOrchestrator:
 
         try:
             from modules.advanced.waf_detector import WAFDetector
-            from utils.http_client import HTTPRequestEngine, RateLimiter, RetryConfig
 
             # Create HTTP client for WAF detection
-            rate_limiter = RateLimiter(self.config.rate_limiting)
-            retry_config = RetryConfig(max_attempts=3, backoff_factor=2.0)
-            http_client = HTTPRequestEngine(rate_limiter, retry_config)
+            http_client = self._new_phase_http_client()
 
             # Initialize WAF detector (constructor takes no arguments; http_client
             # is passed directly to detect_waf as required by its signature)
@@ -574,12 +578,9 @@ class EnhancedOrchestrator:
         """Execute CORS analysis"""
         try:
             from modules.advanced.cors_analyzer import CORSAnalyzer, CORSAnalyzerConfig
-            from utils.http_client import HTTPRequestEngine, RateLimiter, RetryConfig
 
             # Create HTTP client
-            rate_limiter = RateLimiter(self.config.rate_limiting)
-            retry_config = RetryConfig(max_attempts=3, backoff_factor=2.0)
-            http_client = HTTPRequestEngine(rate_limiter, retry_config)
+            http_client = self._new_phase_http_client()
 
             # Initialize CORS analyzer (requires config + http_client)
             cors_analyzer = CORSAnalyzer(CORSAnalyzerConfig(), http_client)
@@ -629,12 +630,9 @@ class EnhancedOrchestrator:
                 SecurityHeadersAnalyzer,
                 SecurityHeadersConfig,
             )
-            from utils.http_client import HTTPRequestEngine, RateLimiter, RetryConfig
 
             # Create HTTP client
-            rate_limiter = RateLimiter(self.config.rate_limiting)
-            retry_config = RetryConfig(max_attempts=3, backoff_factor=2.0)
-            http_client = HTTPRequestEngine(rate_limiter, retry_config)
+            http_client = self._new_phase_http_client()
 
             # Initialize security headers analyzer (requires config + http_client)
             headers_analyzer = SecurityHeadersAnalyzer(SecurityHeadersConfig(), http_client)
@@ -676,12 +674,9 @@ class EnhancedOrchestrator:
                 SubdomainDiscovery,
                 SubdomainDiscoveryConfig,
             )
-            from utils.http_client import HTTPRequestEngine, RateLimiter, RetryConfig
 
             # Create HTTP client
-            rate_limiter = RateLimiter(self.config.rate_limiting)
-            retry_config = RetryConfig(max_attempts=3, backoff_factor=2.0)
-            http_client = HTTPRequestEngine(rate_limiter, retry_config)
+            http_client = self._new_phase_http_client()
 
             # Initialize subdomain discovery (requires config + http_client)
             subdomain_discovery = SubdomainDiscovery(SubdomainDiscoveryConfig(), http_client)

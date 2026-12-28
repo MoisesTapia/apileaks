@@ -212,6 +212,49 @@ def parse_target_file(path: str) -> list:
     return targets
 
 
+def resolve_targets(
+    target: str | None,
+    target_file: str | None,
+    max_hosts: int | None,
+    *,
+    usage_hint: str,
+) -> list[str]:
+    """Resolve the ordered target list from ``--target`` / ``--target-file``.
+
+    Single source of truth for the precedence previously duplicated across the
+    ``dir``, ``par`` and ``scan`` commands: an explicit ``--target`` is
+    prepended, ``--target-file`` entries follow (de-duplicated against it), and
+    ``--max-hosts`` truncates the result. Exits with code 1 and a clear message
+    when the file has no valid targets or when neither source is supplied.
+
+    Args:
+        target: The ``--target`` URL, or ``None``.
+        target_file: The ``--target-file`` path, or ``None``.
+        max_hosts: Optional cap on the number of returned targets.
+        usage_hint: Two indented lines describing ``--target``/``--target-file``
+            for this command, shown when neither is supplied.
+    """
+    if target_file:
+        try:
+            file_targets = parse_target_file(target_file)
+        except click.BadParameter as exc:
+            click.echo(f"Error: {exc}", err=True)
+            sys.exit(1)
+        if not file_targets:
+            click.echo(f"Error: --target-file '{target_file}' contains no valid targets.", err=True)
+            sys.exit(1)
+        all_targets = (
+            [target] + [t for t in file_targets if t != target] if target else file_targets
+        )
+        if max_hosts is not None and max_hosts > 0:
+            all_targets = all_targets[:max_hosts]
+        return all_targets
+    if target:
+        return [target]
+    click.echo("Error: Either --target or --target-file must be supplied.\n" + usage_hint, err=True)
+    sys.exit(1)
+
+
 def prepare_output_filename(output_param):
     """Prepare output filename, ensuring it goes to reports directory"""
     if not output_param:

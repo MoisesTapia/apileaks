@@ -38,6 +38,7 @@ from cli.parsers import (
     parse_status_codes,
     parse_target_file,
     prepare_output_filename,
+    resolve_targets,
     validate_basic_auth_options,
     validate_header_options,
     validate_user_agent_options,
@@ -891,32 +892,15 @@ def dir(
     # manually here (Click's required=False allows both to be absent) so the
     # error message is user-friendly.
     # -------------------------------------------------------------------------
-    if target_file:
-        try:
-            file_targets = parse_target_file(target_file)
-        except click.BadParameter as exc:
-            click.echo(f"Error: {exc}", err=True)
-            sys.exit(1)
-        if not file_targets:
-            click.echo(f"Error: --target-file '{target_file}' contains no valid targets.", err=True)
-            sys.exit(1)
-        # Prepend a CLI --target when explicitly supplied alongside --target-file
-        if target:
-            all_targets = [target] + [t for t in file_targets if t != target]
-        else:
-            all_targets = file_targets
-        if max_hosts is not None and max_hosts > 0:
-            all_targets = all_targets[:max_hosts]
-    elif target:
-        all_targets = [target]
-    else:
-        click.echo(
-            "Error: Either --target or --target-file must be supplied.\n"
+    all_targets = resolve_targets(
+        target,
+        target_file,
+        max_hosts,
+        usage_hint=(
             "  --target URL            scan a single host\n"
-            "  --target-file FILE      scan every host listed in FILE",
-            err=True,
-        )
-        sys.exit(1)
+            "  --target-file FILE      scan every host listed in FILE"
+        ),
+    )
 
     # When there are multiple targets, run each one sequentially and print a
     # consolidated summary at the end.  Single-target runs go straight through
@@ -3143,37 +3127,16 @@ def par(
       python apileaks.py par --target URL --user-agent-random --rate-limit 3
       python apileaks.py par --target-file hosts.txt --wordlist params.txt
     """
-    # -------------------------------------------------------------------------
-    # Multi-target resolution for par — mirrors the dir command's logic.
-    # -------------------------------------------------------------------------
-    if target_file:
-        try:
-            file_targets = parse_target_file(target_file)
-        except click.BadParameter as exc:
-            click.echo(f"Error: {exc}", err=True)
-            sys.exit(1)
-        if not file_targets:
-            click.echo(
-                f"Error: --target-file '{target_file}' contains no valid targets.",
-                err=True,
-            )
-            sys.exit(1)
-        if target:
-            all_targets = [target] + [t for t in file_targets if t != target]
-        else:
-            all_targets = file_targets
-        if max_hosts is not None and max_hosts > 0:
-            all_targets = all_targets[:max_hosts]
-    elif target:
-        all_targets = [target]
-    else:
-        click.echo(
-            "Error: Either --target or --target-file must be supplied.\n"
+    # Multi-target resolution — shared helper (see cli/parsers.resolve_targets).
+    all_targets = resolve_targets(
+        target,
+        target_file,
+        max_hosts,
+        usage_hint=(
             "  --target URL            fuzz parameters on a single endpoint\n"
-            "  --target-file FILE      fuzz each endpoint listed in FILE",
-            err=True,
-        )
-        sys.exit(1)
+            "  --target-file FILE      fuzz each endpoint listed in FILE"
+        ),
+    )
 
     # Forward shared kwargs so the multi-target helper can call par_core per host.
     _par_kwargs = {

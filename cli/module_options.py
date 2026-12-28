@@ -27,7 +27,21 @@ maps their values onto existing config dataclasses.
 Requirements: 2.1, 2.2, 2.3, 2.5, 2.6, 12.1, 12.2
 """
 
+from collections.abc import Callable
+from typing import Any
+
 import click
+
+
+def _apply_options(func: Callable[..., Any], options: list) -> Callable[..., Any]:
+    """Attach ``options`` to ``func`` in REVERSE order so that, once Click stacks
+    the decorators, they appear in declaration order on the resulting command
+    (matching the legacy ``full`` help order). Shared by every ``*_options``
+    decorator below so the apply loop lives in exactly one place."""
+    for option in reversed(options):
+        func = option(func)
+    return func
+
 
 # ---------------------------------------------------------------------------
 # Function Level Authorization (BFLA) Module_Specific_Options (OWASP API5).
@@ -128,9 +142,7 @@ FUNCTION_AUTH_OPTIONS = [
 
 def function_auth_options(func):
     """Attach Function Level Auth (BFLA) Module_Specific_Options to ``func``."""
-    for option in reversed(FUNCTION_AUTH_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, FUNCTION_AUTH_OPTIONS)
 
 
 def apply_function_auth_options(fn_cfg, opts: dict) -> None:
@@ -249,9 +261,7 @@ BUSINESS_FLOW_OPTIONS = [
 
 def business_flow_options(func):
     """Attach Business Flow Module_Specific_Options to ``func``."""
-    for option in reversed(BUSINESS_FLOW_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, BUSINESS_FLOW_OPTIONS)
 
 
 def apply_business_flow_options(flow_cfg, opts: dict) -> None:
@@ -314,9 +324,7 @@ PROPERTY_OPTIONS = [
 
 def property_options(func):
     """Attach Property Level Auth Module_Specific_Options to ``func``."""
-    for option in reversed(PROPERTY_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, PROPERTY_OPTIONS)
 
 
 def apply_property_options(prop_cfg, opts: dict) -> None:
@@ -372,9 +380,7 @@ RESOURCE_OPTIONS = [
 
 def resource_options(func):
     """Attach Resource Consumption Module_Specific_Options to ``func``."""
-    for option in reversed(RESOURCE_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, RESOURCE_OPTIONS)
 
 
 def apply_resource_options(res_cfg, opts: dict) -> None:
@@ -412,9 +418,7 @@ SECURITY_MISCONFIG_OPTIONS = [
 
 def security_misconfig_options(func):
     """Attach Security Misconfiguration Module_Specific_Options to ``func``."""
-    for option in reversed(SECURITY_MISCONFIG_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, SECURITY_MISCONFIG_OPTIONS)
 
 
 def apply_security_misconfig_options(misconfig_cfg, opts: dict) -> None:
@@ -444,9 +448,7 @@ INVENTORY_OPTIONS = [
 
 def inventory_options(func):
     """Attach Inventory Management Module_Specific_Options to ``func``."""
-    for option in reversed(INVENTORY_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, INVENTORY_OPTIONS)
 
 
 def apply_inventory_options(inv_cfg, opts: dict) -> None:
@@ -530,9 +532,7 @@ UNSAFE_CONSUMPTION_OPTIONS = [
 
 def unsafe_consumption_options(func):
     """Attach Unsafe Consumption Module_Specific_Options to ``func``."""
-    for option in reversed(UNSAFE_CONSUMPTION_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, UNSAFE_CONSUMPTION_OPTIONS)
 
 
 def apply_unsafe_consumption_options(unsafe_cfg, opts: dict) -> None:
@@ -638,9 +638,7 @@ def bola_options(func):
     decorators, the options appear in declaration order on the resulting command
     (matching the legacy ``full`` help order).
     """
-    for option in reversed(BOLA_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, BOLA_OPTIONS)
 
 
 def apply_bola_options(bola_cfg, opts: dict) -> None:
@@ -1048,9 +1046,7 @@ def auth_options(func):
     decorators, the options appear in declaration order on the resulting command
     (matching the legacy ``full`` help order).
     """
-    for option in reversed(AUTH_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, AUTH_OPTIONS)
 
 
 def apply_auth_options(auth_cfg, opts: dict) -> None:
@@ -1334,9 +1330,7 @@ def ssrf_options(func):
     Applies ``SSRF_OPTIONS`` in REVERSE order so that, once Click stacks the
     decorators, the options appear in declaration order on the resulting command.
     """
-    for option in reversed(SSRF_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, SSRF_OPTIONS)
 
 
 def apply_ssrf_options(ssrf_cfg, opts: dict) -> None:
@@ -1485,9 +1479,7 @@ PARAMETER_POLLUTION_OPTIONS = [
 
 def parameter_pollution_options(func):
     """Attach the Parameter Pollution Module_Specific_Options to ``func``."""
-    for option in reversed(PARAMETER_POLLUTION_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, PARAMETER_POLLUTION_OPTIONS)
 
 
 def apply_parameter_pollution_options(pp_cfg, opts: dict) -> None:
@@ -1548,9 +1540,7 @@ SPEC_DRIVEN_OPTIONS = [
 
 def spec_driven_options(func):
     """Attach the Spec-Driven Testing Module_Specific_Options to ``func``."""
-    for option in reversed(SPEC_DRIVEN_OPTIONS):
-        func = option(func)
-    return func
+    return _apply_options(func, SPEC_DRIVEN_OPTIONS)
 
 
 def apply_spec_driven_options(sdt_cfg, opts: dict) -> None:
