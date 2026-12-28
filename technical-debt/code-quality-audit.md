@@ -1,5 +1,10 @@
 # APILeaks — Auditoría de Calidad de Código / Technical Debt
 
+> ⚠️ **Auditoría histórica (v0.3.0).** Sus ítems se remediaron en su momento. El estado
+> **actual** y el backlog vigente están en **[`audit-2026-12-full-module-audit.md`](audit-2026-12-full-module-audit.md)**
+> (auditoría integral módulo por módulo, 2026-12-26, tras MCP/cloud/JWT v1.1.0). Consulta ese
+> documento para el plan de trabajo priorizado; este queda como registro de la deuda ya cerrada.
+
 **Fecha:** 2026-09-30 (última actualización: 2026-10-02)
 **Alcance:** código de producción de `apileaks` (excluye `venv/`, `tests/`, `.hypothesis/`)
 **Versión auditada:** 0.3.0
