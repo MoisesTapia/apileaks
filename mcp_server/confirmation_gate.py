@@ -32,12 +32,18 @@ Callers must supply both the process-level flag at server startup AND a
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 from mcp_server.schemas import (
     ConfirmationRequiredError,
     ConfirmationToken,
     MCPToolError,
     MCPToolSpec,
 )
+
+# Default lifetime of a ConfirmationToken. A token older than this is rejected
+# so a captured token cannot be replayed long after it was granted.
+_DEFAULT_TOKEN_TTL_SECONDS = 300.0
 
 
 class DestructiveConfirmationGate:
@@ -55,8 +61,16 @@ class DestructiveConfirmationGate:
             permitted but still require a valid per-invocation token.
     """
 
-    def __init__(self, allow_destructive: bool = False) -> None:
+    def __init__(
+        self,
+        allow_destructive: bool = False,
+        token_ttl_seconds: float = _DEFAULT_TOKEN_TTL_SECONDS,
+    ) -> None:
         self.allow_destructive = allow_destructive
+        self.token_ttl_seconds = token_ttl_seconds
+        # Single-use tracking: once a token authorises an invocation it cannot
+        # be replayed. Keyed by (tool_name, confirmed_by, timestamp).
+        self._consumed: set[tuple[str, str, str]] = set()
 
     def check(self, tool_spec: MCPToolSpec, confirmation: ConfirmationToken | None) -> None:
         """Enforce the two-tier destructive guard for *tool_spec*.
@@ -109,3 +123,29 @@ class DestructiveConfirmationGate:
         # human confirmation (Requirements 4.1, 4.2).
         if confirmation is None or confirmation.tool_name != tool_spec.name:
             raise ConfirmationRequiredError(tool_spec.name)
+
+        # Freshness: reject a token granted longer ago than the TTL so a
+        # captured token cannot be replayed indefinitely (audit A02).
+        age = datetime.utcnow() - confirmation.timestamp
+        if age > timedelta(seconds=self.token_ttl_seconds):
+            raise MCPToolError(
+                f"ConfirmationToken for '{tool_spec.name}' has expired "
+                f"(age {age.total_seconds():.0f}s > {self.token_ttl_seconds:.0f}s). "
+                "Obtain a fresh confirmation for this invocation.",
+                error_code="CONFIRMATION_EXPIRED",
+            )
+
+        # Single-use: a token may authorise exactly one invocation. Reusing it
+        # (replay) is rejected (audit A02).
+        token_id = (
+            confirmation.tool_name,
+            confirmation.confirmed_by,
+            confirmation.timestamp.isoformat(),
+        )
+        if token_id in self._consumed:
+            raise MCPToolError(
+                f"ConfirmationToken for '{tool_spec.name}' has already been used. "
+                "Each destructive invocation requires its own fresh confirmation.",
+                error_code="CONFIRMATION_ALREADY_USED",
+            )
+        self._consumed.add(token_id)

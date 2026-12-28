@@ -16,6 +16,7 @@ These tests confirm the additive, backward-compatible wiring:
 """
 
 import asyncio
+from types import SimpleNamespace
 from unittest.mock import Mock, AsyncMock
 
 import pytest
@@ -117,7 +118,11 @@ def test_engine_threads_spec_schema_and_preserves_keys():
     Also confirms the engine registration keys are preserved (Req 23.1).
     """
     config = _engine_config()
-    sentinel = object()
+    # A minimal spec_schema with the single attribute the spec_driven module
+    # reads at init (`.operations`). A bare object() used to "work" only because
+    # the engine swallowed the resulting AttributeError (audit A04); now that
+    # init failures propagate, the fake must be consumable.
+    sentinel = SimpleNamespace(operations=[])
     config.owasp_testing.spec_schema = sentinel
 
     core = APILeakCore(config)
