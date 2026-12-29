@@ -1,6 +1,5 @@
 # Docker Compose para APILeaks OWASP Enhancement
 # Enterprise-grade API fuzzing and OWASP testing tool
-version: '3.8'
 
 services:
   apileak:
