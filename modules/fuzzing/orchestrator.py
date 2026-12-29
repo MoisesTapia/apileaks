@@ -612,7 +612,13 @@ class EndpointFuzzer:
             return words
 
         except Exception as e:
-            self.logger.error("Failed to load wordlist", path=wordlist_path, error=str(e))
+            self.logger.error(
+                "Failed to load wordlist",
+                path=wordlist_path,
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             return []
 
     async def _fuzz_wordlist(
@@ -2837,7 +2843,13 @@ class ParameterFuzzer:
             return words
 
         except Exception as e:
-            self.logger.error("Failed to load wordlist", path=wordlist_path, error=str(e))
+            self.logger.error(
+                "Failed to load wordlist",
+                path=wordlist_path,
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             return []
 
 
@@ -3138,7 +3150,13 @@ class HeaderFuzzer:
             return words
 
         except Exception as e:
-            self.logger.error("Failed to load wordlist", path=wordlist_path, error=str(e))
+            self.logger.error(
+                "Failed to load wordlist",
+                path=wordlist_path,
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             return []
 
 
@@ -3243,7 +3261,12 @@ class FuzzingOrchestrator:
             # ordinary discovery failure.
             raise
         except Exception as e:
-            self.logger.error("Endpoint discovery failed", error=str(e))
+            self.logger.error(
+                "Endpoint discovery failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             return []
 
     async def fuzz_parameters(self, endpoints: list[Endpoint]) -> list[Finding]:
@@ -3279,7 +3302,9 @@ class FuzzingOrchestrator:
             return findings
 
         except Exception as e:
-            self.logger.error("Parameter fuzzing failed", error=str(e))
+            self.logger.error(
+                "Parameter fuzzing failed", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
             return []
 
     async def fuzz_headers(self, endpoints: list[Endpoint]) -> list[Finding]:
@@ -3315,7 +3340,9 @@ class FuzzingOrchestrator:
             return findings
 
         except Exception as e:
-            self.logger.error("Header fuzzing failed", error=str(e))
+            self.logger.error(
+                "Header fuzzing failed", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
             return []
 
     def get_fuzzing_statistics(self) -> FuzzingStats:

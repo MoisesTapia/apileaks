@@ -478,7 +478,12 @@ class APILeakCore:
                 # ordinary discovery failure.
                 raise
             except Exception as e:
-                self.logger.error("Endpoint discovery failed", error=str(e))
+                self.logger.error(
+                    "Endpoint discovery failed",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 self.discovered_endpoints = []
         else:
             # For parameter fuzzing mode the synthetic target was already
@@ -747,7 +752,9 @@ class APILeakCore:
             )
 
         except Exception as e:
-            self.logger.error("Fuzzing phase failed", error=str(e))
+            self.logger.error(
+                "Fuzzing phase failed", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
             return {
                 "endpoints_tested": 0,
                 "parameters_tested": 0,
@@ -910,7 +917,11 @@ class APILeakCore:
 
                 except Exception as e:
                     self.logger.error(
-                        "OWASP module execution failed", module=module_name, error=str(e)
+                        "OWASP module execution failed",
+                        module=module_name,
+                        error=str(e),
+                        error_type=type(e).__name__,
+                        exc_info=True,
                     )
             else:
                 self.logger.warning("OWASP module not registered", module=module_name)
@@ -922,7 +933,12 @@ class APILeakCore:
                 await self._execute_advanced_discovery_phase()
                 owasp_results["modules_executed"].append("advanced_discovery")
             except Exception as e:
-                self.logger.error("Advanced Discovery execution failed", error=str(e))
+                self.logger.error(
+                    "Advanced Discovery execution failed",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
 
         self.logger.info(
             "OWASP testing phase completed",
@@ -1264,7 +1280,12 @@ class APILeakCore:
         except ImportError as e:
             self.logger.error("Failed to import Advanced Discovery modules", error=str(e))
         except Exception as e:
-            self.logger.error("Failed to initialize Advanced Discovery Engine", error=str(e))
+            self.logger.error(
+                "Failed to initialize Advanced Discovery Engine",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
     async def _execute_advanced_discovery_phase(self) -> None:
         """Execute Advanced Discovery phase"""
@@ -1299,7 +1320,12 @@ class APILeakCore:
             )
 
         except Exception as e:
-            self.logger.error("Advanced Discovery phase failed", error=str(e))
+            self.logger.error(
+                "Advanced Discovery phase failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
     async def _aggregate_results(self) -> None:
         """Aggregate results from all phases using enhanced findings collector"""
