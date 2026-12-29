@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APILeaks Security Assessment Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .meta-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .meta-item strong {
+            display: block;
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab:hover {
+            background: #f8f9fa;
+        }
+
+        .nav-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card.critical { border-left-color: #dc3545; }
+        .stat-card.high { border-left-color: #fd7e14; }
+        .stat-card.medium { border-left-color: #ffc107; }
+        .stat-card.low { border-left-color: #28a745; }
+        .stat-card.info { border-left-color: #17a2b8; }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 30px 0;
+        }
+
+        .findings-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .findings-table th,
+        .findings-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .findings-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .findings-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .severity-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .severity-critical { background: #dc3545; color: white; }
+        .severity-high { background: #fd7e14; color: white; }
+        .severity-medium { background: #ffc107; color: black; }
+        .severity-low { background: #28a745; color: white; }
+        .severity-info { background: #17a2b8; color: white; }
+
+        .owasp-badge {
+            background: #6f42c1;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+
+        .executive-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .risk-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        .risk-critical { background: #dc3545; color: white; }
+        .risk-high { background: #fd7e14; color: white; }
+        .risk-medium { background: #ffc107; color: black; }
+        .risk-low { background: #28a745; color: white; }
+        .risk-minimal { background: #6c757d; color: white; }
+
+        .recommendations {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .recommendations ul {
+            margin-left: 20px;
+        }
+
+        .recommendations li {
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header .meta {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 APILeaks Security Assessment</h1>
+            <p>Comprehensive API Security Analysis Report</p>
+            <div class="meta">
+                <div class="meta-item">
+                    <strong>Target</strong>
+                    {{ target_url }}
+                </div>
+                <div class="meta-item">
+                    <strong>Scan ID</strong>
+                    {{ scan_id }}
+                </div>
+                <div class="meta-item">
+                    <strong>Generated</strong>
+                    {{ generated }}
+                </div>
+                <div class="meta-item">
+                    <strong>Duration</strong>
+                    {{ duration_str }}s
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('summary')">Executive Summary</button>
+            <button class="nav-tab" onclick="showTab('findings')">Security Findings</button>
+            <button class="nav-tab" onclick="showTab('endpoints')">Discovered Endpoints</button>
+            <button class="nav-tab" onclick="showTab('owasp')">OWASP Coverage</button>
+        </div>
+
+        <div id="summary" class="tab-content active">
+            <div class="executive-summary">
+                <h2>Executive Summary</h2>
+                <p><strong>Overall Risk Level:</strong> <span class="risk-indicator {{ risk_class }}">{{ risk_assessment }}</span></p>
+
+                <p>This API security assessment identified <strong>{{ total_findings }}</strong> total findings,
+                with <strong>{{ critical_high }}</strong> requiring immediate attention (Critical/High severity).</p>
+
+                <p><strong>Key Statistics:</strong></p>
+                <ul>
+                    <li>Total requests sent: <strong>{{ total_requests_str }}</strong></li>
+                    <li>Endpoints discovered: <strong>{{ endpoints_discovered }}</strong></li>
+                    <li>Average response time: <strong>{{ avg_response_time_str }}s</strong></li>
+                    <li>Scan duration: <strong>{{ duration_str }}s</strong></li>
+                </ul>
+                {% if top_vulns %}
+                <p><strong>Top Vulnerability Categories:</strong></p>
+                <ul>
+                    {% for vuln in top_vulns %}
+                    <li><strong>{{ vuln.category }}</strong>: {{ vuln.total_findings }} findings{% if vuln.critical_findings > 0 %} ({{ vuln.critical_findings }} critical){% endif %}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if recommendations %}
+                <div class="recommendations">
+                    <h3>Priority Recommendations</h3>
+                    <ul>
+                        {% for rec in recommendations %}
+                        <li>{{ rec }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card critical">
+                    <div class="stat-number">{{ stats.critical }}</div>
+                    <div class="stat-label">Critical</div>
+                </div>
+                <div class="stat-card high">
+                    <div class="stat-number">{{ stats.high }}</div>
+                    <div class="stat-label">High</div>
+                </div>
+                <div class="stat-card medium">
+                    <div class="stat-number">{{ stats.medium }}</div>
+                    <div class="stat-label">Medium</div>
+                </div>
+                <div class="stat-card low">
+                    <div class="stat-number">{{ stats.low }}</div>
+                    <div class="stat-label">Low</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-number">{{ stats.info }}</div>
+                    <div class="stat-label">Info</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="severityChart"></canvas>
+            </div>
+        </div>
+
+        <div id="findings" class="tab-content">
+            <h2>Security Findings ({{ findings_count }} total)</h2>
+            {% if findings %}
+            <table class="findings-table">
+                <thead>
+                    <tr>
+                        <th>Severity</th>
+                        <th>Category</th>
+                        <th>OWASP</th>
+                        <th>Endpoint</th>
+                        <th>Method</th>
+                        <th>Evidence</th>
+                        <th>Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in findings %}
+                    <tr>
+                        <td><span class="severity-badge {{ f.severity_class }}">{{ f.severity }}</span></td>
+                        <td>{{ f.category }}</td>
+                        <td>{% if f.owasp %}<span class="owasp-badge">{{ f.owasp }}</span>{% else %}N/A{% endif %}</td>
+                        <td><code>{{ f.endpoint }}</code></td>
+                        <td><strong>{{ f.method }}</strong></td>
+                        <td title="{{ f.evidence_full }}">{{ f.evidence_preview }}</td>
+                        <td title="{{ f.recommendation_full }}">{{ f.recommendation_preview }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No security findings detected.</p>
+            {% endif %}
+        </div>
+
+        <div id="endpoints" class="tab-content">
+            <h2>Discovered Endpoints ({{ endpoints_discovered }} total)</h2>
+            {% if endpoints %}
+            <table class="findings-table">
+                <thead>
+                    <tr>
+                        <th>URL</th>
+                        <th>Method</th>
+                        <th>Status Code</th>
+                        <th>Response Size</th>
+                        <th>Response Time</th>
+                        <th>Discovered Via</th>
+                        <th>Auth Required</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ep in endpoints %}
+                    <tr>
+                        <td><code>{{ ep.url }}</code></td>
+                        <td><strong>{{ ep.method }}</strong></td>
+                        <td><span class="severity-badge {{ ep.status_class }}">{{ ep.status_code }}</span></td>
+                        <td>{{ ep.response_size }} bytes</td>
+                        <td>{{ ep.response_time_str }}s</td>
+                        <td>{{ ep.discovered_via }}</td>
+                        <td>{{ ep.auth_required }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No endpoints were discovered during the scan.</p>
+            {% endif %}
+        </div>
+
+        <div id="owasp" class="tab-content">
+            <h2>OWASP API Security Top 10 Coverage</h2>
+            <p>Coverage: <strong>{{ owasp_pct_str }}%</strong>
+               ({{ owasp_tested }}/{{ owasp_total }} categories tested)</p>
+
+            <div class="chart-container">
+                <canvas id="owaspChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Severity distribution chart
+            const severityCtx = document.getElementById('severityChart').getContext('2d');
+            new Chart(severityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: {{ severity_labels | tojson }},
+                    datasets: [{
+                        data: {{ severity_values | tojson }},
+                        backgroundColor: [
+                            '#dc3545',  // Critical
+                            '#fd7e14',  // High
+                            '#ffc107',  // Medium
+                            '#28a745',  // Low
+                            '#17a2b8'   // Info
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Findings by Severity',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 20 }
+                        }
+                    }
+                }
+            });
+
+            // OWASP coverage chart
+            const owaspCtx = document.getElementById('owaspChart').getContext('2d');
+            new Chart(owaspCtx, {
+                type: 'bar',
+                data: {
+                    labels: {{ owasp_labels | tojson }},
+                    datasets: [{
+                        label: 'Findings Count',
+                        data: {{ owasp_values | tojson }},
+                        backgroundColor: '#667eea',
+                        borderColor: '#5a67d8',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'OWASP API Security Top 10 Findings',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -3,7 +3,6 @@ Report Generator
 Multi-format report generation for scan results with enterprise-grade features
 """
 
-import html as _html
 import json
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -11,7 +10,13 @@ from pathlib import Path
 from typing import Any
 from xml.dom import minidom
 
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
 from core.logging import get_logger
+
+#: Directory holding the packaged Jinja2 templates (sibling of ``utils/``).
+#: Resolved relative to this module so templates ship and load with the package.
+_TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 
 
 class ReportGenerator:
@@ -35,6 +40,19 @@ class ReportGenerator:
 
         # Ensure templates directory exists
         self.template_dir.mkdir(parents=True, exist_ok=True)
+
+        # Jinja2 environment for HTML rendering. ``autoescape`` is the root fix
+        # for the stored-XSS class (audit A01/C07): every target-influenced
+        # value interpolated into ``report.html`` is HTML-escaped automatically,
+        # so no per-field ``html.escape`` calls are needed. Templates load from
+        # the packaged ``templates/`` dir, independent of ``template_dir`` above
+        # (which remains an output scratch dir for backward compatibility).
+        self._jinja_env = Environment(
+            loader=FileSystemLoader(str(_TEMPLATES_DIR)),
+            autoescape=select_autoescape(["html", "xml"]),
+            trim_blocks=True,
+            lstrip_blocks=True,
+        )
 
         # OWASP API Security Top 10 2023 mapping for reports
         self.owasp_categories = {
@@ -513,622 +531,157 @@ class ReportGenerator:
         else:
             owasp_coverage = {"categories": {}, "coverage_percentage": 0}
 
-        # Prepare data for charts
-        severity_data = {
-            "Critical": results.statistics.critical_findings,
-            "High": results.statistics.high_findings,
-            "Medium": results.statistics.medium_findings,
-            "Low": results.statistics.low_findings,
-            "Info": results.statistics.info_findings,
-        }
+        stats = results.statistics
 
-        # OWASP category data
-        owasp_data = {}
+        # Chart data. Passed to the template and emitted via the ``|tojson``
+        # filter, which produces valid, <script>-safe JSON (replacing the old
+        # ``list(...)`` repr injection).
+        severity_labels = ["Critical", "High", "Medium", "Low", "Info"]
+        severity_values = [
+            stats.critical_findings,
+            stats.high_findings,
+            stats.medium_findings,
+            stats.low_findings,
+            stats.info_findings,
+        ]
+
+        owasp_labels: list[str] = []
+        owasp_values: list[int] = []
         for category, data in owasp_coverage.get("categories", {}).items():
             if data.get("tested", False):
-                owasp_data[f"{category}: {data['description'][:30]}..."] = data["findings_count"]
+                owasp_labels.append(f"{category}: {data['description'][:30]}...")
+                owasp_values.append(data["findings_count"])
+        if not owasp_labels:
+            owasp_labels = ["No OWASP findings"]
+            owasp_values = [0]
 
-        # Generate findings table HTML
-        findings_html = self._generate_findings_table_html(findings_list)
+        duration_seconds = (
+            results.performance_metrics.duration.total_seconds()
+            if results.performance_metrics.duration
+            else 0
+        )
 
-        # Generate endpoints table HTML
-        endpoints_html = self._generate_endpoints_table_html(results)
+        context = {
+            "target_url": str(results.target_url),
+            "scan_id": str(results.scan_id),
+            "generated": datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "duration_str": f"{duration_seconds:.1f}",
+            "stats": {
+                "critical": stats.critical_findings,
+                "high": stats.high_findings,
+                "medium": stats.medium_findings,
+                "low": stats.low_findings,
+                "info": stats.info_findings,
+            },
+            "findings_count": len(findings_list),
+            "endpoints_discovered": stats.endpoints_discovered,
+            "findings": self._build_findings_rows(findings_list),
+            "endpoints": self._build_endpoint_rows(results),
+            "owasp_pct_str": f"{owasp_coverage.get('coverage_percentage', 0):.1f}",
+            "owasp_tested": owasp_coverage.get("tested_categories", 0),
+            "owasp_total": owasp_coverage.get("total_categories", 10),
+            "severity_labels": severity_labels,
+            "severity_values": severity_values,
+            "owasp_labels": owasp_labels,
+            "owasp_values": owasp_values,
+        }
+        context.update(self._build_executive_summary_context(results, findings_list))
 
-        # Generate executive summary
-        executive_summary = self._generate_executive_summary_html(results, findings_list)
+        return self._jinja_env.get_template("report.html").render(**context)
 
-        html_content = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>APILeaks Security Assessment Report</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        * {{
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }}
+    def _build_findings_rows(self, findings_list) -> list[dict[str, Any]]:
+        """Build per-finding template rows for the HTML findings table.
 
-        body {{
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background-color: #f5f5f5;
-        }}
-
-        .container {{
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }}
-
-        .header {{
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            border-radius: 10px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }}
-
-        .header h1 {{
-            font-size: 2.5em;
-            margin-bottom: 10px;
-        }}
-
-        .header .meta {{
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }}
-
-        .meta-item {{
-            background: rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 5px;
-        }}
-
-        .meta-item strong {{
-            display: block;
-            font-size: 1.2em;
-            margin-bottom: 5px;
-        }}
-
-        .nav-tabs {{
-            display: flex;
-            background: white;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }}
-
-        .nav-tab {{
-            flex: 1;
-            padding: 15px 20px;
-            background: white;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-            transition: all 0.3s ease;
-        }}
-
-        .nav-tab:hover {{
-            background: #f8f9fa;
-        }}
-
-        .nav-tab.active {{
-            background: #667eea;
-            color: white;
-        }}
-
-        .tab-content {{
-            display: none;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }}
-
-        .tab-content.active {{
-            display: block;
-        }}
-
-        .stats-grid {{
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }}
-
-        .stat-card {{
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            border-left: 4px solid #667eea;
-        }}
-
-        .stat-card.critical {{ border-left-color: #dc3545; }}
-        .stat-card.high {{ border-left-color: #fd7e14; }}
-        .stat-card.medium {{ border-left-color: #ffc107; }}
-        .stat-card.low {{ border-left-color: #28a745; }}
-        .stat-card.info {{ border-left-color: #17a2b8; }}
-
-        .stat-number {{
-            font-size: 2.5em;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }}
-
-        .stat-label {{
-            color: #666;
-            font-size: 0.9em;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }}
-
-        .chart-container {{
-            position: relative;
-            height: 400px;
-            margin: 30px 0;
-        }}
-
-        .findings-table {{
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }}
-
-        .findings-table th,
-        .findings-table td {{
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }}
-
-        .findings-table th {{
-            background-color: #f8f9fa;
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-        }}
-
-        .findings-table tr:hover {{
-            background-color: #f8f9fa;
-        }}
-
-        .severity-badge {{
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.8em;
-            font-weight: bold;
-            text-transform: uppercase;
-        }}
-
-        .severity-critical {{ background: #dc3545; color: white; }}
-        .severity-high {{ background: #fd7e14; color: white; }}
-        .severity-medium {{ background: #ffc107; color: black; }}
-        .severity-low {{ background: #28a745; color: white; }}
-        .severity-info {{ background: #17a2b8; color: white; }}
-
-        .owasp-badge {{
-            background: #6f42c1;
-            color: white;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-size: 0.7em;
-            font-weight: bold;
-        }}
-
-        .executive-summary {{
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 30px;
-            border-left: 4px solid #667eea;
-        }}
-
-        .risk-indicator {{
-            display: inline-block;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 0.9em;
-        }}
-
-        .risk-critical {{ background: #dc3545; color: white; }}
-        .risk-high {{ background: #fd7e14; color: white; }}
-        .risk-medium {{ background: #ffc107; color: black; }}
-        .risk-low {{ background: #28a745; color: white; }}
-        .risk-minimal {{ background: #6c757d; color: white; }}
-
-        .recommendations {{
-            background: #e7f3ff;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 20px;
-        }}
-
-        .recommendations ul {{
-            margin-left: 20px;
-        }}
-
-        .recommendations li {{
-            margin-bottom: 10px;
-        }}
-
-        @media (max-width: 768px) {{
-            .nav-tabs {{
-                flex-direction: column;
-            }}
-
-            .stats-grid {{
-                grid-template-columns: 1fr;
-            }}
-
-            .header .meta {{
-                grid-template-columns: 1fr;
-            }}
-        }}
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🔒 APILeaks Security Assessment</h1>
-            <p>Comprehensive API Security Analysis Report</p>
-            <div class="meta">
-                <div class="meta-item">
-                    <strong>Target</strong>
-                    {_html.escape(str(results.target_url))}
-                </div>
-                <div class="meta-item">
-                    <strong>Scan ID</strong>
-                    {_html.escape(str(results.scan_id))}
-                </div>
-                <div class="meta-item">
-                    <strong>Generated</strong>
-                    {datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
-                </div>
-                <div class="meta-item">
-                    <strong>Duration</strong>
-                    {results.performance_metrics.duration.total_seconds() if results.performance_metrics.duration else 0:.1f}s
-                </div>
-            </div>
-        </div>
-
-        <div class="nav-tabs">
-            <button class="nav-tab active" onclick="showTab('summary')">Executive Summary</button>
-            <button class="nav-tab" onclick="showTab('findings')">Security Findings</button>
-            <button class="nav-tab" onclick="showTab('endpoints')">Discovered Endpoints</button>
-            <button class="nav-tab" onclick="showTab('owasp')">OWASP Coverage</button>
-        </div>
-
-        <div id="summary" class="tab-content active">
-            {executive_summary}
-
-            <div class="stats-grid">
-                <div class="stat-card critical">
-                    <div class="stat-number">{results.statistics.critical_findings}</div>
-                    <div class="stat-label">Critical</div>
-                </div>
-                <div class="stat-card high">
-                    <div class="stat-number">{results.statistics.high_findings}</div>
-                    <div class="stat-label">High</div>
-                </div>
-                <div class="stat-card medium">
-                    <div class="stat-number">{results.statistics.medium_findings}</div>
-                    <div class="stat-label">Medium</div>
-                </div>
-                <div class="stat-card low">
-                    <div class="stat-number">{results.statistics.low_findings}</div>
-                    <div class="stat-label">Low</div>
-                </div>
-                <div class="stat-card info">
-                    <div class="stat-number">{results.statistics.info_findings}</div>
-                    <div class="stat-label">Info</div>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <canvas id="severityChart"></canvas>
-            </div>
-        </div>
-
-        <div id="findings" class="tab-content">
-            <h2>Security Findings ({len(findings_list)} total)</h2>
-            {findings_html}
-        </div>
-
-        <div id="endpoints" class="tab-content">
-            <h2>Discovered Endpoints ({results.statistics.endpoints_discovered} total)</h2>
-            {endpoints_html}
-        </div>
-
-        <div id="owasp" class="tab-content">
-            <h2>OWASP API Security Top 10 Coverage</h2>
-            <p>Coverage: <strong>{owasp_coverage.get("coverage_percentage", 0):.1f}%</strong>
-               ({owasp_coverage.get("tested_categories", 0)}/{owasp_coverage.get("total_categories", 10)} categories tested)</p>
-
-            <div class="chart-container">
-                <canvas id="owaspChart"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function showTab(tabName) {{
-            // Hide all tab contents
-            const contents = document.querySelectorAll('.tab-content');
-            contents.forEach(content => content.classList.remove('active'));
-
-            // Remove active class from all tabs
-            const tabs = document.querySelectorAll('.nav-tab');
-            tabs.forEach(tab => tab.classList.remove('active'));
-
-            // Show selected tab content
-            document.getElementById(tabName).classList.add('active');
-
-            // Add active class to clicked tab
-            event.target.classList.add('active');
-        }}
-
-        // Initialize charts
-        document.addEventListener('DOMContentLoaded', function() {{
-            // Severity distribution chart
-            const severityCtx = document.getElementById('severityChart').getContext('2d');
-            new Chart(severityCtx, {{
-                type: 'doughnut',
-                data: {{
-                    labels: {list(severity_data.keys())},
-                    datasets: [{{
-                        data: {list(severity_data.values())},
-                        backgroundColor: [
-                            '#dc3545',  // Critical
-                            '#fd7e14',  // High
-                            '#ffc107',  // Medium
-                            '#28a745',  // Low
-                            '#17a2b8'   // Info
-                        ],
-                        borderWidth: 2,
-                        borderColor: '#fff'
-                    }}]
-                }},
-                options: {{
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {{
-                        title: {{
-                            display: true,
-                            text: 'Findings by Severity',
-                            font: {{ size: 16, weight: 'bold' }}
-                        }},
-                        legend: {{
-                            position: 'bottom',
-                            labels: {{ padding: 20 }}
-                        }}
-                    }}
-                }}
-            }});
-
-            // OWASP coverage chart
-            const owaspCtx = document.getElementById('owaspChart').getContext('2d');
-            new Chart(owaspCtx, {{
-                type: 'bar',
-                data: {{
-                    labels: {list(owasp_data.keys()) if owasp_data else ["No OWASP findings"]},
-                    datasets: [{{
-                        label: 'Findings Count',
-                        data: {list(owasp_data.values()) if owasp_data else [0]},
-                        backgroundColor: '#667eea',
-                        borderColor: '#5a67d8',
-                        borderWidth: 1
-                    }}]
-                }},
-                options: {{
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {{
-                        title: {{
-                            display: true,
-                            text: 'OWASP API Security Top 10 Findings',
-                            font: {{ size: 16, weight: 'bold' }}
-                        }}
-                    }},
-                    scales: {{
-                        y: {{
-                            beginAtZero: true,
-                            ticks: {{ stepSize: 1 }}
-                        }}
-                    }}
-                }}
-            }});
-        }});
-    </script>
-</body>
-</html>"""
-
-        return html_content
-
-    def _generate_findings_table_html(self, findings_list) -> str:
-        """Generate HTML table for findings"""
-        if not findings_list:
-            return "<p>No security findings detected.</p>"
-
-        html = """
-        <table class="findings-table">
-            <thead>
-                <tr>
-                    <th>Severity</th>
-                    <th>Category</th>
-                    <th>OWASP</th>
-                    <th>Endpoint</th>
-                    <th>Method</th>
-                    <th>Evidence</th>
-                    <th>Recommendation</th>
-                </tr>
-            </thead>
-            <tbody>
+        Values are passed raw; the template's autoescape handles all HTML
+        escaping (audit A01/C07), so no manual escaping happens here. Evidence
+        and recommendation are provided both in full (for the cell ``title``
+        tooltip) and truncated to 100 chars (for the visible cell text).
         """
-
+        rows: list[dict[str, Any]] = []
         for finding in findings_list:
-            severity_class = f"severity-{finding.severity.value.lower()}"
-            evidence_preview = (
-                finding.evidence[:100] + "..." if len(finding.evidence) > 100 else finding.evidence
-            )
+            evidence = finding.evidence
+            recommendation = finding.recommendation
+            evidence_preview = evidence[:100] + "..." if len(evidence) > 100 else evidence
             recommendation_preview = (
-                finding.recommendation[:100] + "..."
-                if len(finding.recommendation) > 100
-                else finding.recommendation
+                recommendation[:100] + "..."
+                if len(recommendation) > 100
+                else recommendation
             )
+            rows.append(
+                {
+                    "severity": finding.severity.value,
+                    "severity_class": f"severity-{finding.severity.value.lower()}",
+                    "category": str(finding.category),
+                    "owasp": str(finding.owasp_category) if finding.owasp_category else "",
+                    "endpoint": str(finding.endpoint),
+                    "method": str(finding.method),
+                    "evidence_full": str(evidence),
+                    "evidence_preview": str(evidence_preview),
+                    "recommendation_full": str(recommendation),
+                    "recommendation_preview": str(recommendation_preview),
+                }
+            )
+        return rows
 
-            # Escape every target-influenced field (evidence, endpoint, etc.);
-            # finding data can contain markup from scanned responses and must
-            # never be interpolated raw into HTML (audit A01).
-            category_e = _html.escape(str(finding.category))
-            endpoint_e = _html.escape(str(finding.endpoint))
-            method_e = _html.escape(str(finding.method))
-            owasp_e = _html.escape(str(finding.owasp_category)) if finding.owasp_category else ""
-            evidence_attr = _html.escape(str(finding.evidence), quote=True)
-            recommendation_attr = _html.escape(str(finding.recommendation), quote=True)
-            evidence_e = _html.escape(str(evidence_preview))
-            recommendation_e = _html.escape(str(recommendation_preview))
+    def _build_endpoint_rows(self, results) -> list[dict[str, Any]]:
+        """Build per-endpoint template rows for the HTML endpoints table.
 
-            html += f"""
-                <tr>
-                    <td><span class="severity-badge {severity_class}">{finding.severity.value}</span></td>
-                    <td>{category_e}</td>
-                    <td>{f'<span class="owasp-badge">{owasp_e}</span>' if finding.owasp_category else "N/A"}</td>
-                    <td><code>{endpoint_e}</code></td>
-                    <td><strong>{method_e}</strong></td>
-                    <td title="{evidence_attr}">{evidence_e}</td>
-                    <td title="{recommendation_attr}">{recommendation_e}</td>
-                </tr>
-            """
-
-        html += """
-            </tbody>
-        </table>
+        Returns an empty list when no endpoints were discovered (the template
+        then renders the "no endpoints" message). Status-code coloring mirrors
+        the previous behavior: 2xx green, 401/403 yellow, >=400 orange.
         """
-
-        return html
-
-    def _generate_endpoints_table_html(self, results) -> str:
-        """Generate HTML table for discovered endpoints"""
-        if not hasattr(results, "discovered_endpoints") or not results.discovered_endpoints:
-            return "<p>No endpoints were discovered during the scan.</p>"
-
-        html = """
-        <table class="findings-table">
-            <thead>
-                <tr>
-                    <th>URL</th>
-                    <th>Method</th>
-                    <th>Status Code</th>
-                    <th>Response Size</th>
-                    <th>Response Time</th>
-                    <th>Discovered Via</th>
-                    <th>Auth Required</th>
-                </tr>
-            </thead>
-            <tbody>
-        """
-
+        if not getattr(results, "discovered_endpoints", None):
+            return []
+        rows: list[dict[str, Any]] = []
         for endpoint in results.discovered_endpoints:
             status_class = ""
             if 200 <= endpoint.status_code < 300:
-                status_class = "severity-low"  # Green for success
-            elif endpoint.status_code in [401, 403]:
-                status_class = "severity-medium"  # Yellow for auth required
+                status_class = "severity-low"
+            elif endpoint.status_code in (401, 403):
+                status_class = "severity-medium"
             elif endpoint.status_code >= 400:
-                status_class = "severity-high"  # Orange for errors
+                status_class = "severity-high"
+            rows.append(
+                {
+                    "url": str(endpoint.url),
+                    "method": str(endpoint.method),
+                    "status_code": endpoint.status_code,
+                    "status_class": status_class,
+                    "response_size": endpoint.response_size,
+                    "response_time_str": f"{endpoint.response_time:.3f}",
+                    "discovered_via": str(getattr(endpoint, "discovered_via", "unknown")),
+                    "auth_required": "Yes" if getattr(endpoint, "auth_required", False) else "No",
+                }
+            )
+        return rows
 
-            auth_required = getattr(endpoint, "auth_required", False)
-            discovered_via = getattr(endpoint, "discovered_via", "unknown")
-            url_e = _html.escape(str(endpoint.url))
-            method_e = _html.escape(str(endpoint.method))
-            discovered_via_e = _html.escape(str(discovered_via))
-
-            html += f"""
-                <tr>
-                    <td><code>{url_e}</code></td>
-                    <td><strong>{method_e}</strong></td>
-                    <td><span class="severity-badge {status_class}">{endpoint.status_code}</span></td>
-                    <td>{endpoint.response_size} bytes</td>
-                    <td>{endpoint.response_time:.3f}s</td>
-                    <td>{discovered_via_e}</td>
-                    <td>{"Yes" if auth_required else "No"}</td>
-                </tr>
-            """
-
-        html += """
-            </tbody>
-        </table>
-        """
-
-        return html
-
-    def _generate_executive_summary_html(self, results, findings_list) -> str:
-        """Generate executive summary HTML"""
+    def _build_executive_summary_context(self, results, findings_list) -> dict[str, Any]:
+        """Build the executive-summary template context (risk level, key
+        statistics, top vulnerability categories, priority recommendations)."""
         risk_assessment = self._calculate_risk_assessment(results.statistics)
-        risk_class = f"risk-{risk_assessment.lower()}"
-
-        # Calculate key metrics
-        total_findings = results.statistics.findings_count
-        critical_high = results.statistics.critical_findings + results.statistics.high_findings
-
-        # Get top vulnerability categories
         top_vulns = self._get_top_vulnerability_categories(findings_list)
-
-        # Generate recommendations
         recommendations = self._generate_summary_recommendations(findings_list)
-
-        html = f"""
-        <div class="executive-summary">
-            <h2>Executive Summary</h2>
-            <p><strong>Overall Risk Level:</strong> <span class="risk-indicator {risk_class}">{risk_assessment}</span></p>
-
-            <p>This API security assessment identified <strong>{total_findings}</strong> total findings,
-            with <strong>{critical_high}</strong> requiring immediate attention (Critical/High severity).</p>
-
-            <p><strong>Key Statistics:</strong></p>
-            <ul>
-                <li>Total requests sent: <strong>{results.statistics.total_requests:,}</strong></li>
-                <li>Endpoints discovered: <strong>{results.statistics.endpoints_discovered}</strong></li>
-                <li>Average response time: <strong>{results.performance_metrics.average_response_time:.3f}s</strong></li>
-                <li>Scan duration: <strong>{results.performance_metrics.duration.total_seconds() if results.performance_metrics.duration else 0:.1f}s</strong></li>
-            </ul>
-        """
-
-        if top_vulns:
-            html += "<p><strong>Top Vulnerability Categories:</strong></p><ul>"
-            for vuln in top_vulns[:3]:  # Top 3
-                category_e = _html.escape(str(vuln["category"]))
-                html += f"<li><strong>{category_e}</strong>: {vuln['total_findings']} findings"
-                if vuln["critical_findings"] > 0:
-                    html += f" ({vuln['critical_findings']} critical)"
-                html += "</li>"
-            html += "</ul>"
-
-        if recommendations:
-            html += f"""
-            <div class="recommendations">
-                <h3>Priority Recommendations</h3>
-                <ul>
-                    {"".join(f"<li>{rec}</li>" for rec in recommendations)}
-                </ul>
-            </div>
-            """
-
-        html += "</div>"
-
-        return html
+        return {
+            "risk_assessment": risk_assessment,
+            "risk_class": f"risk-{risk_assessment.lower()}",
+            "total_findings": results.statistics.findings_count,
+            "critical_high": (
+                results.statistics.critical_findings + results.statistics.high_findings
+            ),
+            "total_requests_str": f"{results.statistics.total_requests:,}",
+            "avg_response_time_str": (
+                f"{results.performance_metrics.average_response_time:.3f}"
+            ),
+            "top_vulns": [
+                {
+                    "category": str(vuln["category"]),
+                    "total_findings": vuln["total_findings"],
+                    "critical_findings": vuln["critical_findings"],
+                }
+                for vuln in top_vulns[:3]
+            ],
+            "recommendations": list(recommendations),
+        }
 
     def generate_txt_report(self, results: Any) -> str:
         """
