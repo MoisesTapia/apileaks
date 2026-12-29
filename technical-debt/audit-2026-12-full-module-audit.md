@@ -75,9 +75,11 @@ Pero hay deuda **estructural** acumulada que encarece cada cambio y esconde fall
 >
 >✅ **B07** (factory `_new_finding` + `_parse_json_body` compartidos en `OWASPModule`; las 68 construcciones inline de `Finding` en los 12 módulos ruteadas por la factory y eliminadas 67 líneas `scan_id=""`; `business_flows` ya hereda `_parse_json_body`). Pendiente menor/opcional: migrar los 9 `json.loads(response.text)` inline a `_parse_json_body` (cada uno envuelve su propio control de flujo).
 >
-> 🔖 **RETOMAR AQUÍ → B03** (context dataclasses CLI para eliminar la explosión de ~80 params en `dir`/`par`/`scan`/`_run_dir_core`), luego P2/P3. Módulo por módulo, 1 commit por archivo.
+>✅ **B03** (reenvío por keyword). El riesgo real era el reenvío **posicional**: `create_default_config`→`create_enhanced_config` (25 args, incl. `False,"critical",False,None,None` sueltos) y dos callers largos (`scan_cmds.py:477` 10 args, `discovery_cmds.py:2348` 12 args) — todos convertidos a keyword, así insertar un parámetro a mitad de la firma ya no desalinea silenciosamente el resto. **Descartado a propósito**: el rewrite a context-dataclass de los ~80 params de `dir`/`par`/`_run_dir_core`, porque esos **ya reenvían por keyword** (`target=target, wordlist=wordlist, …`) → no hay hazard de desalineación; sería churn cosmético con alto riesgo de regresión y cero ganancia de seguridad/función.
 >
-> ⚠️ **GitHub Actions siguen DESACTIVADAS** (`repos/MoisesTapia/apileaks/actions/permissions` → `enabled=false`). **No reactivar** hasta cerrar todo el refactor (B07 + B03); al terminar: `gh api --method PUT /repos/MoisesTapia/apileaks/actions/permissions -F enabled=true` y un push final para confirmar CI.
+> 🔖 **RETOMAR AQUÍ → P2/P3** (C01/C02 romper ciclo + inversión, C04 registro table-driven, C05–C08 descomposición god-objects/template HTML, D*). Todo P0/P1 cerrado. Módulo por módulo, 1 commit por archivo.
+>
+> ⚠️ **GitHub Actions siguen DESACTIVADAS** (`repos/MoisesTapia/apileaks/actions/permissions` → `enabled=false`). **No reactivar** hasta cerrar todo el refactor (quedan P2/P3 opcionales); al terminar: `gh api --method PUT /repos/MoisesTapia/apileaks/actions/permissions -F enabled=true` y un push final para confirmar CI.
 >
 > ⚠️ **GitHub Actions desactivadas temporalmente** (`repos/.../actions/permissions enabled=false`) durante el refactor para no gastar minutos. **Reactivar al terminar** (`enabled=true`).
 

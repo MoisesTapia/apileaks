@@ -475,16 +475,16 @@ def _build_and_run(ctx, *, selected_keys, descriptors, opts, config_path=None):
             )
 
             config_dict = create_enhanced_config(
-                opts.get("target"),
-                None,
-                "full",
-                user_agent_config,
-                output_filename,
-                advanced_config,
-                status_code_filter,
-                opts.get("ci_mode", False),
-                opts.get("fail_on", "high"),
-                opts.get("safe_mode", False),
+                target_url=opts.get("target"),
+                wordlist_path=None,
+                scan_type="full",
+                user_agent_config=user_agent_config,
+                output_filename=output_filename,
+                advanced_config=advanced_config,
+                status_code_filter=status_code_filter,
+                ci_mode=opts.get("ci_mode", False),
+                fail_on=opts.get("fail_on", "high"),
+                safe_mode=opts.get("safe_mode", False),
                 module_configs=_collect_module_configs(descriptors, opts),
             )
 

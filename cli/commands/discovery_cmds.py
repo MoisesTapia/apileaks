@@ -2346,18 +2346,18 @@ def _run_scoped_owasp_scan(
     # endpoints (Requirement 36.3). scope_endpoints seeds the discovery phase
     # directly, so no wordlist is needed.
     config_dict = create_enhanced_config(
-        target,
-        None,
-        "full",
-        user_agent_config,
-        output_filename,
-        advanced_config,
-        None,
-        False,
-        "critical",
-        False,
-        extra_headers,
-        basic_auth_creds,
+        target_url=target,
+        wordlist_path=None,
+        scan_type="full",
+        user_agent_config=user_agent_config,
+        output_filename=output_filename,
+        advanced_config=advanced_config,
+        status_code_filter=None,
+        ci_mode=False,
+        fail_on="critical",
+        safe_mode=False,
+        extra_headers=extra_headers,
+        basic_auth=basic_auth_creds,
     )
     config_dict["proxy"] = proxy
     config_dict["proxy_verify_ssl"] = proxy_verify_ssl
