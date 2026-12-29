@@ -307,9 +307,9 @@ class APILeakCore:
             )
 
             # Initialize Enhanced Orchestrator
-            from .orchestrator import EnhancedOrchestrator
+            from .orchestrator import ScanOrchestrator
 
-            orchestrator = EnhancedOrchestrator(self.config, self.findings_collector)
+            orchestrator = ScanOrchestrator(self.config, self.findings_collector)
 
             # Execute enhanced orchestration
             self.logger.info("Starting enhanced orchestration")
@@ -368,7 +368,7 @@ class APILeakCore:
         """Emit a progress update for the completed *phase* via the optional
         :class:`~mcp_server.progress.ToolProgressStream` attached to this engine.
 
-        Called by :meth:`~core.orchestrator.EnhancedOrchestrator.execute_orchestration`
+        Called by :meth:`~core.orchestrator.ScanOrchestrator.execute_orchestration`
         after each successful phase, passing the orchestrator's running phase count
         so the percentage can be computed here (Requirements 3.1, 3.2).
 
@@ -1540,7 +1540,7 @@ class APILeakCore:
             The normalised cloud-audit findings that were added to the
             collector (duplicates already removed by ``FindingsCollector``).
         """
-        from modules.cloud.orchestrator import CloudAuditOrchestrator as _CloudOrch
+        from modules.cloud.orchestrator import CloudGatewayAuditCoordinator as _CloudOrch
 
         self.logger.info(
             "Running cloud audit via engine — merging findings into existing collector",

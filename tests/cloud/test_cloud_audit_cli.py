@@ -78,7 +78,7 @@ def _invoke_cloud_audit(args: list[str], summary: _MockAuditSummary | None = Non
     runner = CliRunner()
     with (
         patch(
-            "cli.commands.cloud_audit_cmds.CloudAuditOrchestrator",
+            "cli.commands.cloud_audit_cmds.CloudAuditRunner",
             return_value=mock_orch_instance,
         ) as MockOrch,
         patch(
@@ -201,7 +201,7 @@ class TestProviderAll:
     """``--provider all`` expands to aws + gcp + azure (Req 1.4)."""
 
     def test_provider_all_creates_orchestrator_with_all_three_providers(self):
-        """CloudAuditOrchestrator is constructed with providers=[aws, gcp, azure]."""
+        """CloudAuditRunner is constructed with providers=[aws, gcp, azure]."""
         summary = _MockAuditSummary(auditors_succeeded=["aws:default:us-east-1"])
 
         mock_orch_instance = MagicMock()
@@ -219,7 +219,7 @@ class TestProviderAll:
         runner = CliRunner()
         with (
             patch(
-                "cli.commands.cloud_audit_cmds.CloudAuditOrchestrator",
+                "cli.commands.cloud_audit_cmds.CloudAuditRunner",
                 side_effect=capture_orch,
             ),
             patch(
@@ -282,7 +282,7 @@ class TestAllowDestructiveFlag:
         runner = CliRunner()
         with (
             patch(
-                "cli.commands.cloud_audit_cmds.CloudAuditOrchestrator",
+                "cli.commands.cloud_audit_cmds.CloudAuditRunner",
                 side_effect=capture_orch,
             ),
             patch(
@@ -358,7 +358,7 @@ class TestReportGeneratorInvocation:
         runner = CliRunner()
         with (
             patch(
-                "cli.commands.cloud_audit_cmds.CloudAuditOrchestrator",
+                "cli.commands.cloud_audit_cmds.CloudAuditRunner",
                 return_value=mock_orch_instance,
             ),
             patch("cli.commands.cloud_audit_cmds.ReportGenerator") as MockRG,
@@ -450,7 +450,7 @@ class TestMultipleProviderFlags:
         runner = CliRunner()
         with (
             patch(
-                "cli.commands.cloud_audit_cmds.CloudAuditOrchestrator",
+                "cli.commands.cloud_audit_cmds.CloudAuditRunner",
                 side_effect=capture_orch,
             ),
             patch(

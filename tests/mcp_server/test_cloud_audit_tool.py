@@ -6,8 +6,8 @@ Covers:
 - Tool appears in registry after APILeakMCPServer init (Req 1.2)
 - JSON Schema validation: required field, enum constraints, unknown params
 - Handler stub behaviour: raises MCPToolError(NOT_IMPLEMENTED) when
-  CloudAuditOrchestrator is unavailable
-- Handler delegation: invokes CloudAuditOrchestrator when available and
+  CloudAuditRunner is unavailable
+- Handler delegation: invokes CloudAuditRunner when available and
   returns a structured MCPToolResult (Req 1.4)
 - untrusted_content flag is set on results (Req 4.8 / OWASP MCP06)
 - Destructive confirmation is required (Req 4.1, 4.2)
@@ -267,7 +267,7 @@ class TestCloudAuditDestructiveGating:
 
 class TestCloudAuditStubBehaviour:
     def test_handler_raises_not_implemented_when_import_fails(self):
-        """When CloudAuditOrchestrator cannot be imported, the handler must
+        """When CloudAuditRunner cannot be imported, the handler must
         raise MCPToolError with error_code='NOT_IMPLEMENTED'."""
         import builtins
 
@@ -317,7 +317,7 @@ class TestCloudAuditStubBehaviour:
 
 class TestCloudAuditHandlerDelegation:
     def _make_mock_summary(self, findings=None):
-        """Build a mock AuditSummary returned by CloudAuditOrchestrator.run()."""
+        """Build a mock AuditSummary returned by CloudAuditRunner.run()."""
         summary = MagicMock()
         summary.findings = findings or []
         summary.auditors_succeeded = ["aws_us_east_1"]
@@ -335,12 +335,12 @@ class TestCloudAuditHandlerDelegation:
         mock_orch_cls = MagicMock(return_value=mock_orchestrator)
 
         with (
-            patch("mcp_server.cloud_audit_tool.CloudAuditOrchestrator", mock_orch_cls, create=True),
+            patch("mcp_server.cloud_audit_tool.CloudAuditRunner", mock_orch_cls, create=True),
             patch("mcp_server.cloud_audit_tool.CloudAuditConfig", mock_config_cls, create=True),
             patch.dict(
                 "sys.modules",
                 {
-                    "core.cloud_audit": MagicMock(CloudAuditOrchestrator=mock_orch_cls),
+                    "core.cloud_audit": MagicMock(CloudAuditRunner=mock_orch_cls),
                     "core.config": MagicMock(CloudAuditConfig=mock_config_cls),
                 },
             ),
@@ -363,7 +363,7 @@ class TestCloudAuditHandlerDelegation:
             patch.dict(
                 "sys.modules",
                 {
-                    "core.cloud_audit": MagicMock(CloudAuditOrchestrator=mock_orch_cls),
+                    "core.cloud_audit": MagicMock(CloudAuditRunner=mock_orch_cls),
                     "core.config": MagicMock(CloudAuditConfig=mock_config_cls),
                 },
             ),
@@ -387,7 +387,7 @@ class TestCloudAuditHandlerDelegation:
             patch.dict(
                 "sys.modules",
                 {
-                    "core.cloud_audit": MagicMock(CloudAuditOrchestrator=mock_orch_cls),
+                    "core.cloud_audit": MagicMock(CloudAuditRunner=mock_orch_cls),
                     "core.config": MagicMock(CloudAuditConfig=mock_config_cls),
                 },
             ),
@@ -411,7 +411,7 @@ class TestCloudAuditHandlerDelegation:
             patch.dict(
                 "sys.modules",
                 {
-                    "core.cloud_audit": MagicMock(CloudAuditOrchestrator=mock_orch_cls),
+                    "core.cloud_audit": MagicMock(CloudAuditRunner=mock_orch_cls),
                     "core.config": MagicMock(CloudAuditConfig=mock_config_cls),
                 },
             ),
@@ -435,7 +435,7 @@ class TestCloudAuditHandlerDelegation:
             patch.dict(
                 "sys.modules",
                 {
-                    "core.cloud_audit": MagicMock(CloudAuditOrchestrator=mock_orch_cls),
+                    "core.cloud_audit": MagicMock(CloudAuditRunner=mock_orch_cls),
                     "core.config": MagicMock(CloudAuditConfig=mock_config_cls),
                 },
             ),

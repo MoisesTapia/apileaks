@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 import click
 
-from core.cloud_audit import CloudAuditOrchestrator
+from core.cloud_audit import CloudAuditRunner
 from core.config import CloudAuditConfig
 from core.logging import get_logger
 from utils.findings import Finding, FindingsCollector
@@ -211,7 +211,7 @@ def cloud_audit_cmd(
             err=True,
         )
 
-    orchestrator = CloudAuditOrchestrator(config)
+    orchestrator = CloudAuditRunner(config)
     start_time = datetime.now()
     summary = asyncio.run(orchestrator.run())
     end_time = datetime.now()
@@ -277,7 +277,7 @@ def _save_cloud_audit_reports(
     Parameters
     ----------
     findings:
-        Normalised Finding objects returned by CloudAuditOrchestrator.
+        Normalised Finding objects returned by CloudAuditRunner.
     providers:
         Provider labels used to build a descriptive target_url for the report.
     output_dir:
@@ -369,7 +369,7 @@ def merge_cloud_findings(
     Parameters
     ----------
     findings:
-        Normalised Finding objects produced by CloudAuditOrchestrator.run().
+        Normalised Finding objects produced by CloudAuditRunner.run().
     collector:
         The FindingsCollector owned by the active APILeakCore instance.
 

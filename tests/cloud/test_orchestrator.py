@@ -1,5 +1,5 @@
 """
-Unit tests for CloudAuditOrchestrator.
+Unit tests for CloudGatewayAuditCoordinator.
 
 Covers:
 - _build_auditors creates the correct number of auditors per provider x context
@@ -24,7 +24,7 @@ import pytest
 
 from core.config import CloudAuditConfig
 from modules.cloud.base import GatewayFinding, GatewaySeverity
-from modules.cloud.orchestrator import CloudAuditOrchestrator
+from modules.cloud.orchestrator import CloudGatewayAuditCoordinator
 from utils.findings import Finding
 
 
@@ -73,7 +73,7 @@ class TestBuildAuditorsAWS:
             patch("modules.cloud.orchestrator.AWSGatewayAuditor") as MockAuditor,
         ):
             MockAuditor.return_value = MagicMock()
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         assert len(orch.auditors) == 2
 
@@ -89,7 +89,7 @@ class TestBuildAuditorsAWS:
             patch("modules.cloud.orchestrator.AWSGatewayAuditor") as MockAuditor,
         ):
             MockAuditor.return_value = MagicMock()
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         assert len(orch.auditors) == 4
 
@@ -108,7 +108,7 @@ class TestBuildAuditorsAWS:
             patch("modules.cloud.orchestrator.AWSGatewayAuditor") as MockAuditor,
         ):
             MockAuditor.return_value = MagicMock()
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         assert len(orch.auditors) == 2
 
@@ -125,7 +125,7 @@ class TestBuildAuditorsAWS:
             patch("modules.cloud.orchestrator.AWSGatewayAuditor") as MockAuditor,
         ):
             MockAuditor.return_value = MagicMock()
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         assert len(orch.auditors) == 2
 
@@ -146,7 +146,7 @@ class TestBuildAuditorsAWS:
             patch("modules.cloud.orchestrator.AWSGatewayClient"),
             patch("modules.cloud.orchestrator.AWSGatewayAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         assert any("sec-audit" in ctx for ctx in captured_contexts)
 
@@ -161,7 +161,7 @@ class TestBuildAuditorsAWS:
             patch("modules.cloud.orchestrator.AWSGatewayAuditor") as MockAuditor,
         ):
             MockAuditor.return_value = MagicMock()
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         # One default auditor for the default region
         assert len(orch.auditors) == 1
@@ -184,7 +184,7 @@ class TestBuildAuditorsGCP:
             patch("modules.cloud.orchestrator.GCPGatewayAuditor") as MockAuditor,
         ):
             MockAuditor.return_value = MagicMock()
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         assert len(orch.auditors) == 3
 
@@ -195,7 +195,7 @@ class TestBuildAuditorsGCP:
             patch("modules.cloud.orchestrator.GCPGatewayClient"),
             patch("modules.cloud.orchestrator.GCPGatewayAuditor"),
         ):
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         assert len(orch.auditors) == 0
 
@@ -215,7 +215,7 @@ class TestBuildAuditorsGCP:
             patch("modules.cloud.orchestrator.GCPGatewayClient"),
             patch("modules.cloud.orchestrator.GCPGatewayAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         assert any("my-gcp-project" in ctx for ctx in captured_contexts)
 
@@ -238,7 +238,7 @@ class TestBuildAuditorsAzure:
             patch("modules.cloud.orchestrator.AzureAPIMAuditor") as MockAuditor,
         ):
             MockAuditor.return_value = MagicMock()
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         assert len(orch.auditors) == 4
 
@@ -249,7 +249,7 @@ class TestBuildAuditorsAzure:
             patch("modules.cloud.orchestrator.AzureAPIMClient"),
             patch("modules.cloud.orchestrator.AzureAPIMAuditor"),
         ):
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         assert len(orch.auditors) == 0
 
@@ -269,7 +269,7 @@ class TestBuildAuditorsAzure:
             patch("modules.cloud.orchestrator.AzureAPIMClient"),
             patch("modules.cloud.orchestrator.AzureAPIMAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         assert "default" in captured_rg
 
@@ -290,7 +290,7 @@ class TestBuildAuditorsAzure:
             patch("modules.cloud.orchestrator.AzureAPIMClient"),
             patch("modules.cloud.orchestrator.AzureAPIMAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         assert any("my-sub" in ctx and "my-rg" in ctx for ctx in captured_contexts)
 
@@ -321,7 +321,7 @@ class TestBuildAuditorsMultiProvider:
             MockAWS.return_value = MagicMock()
             MockGCP.return_value = MagicMock()
             MockAzure.return_value = MagicMock()
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         # 1 AWS (default chain, 1 region) + 1 GCP + 1 Azure
         assert len(orch.auditors) == 3
@@ -350,7 +350,7 @@ class TestBuildAuditorsMultiProvider:
         ):
             MockAWS.return_value = MagicMock()
             # Should not raise
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         # Only the valid "aws" provider should have produced an auditor
         assert len(orch.auditors) == 1
@@ -369,7 +369,7 @@ class TestOrchestratorRun:
             patch("modules.cloud.orchestrator.GCPGatewayClient"),
             patch("modules.cloud.orchestrator.GCPGatewayAuditor"),
         ):
-            orch = CloudAuditOrchestrator(config)
+            orch = CloudGatewayAuditCoordinator(config)
 
         findings = asyncio.run(orch.run())
         assert findings == []
@@ -383,7 +383,7 @@ class TestOrchestratorRun:
         gcp_auditor = _make_mock_auditor("gcp", "gcp:my-project", [gcp_finding])
 
         config = CloudAuditConfig(providers=["aws", "gcp"])
-        orch = CloudAuditOrchestrator.__new__(CloudAuditOrchestrator)
+        orch = CloudGatewayAuditCoordinator.__new__(CloudGatewayAuditCoordinator)
         orch._config = config
         orch._normalizer = __import__(
             "modules.cloud.normalizer", fromlist=["GatewayFindingNormalizer"]
@@ -401,7 +401,7 @@ class TestOrchestratorRun:
         auditor = _make_mock_auditor("aws", "aws:default", [gf])
 
         config = CloudAuditConfig(providers=["aws"])
-        orch = CloudAuditOrchestrator.__new__(CloudAuditOrchestrator)
+        orch = CloudGatewayAuditCoordinator.__new__(CloudGatewayAuditCoordinator)
         orch._config = config
         orch._normalizer = __import__(
             "modules.cloud.normalizer", fromlist=["GatewayFindingNormalizer"]
@@ -420,7 +420,7 @@ class TestOrchestratorRun:
         auditor = _make_mock_auditor("aws", "aws:default", findings_batch)
 
         config = CloudAuditConfig(providers=["aws"])
-        orch = CloudAuditOrchestrator.__new__(CloudAuditOrchestrator)
+        orch = CloudGatewayAuditCoordinator.__new__(CloudGatewayAuditCoordinator)
         orch._config = config
         orch._normalizer = __import__(
             "modules.cloud.normalizer", fromlist=["GatewayFindingNormalizer"]
@@ -441,7 +441,7 @@ class TestOrchestratorRun:
         good_auditor = _make_mock_auditor("gcp", "gcp:my-project", [good_finding])
 
         config = CloudAuditConfig(providers=["aws", "gcp"])
-        orch = CloudAuditOrchestrator.__new__(CloudAuditOrchestrator)
+        orch = CloudGatewayAuditCoordinator.__new__(CloudGatewayAuditCoordinator)
         orch._config = config
         orch._normalizer = __import__(
             "modules.cloud.normalizer", fromlist=["GatewayFindingNormalizer"]
@@ -460,7 +460,7 @@ class TestOrchestratorRun:
         auditor = _make_mock_auditor("aws", "aws:default", [])
 
         config = CloudAuditConfig(providers=["aws"])
-        orch = CloudAuditOrchestrator.__new__(CloudAuditOrchestrator)
+        orch = CloudGatewayAuditCoordinator.__new__(CloudGatewayAuditCoordinator)
         orch._config = config
         orch._normalizer = __import__(
             "modules.cloud.normalizer", fromlist=["GatewayFindingNormalizer"]
@@ -497,7 +497,7 @@ class TestMultiAccountScanLabels:
             patch("modules.cloud.orchestrator.AWSGatewayClient"),
             patch("modules.cloud.orchestrator.AWSGatewayAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         # All account_context values should be unique
         assert len(set(contexts)) == len(contexts)
@@ -518,7 +518,7 @@ class TestMultiAccountScanLabels:
             patch("modules.cloud.orchestrator.GCPGatewayClient"),
             patch("modules.cloud.orchestrator.GCPGatewayAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         assert len(set(contexts)) == 3
 
@@ -539,7 +539,7 @@ class TestMultiAccountScanLabels:
             patch("modules.cloud.orchestrator.AzureAPIMClient"),
             patch("modules.cloud.orchestrator.AzureAPIMAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         assert len(set(contexts)) == 2
 
@@ -567,7 +567,7 @@ class TestReadOnlyGuardPropagation:
             patch("modules.cloud.orchestrator.AWSGatewayClient"),
             patch("modules.cloud.orchestrator.AWSGatewayAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         assert len(guards_seen) == 1
         guard = guards_seen[0]
@@ -591,6 +591,6 @@ class TestReadOnlyGuardPropagation:
             patch("modules.cloud.orchestrator.AWSGatewayClient"),
             patch("modules.cloud.orchestrator.AWSGatewayAuditor", side_effect=capture),
         ):
-            CloudAuditOrchestrator(config)
+            CloudGatewayAuditCoordinator(config)
 
         assert guards_seen[0].allow_destructive is True

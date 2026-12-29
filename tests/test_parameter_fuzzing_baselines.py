@@ -9,7 +9,7 @@ deterministic:
 
 * The registered engine-module set and registration order (both the OWASP
   modules registered on ``APILeakCore`` and the orchestration phases registered
-  on ``EnhancedOrchestrator``) are asserted against expected constants captured
+  on ``ScanOrchestrator``) are asserted against expected constants captured
   from the current implementation (Requirement 2.3).
 * ``dir`` and ``scan``/``full`` are exercised end-to-end against an offline
   HTTP layer (no real network access), and their structured results, OWASP
@@ -230,10 +230,10 @@ def test_orchestrator_phase_registration_set_and_order():
 
     _Requirements: 2.3_
     """
-    from core.orchestrator import EnhancedOrchestrator
+    from core.orchestrator import ScanOrchestrator
     from utils.findings import FindingsCollector
 
-    orchestrator = EnhancedOrchestrator(_make_engine_config(), FindingsCollector("baseline"))
+    orchestrator = ScanOrchestrator(_make_engine_config(), FindingsCollector("baseline"))
 
     registered = list(orchestrator.phases.keys())
 

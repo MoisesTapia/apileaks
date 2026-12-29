@@ -39,7 +39,7 @@ _THROTTLE_INITIAL_WAIT = 2.0  # seconds
 
 @dataclass
 class AuditSummary:
-    """Summary produced by CloudAuditOrchestrator.run()."""
+    """Summary produced by CloudAuditRunner.run()."""
 
     findings: list[Finding] = field(default_factory=list)
     gateway_findings: list[GatewayFinding] = field(default_factory=list)
@@ -48,7 +48,7 @@ class AuditSummary:
     auditors_skipped_no_credentials: list[str] = field(default_factory=list)
 
 
-class CloudAuditOrchestrator:
+class CloudAuditRunner:
     """
     Builds and runs CloudGatewayAuditor instances, collecting findings.
 

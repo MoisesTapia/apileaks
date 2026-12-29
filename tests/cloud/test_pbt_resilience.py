@@ -38,7 +38,7 @@ from modules.cloud.base import (
     ProviderThrottledError,
 )
 from modules.cloud.normalizer import GatewayFindingNormalizer
-from modules.cloud.orchestrator import CloudAuditOrchestrator
+from modules.cloud.orchestrator import CloudGatewayAuditCoordinator
 
 # ---------------------------------------------------------------------------
 # Outcome type alias
@@ -130,13 +130,13 @@ def _make_mock_auditor(
     return mock
 
 
-def _build_orchestrator(auditors: list[MagicMock]) -> CloudAuditOrchestrator:
+def _build_orchestrator(auditors: list[MagicMock]) -> CloudGatewayAuditCoordinator:
     """
     Construct an orchestrator that bypasses __init__ (no real SDK calls) and
     directly injects the supplied mock auditors.
     """
     config = CloudAuditConfig(providers=["aws"])
-    orch = CloudAuditOrchestrator.__new__(CloudAuditOrchestrator)
+    orch = CloudGatewayAuditCoordinator.__new__(CloudGatewayAuditCoordinator)
     orch._config = config
     orch._normalizer = GatewayFindingNormalizer()
     orch.auditors = auditors
@@ -164,7 +164,7 @@ def test_4a_run_never_raises(
 
     For any list of 1–8 auditors, each independently succeeding or raising
     any of the four handled error types (or an unexpected RuntimeError),
-    CloudAuditOrchestrator.run() MUST complete without propagating any
+    CloudGatewayAuditCoordinator.run() MUST complete without propagating any
     exception to the caller.
     """
     auditors = [

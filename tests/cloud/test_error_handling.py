@@ -10,11 +10,11 @@ Covers:
   GatewayFinding and continues auditing other APIs
 - AWSGatewayAuditor.audit() uses backoff on ProviderThrottledError and generates
   a finding when retries are exhausted
-- CloudAuditOrchestrator.run() catches CredentialResolutionError without crashing
+- CloudGatewayAuditCoordinator.run() catches CredentialResolutionError without crashing
   and records the provider in _skipped_providers
-- CloudAuditOrchestrator.run() catches InsufficientPermissionsError, generates an
+- CloudGatewayAuditCoordinator.run() catches InsufficientPermissionsError, generates an
   INFO finding, and records the resource in _not_audited_resources
-- CloudAuditOrchestrator.run() catches ProviderThrottledError and records the
+- CloudGatewayAuditCoordinator.run() catches ProviderThrottledError and records the
   resource in _not_audited_resources
 - Run summary (skipped providers, not-audited resources) is populated correctly
 
@@ -432,7 +432,7 @@ class TestAWSAuditorErrorHandling:
 
 
 # ===========================================================================
-# 4. CloudAuditOrchestrator.run() — exception handling & summary
+# 4. CloudGatewayAuditCoordinator.run() — exception handling & summary
 # ===========================================================================
 
 
@@ -440,11 +440,11 @@ class TestOrchestratorErrorHandlingRun:
     def _make_orch_with_mock_auditors(self, auditors):
         """Build an orchestrator bypassing __init__ and inject mock auditors."""
         from core.config import CloudAuditConfig
-        from modules.cloud.orchestrator import CloudAuditOrchestrator
+        from modules.cloud.orchestrator import CloudGatewayAuditCoordinator
         from modules.cloud.normalizer import GatewayFindingNormalizer
 
         config = CloudAuditConfig(providers=["aws"])
-        orch = CloudAuditOrchestrator.__new__(CloudAuditOrchestrator)
+        orch = CloudGatewayAuditCoordinator.__new__(CloudGatewayAuditCoordinator)
         orch._config = config
         orch._normalizer = GatewayFindingNormalizer()
         orch.auditors = auditors

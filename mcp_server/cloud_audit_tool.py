@@ -2,7 +2,7 @@
 mcp_server.cloud_audit_tool — MCP tool spec for ``apileak.cloud_audit``.
 
 Implements Task 2.4: register the ``apileak.cloud_audit`` tool that maps to
-``core/cloud_audit.py::CloudAuditOrchestrator``.
+``core/cloud_audit.py::CloudAuditRunner``.
 
 **Stub note:** This tool is a *documented stub* while the
 ``cloud-gateway-security-audit`` spec is in progress.  The tool is fully
@@ -13,7 +13,7 @@ provider SDK dependencies), it raises a structured :class:`MCPToolError` with
 code ``NOT_IMPLEMENTED`` and a clear message explaining the dependency.
 
 If the orchestrator *is* available (all cloud provider dependencies installed
-and ``CloudAuditOrchestrator`` importable), the handler will delegate to it
+and ``CloudAuditRunner`` importable), the handler will delegate to it
 and return structured :class:`MCPToolResult` output.
 
 Tool name: ``apileak.cloud_audit``
@@ -215,9 +215,9 @@ CLOUD_AUDIT_OUTPUT_SCHEMA: dict[str, Any] = {
 
 
 async def _cloud_audit_handler(params: dict[str, Any]) -> MCPToolResult:
-    """Invoke CloudAuditOrchestrator or raise NOT_IMPLEMENTED if unavailable.
+    """Invoke CloudAuditRunner or raise NOT_IMPLEMENTED if unavailable.
 
-    Delegates to :class:`~core.cloud_audit.CloudAuditOrchestrator` when the
+    Delegates to :class:`~core.cloud_audit.CloudAuditRunner` when the
     ``cloud-gateway-security-audit`` spec implementation is fully available
     (i.e. when ``core.cloud_audit`` and the cloud provider SDKs can be
     imported).
@@ -237,19 +237,19 @@ async def _cloud_audit_handler(params: dict[str, Any]) -> MCPToolResult:
 
     Raises:
         MCPToolError: With ``error_code='NOT_IMPLEMENTED'`` when
-            ``CloudAuditOrchestrator`` is not available (stub behaviour).
+            ``CloudAuditRunner`` is not available (stub behaviour).
         MCPToolError: With ``error_code='CLOUD_AUDIT_ERROR'`` for runtime
             failures during an actual audit run.
     """
     # -----------------------------------------------------------------------
-    # Attempt to import CloudAuditOrchestrator.
+    # Attempt to import CloudAuditRunner.
     # The try/except here is intentional: the orchestrator depends on optional
     # cloud SDK packages that may not be installed in all environments.
     # This is the documented stub boundary for the cloud-gateway-security-audit
     # spec dependency (see module docstring).
     # -----------------------------------------------------------------------
     try:
-        from core.cloud_audit import CloudAuditOrchestrator  # noqa: PLC0415
+        from core.cloud_audit import CloudAuditRunner  # noqa: PLC0415
         from core.config import CloudAuditConfig  # noqa: PLC0415
     except ImportError as exc:
         raise MCPToolError(
@@ -309,7 +309,7 @@ async def _cloud_audit_handler(params: dict[str, Any]) -> MCPToolResult:
     )
 
     try:
-        orchestrator = CloudAuditOrchestrator(config)
+        orchestrator = CloudAuditRunner(config)
         summary = await orchestrator.run()
     except Exception as exc:
         logger.error(
@@ -378,7 +378,7 @@ def build_cloud_audit_tool_spec() -> MCPToolSpec:
       configurations returned verbatim from cloud provider APIs must be
       treated as untrusted data by the MCP client (Requirement 4.8 / OWASP MCP06).
     - The handler is a documented stub: it raises ``NOT_IMPLEMENTED`` when
-      ``CloudAuditOrchestrator`` cannot be imported, and delegates to the
+      ``CloudAuditRunner`` cannot be imported, and delegates to the
       orchestrator otherwise.  This allows the server to start and register
       the tool even before the ``cloud-gateway-security-audit`` spec is
       complete (per spec notes in tasks.md).

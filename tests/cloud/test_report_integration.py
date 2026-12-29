@@ -8,7 +8,7 @@ Covers Req 1.5 and 7.4:
        sets of findings are combined in a single consolidated report.
 
 No real cloud credentials or network access are required — all SDK calls and
-the CloudAuditOrchestrator are mocked.
+the CloudGatewayAuditCoordinator are mocked.
 """
 
 from __future__ import annotations
@@ -303,7 +303,7 @@ class TestMergeCloudFindings:
 class TestAPILeakCoreRunCloudAudit:
     """
     APILeakCore.run_cloud_audit() should:
-      - invoke CloudAuditOrchestrator.run()
+      - invoke CloudGatewayAuditCoordinator.run()
       - add the normalised findings to self.findings_collector
       - return the list of findings
     This enables a consolidated report after both run_scan() and run_cloud_audit().
@@ -349,7 +349,7 @@ class TestAPILeakCoreRunCloudAudit:
         config = CloudAuditConfig(providers=["aws"])
 
         with patch(
-            "modules.cloud.orchestrator.CloudAuditOrchestrator",
+            "modules.cloud.orchestrator.CloudGatewayAuditCoordinator",
             return_value=mock_orch,
         ):
             returned = asyncio.run(core.run_cloud_audit(config))
@@ -373,7 +373,7 @@ class TestAPILeakCoreRunCloudAudit:
 
         config = CloudAuditConfig(providers=["aws"])
         with patch(
-            "modules.cloud.orchestrator.CloudAuditOrchestrator",
+            "modules.cloud.orchestrator.CloudGatewayAuditCoordinator",
             return_value=mock_orch,
         ):
             returned = asyncio.run(core.run_cloud_audit(config))
@@ -392,7 +392,7 @@ class TestAPILeakCoreRunCloudAudit:
 
         config = CloudAuditConfig(providers=["aws"])
         with patch(
-            "modules.cloud.orchestrator.CloudAuditOrchestrator",
+            "modules.cloud.orchestrator.CloudGatewayAuditCoordinator",
             return_value=mock_orch,
         ):
             asyncio.run(core.run_cloud_audit(config))
@@ -419,7 +419,7 @@ class TestAPILeakCoreRunCloudAudit:
 
         config = CloudAuditConfig(providers=["aws"])
         with patch(
-            "modules.cloud.orchestrator.CloudAuditOrchestrator",
+            "modules.cloud.orchestrator.CloudGatewayAuditCoordinator",
             return_value=mock_orch,
         ):
             asyncio.run(core.run_cloud_audit(config))

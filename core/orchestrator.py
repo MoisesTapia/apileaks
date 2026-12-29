@@ -35,7 +35,7 @@ class OrchestrationResults:
     advanced_features_used: list[str] = field(default_factory=list)
 
 
-class EnhancedOrchestrator:
+class ScanOrchestrator:
     """
     Enhanced Orchestrator for intelligent coordination of all APILeaks components
 

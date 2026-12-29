@@ -45,7 +45,7 @@ from utils.findings import Finding
 logger = get_logger(__name__)
 
 
-class CloudAuditOrchestrator:
+class CloudGatewayAuditCoordinator:
     """
     Orchestrates cloud API gateway security audits across multiple
     providers and accounts/projects/subscriptions.
@@ -61,7 +61,7 @@ class CloudAuditOrchestrator:
     ::
 
         config = CloudAuditConfig(providers=["aws", "gcp"], gcp_project_ids=["my-project"])
-        orchestrator = CloudAuditOrchestrator(config)
+        orchestrator = CloudGatewayAuditCoordinator(config)
         findings = asyncio.run(orchestrator.run())
     """
 
@@ -105,7 +105,7 @@ class CloudAuditOrchestrator:
                 logger.warning("Unknown provider in CloudAuditConfig — skipping", provider=provider)
 
         logger.info(
-            "CloudAuditOrchestrator: auditors built",
+            "CloudGatewayAuditCoordinator: auditors built",
             total_auditors=len(auditors),
             providers=config.providers,
         )
@@ -442,7 +442,7 @@ class CloudAuditOrchestrator:
 
         # --- Run summary ---
         logger.info(
-            "CloudAuditOrchestrator run complete",
+            "CloudGatewayAuditCoordinator run complete",
             total_gateway_findings=len(all_gateway_findings),
             total_findings=len(findings),
             skipped_providers=self._skipped_providers,

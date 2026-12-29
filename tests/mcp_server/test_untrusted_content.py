@@ -340,7 +340,7 @@ class TestCloudAuditHandlerUntrustedContent:
         # so we patch the attributes on those source modules directly.
         with (
             patch(
-                "core.cloud_audit.CloudAuditOrchestrator",
+                "core.cloud_audit.CloudAuditRunner",
                 return_value=mock_orchestrator,
             ),
             patch(
