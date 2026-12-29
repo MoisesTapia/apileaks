@@ -154,7 +154,8 @@ nav:
   - JWT Security:
     - JWT Attack Testing: jwt-attacks.md
   - Cloud Audit:
-    - Cloud Audit Guide: cloud_audit/
+    - Credential Configuration: cloud_audit/credentials.md
+    - Adding a Provider: cloud_audit/extending.md
   - Deployment:
     - Docker Usage: docker-usage.md
     - Docker MCP Server: mcp-docker.md
