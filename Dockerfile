@@ -1,4 +1,4 @@
-# APILeak OWASP Enhancement Dockerfile
+# APILeaks Dockerfile
 # Enterprise-grade API fuzzing and OWASP testing tool
 # Optimized for size (<200MB) and security (non-root execution)
 
@@ -21,13 +21,13 @@ RUN pip install --no-cache-dir --upgrade pip && \
 FROM python:3.11-alpine
 
 # Metadata
-LABEL maintainer="FortGenix Team <team@apileak.com>" \
+LABEL maintainer="APILeaks Team" \
       description="Enterprise-grade API fuzzing and OWASP testing tool" \
-      version="1.0.0" \
-      org.opencontainers.image.title="APILeak" \
+      version="2.0.0" \
+      org.opencontainers.image.title="APILeaks" \
       org.opencontainers.image.description="OWASP API Security Top 10 testing tool" \
-      org.opencontainers.image.version="1.0.0" \
-      org.opencontainers.image.vendor="FortGenix Team" \
+      org.opencontainers.image.version="2.0.0" \
+      org.opencontainers.image.vendor="APILeaks Team" \
       org.opencontainers.image.licenses="MIT"
 
 # Install runtime dependencies only
@@ -50,6 +50,7 @@ COPY --from=builder /root/.local /home/apileak/.local
 COPY --chown=apileak:apileak core/ ./core/
 COPY --chown=apileak:apileak modules/ ./modules/
 COPY --chown=apileak:apileak utils/ ./utils/
+COPY --chown=apileak:apileak cli/ ./cli/
 COPY --chown=apileak:apileak templates/ ./templates/
 COPY --chown=apileak:apileak wordlists/ ./wordlists/
 COPY --chown=apileak:apileak config/ ./config/

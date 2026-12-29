@@ -3,7 +3,7 @@ APILeaks Core Module
 Enterprise-grade API fuzzing and OWASP testing engine
 """
 
-__version__ = "1.1.0"
+__version__ = "2.0.0"
 __author__ = "APILeaks Team"
 
 from .config import APILeakConfig, ConfigurationManager
