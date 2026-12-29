@@ -3,10 +3,13 @@ OWASP Module Registry
 Registry for OWASP API Security testing modules
 """
 
+import json
 from abc import ABC, abstractmethod
 from typing import Any
+from uuid import uuid4
 
 from core.logging import get_logger
+from utils.findings import Finding
 
 
 class OWASPModule(ABC):
@@ -25,6 +28,42 @@ class OWASPModule(ABC):
     def get_module_name(self) -> str:
         """Get module name"""
         pass
+
+    # ------------------------------------------------------------------
+    # Shared Finding construction + body parsing (audit B07).
+    # ------------------------------------------------------------------
+
+    def _new_finding(self, **kwargs: Any) -> Finding:
+        """Construct a :class:`Finding`, defaulting the repeated boilerplate.
+
+        ``id`` defaults to a fresh ``uuid4`` and ``scan_id`` to ``""`` (the
+        findings collector assigns the real scan id downstream) unless the
+        caller overrides them — so this is behaviour-preserving for every
+        existing construction site, whether it passed ``id=str(uuid4())`` or
+        ``id=""``.
+        """
+        kwargs.setdefault("id", str(uuid4()))
+        kwargs.setdefault("scan_id", "")
+        return Finding(**kwargs)
+
+    @staticmethod
+    def _parse_json_body(response: Any) -> dict[str, Any] | None:
+        """Safely parse a response body as JSON. Returns ``None`` on failure.
+
+        Shared so modules stop re-inlining ``json.loads(response.text)`` with
+        their own try/except (audit B07).
+        """
+        try:
+            text = (
+                response.text
+                if response.text
+                else (response.content.decode("utf-8", errors="ignore") if response.content else "")
+            )
+            if not text:
+                return None
+            return json.loads(text)
+        except Exception:
+            return None
 
 
 class OWASPModuleRegistry:

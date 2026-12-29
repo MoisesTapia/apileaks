@@ -17,7 +17,6 @@ Detectors implemented
 """
 
 import asyncio
-import json
 from typing import Any
 
 from core.config import AuthContext, BusinessFlowConfig, Severity
@@ -503,21 +502,6 @@ class BusinessFlowsTestingModule(OWASPModule):
             return False
         lowered = {str(k).lower() for k in headers.keys()}
         return bool(lowered & ANTI_AUTOMATION_HEADERS)
-
-    @staticmethod
-    def _parse_json_body(response: Response) -> dict[str, Any] | None:
-        """Safely parse the response body as JSON. Returns None on failure."""
-        try:
-            text = (
-                response.text
-                if response.text
-                else (response.content.decode("utf-8", errors="ignore") if response.content else "")
-            )
-            if not text:
-                return None
-            return json.loads(text)
-        except Exception:
-            return None
 
     @staticmethod
     def _extract_field(body: dict[str, Any], field: str) -> Any:
