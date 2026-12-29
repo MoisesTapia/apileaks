@@ -1087,91 +1087,40 @@ class APILeakCore:
             spec_schema = getattr(self.config.owasp_testing, "spec_schema", None)
 
             # Initialize modules with their specific configurations
-            if "bola" not in self.owasp_modules:
-                bola_module = BOLATestingModule(
-                    self.config.owasp_testing.bola_testing,
-                    http_client,
-                    auth_contexts,
-                    spec_schema=spec_schema,
+            # Table-driven registration (audit C04). Each row reconciles the
+            # two identifiers that intentionally differ per module — the engine
+            # registration key and the ``owasp_testing`` config field (the third
+            # identifier, ``get_module_name()``, is owned by the class) — in a
+            # single place so they can no longer silently diverge
+            # (Requirement 23.2). Order is preserved from the previous explicit
+            # block. Engine keys ``bola``/``auth``/``property`` MUST NOT be
+            # renamed (Requirements 23.1, 26.3). Modules in ``spec_aware`` take
+            # the optional merged Spec_Schema keyword (the three hardened modules
+            # plus spec_driven); the rest keep the no-spec constructor signature.
+            spec_aware = {"bola", "auth", "property", "spec_driven_testing"}
+            owasp_module_specs: tuple[tuple[str, type, str], ...] = (
+                ("bola", BOLATestingModule, "bola_testing"),
+                ("auth", AuthenticationTestingModule, "auth_testing"),
+                ("property", PropertyLevelAuthModule, "property_testing"),
+                ("function_auth", FunctionLevelAuthModule, "function_auth_testing"),
+                ("resource", ResourceConsumptionModule, "resource_testing"),
+                ("ssrf", SSRFTestingModule, "ssrf_testing"),
+                ("business_flow", BusinessFlowsTestingModule, "business_flow_testing"),
+                ("security_misconfig", SecurityMisconfigModule, "security_misconfig_testing"),
+                ("inventory", InventoryManagementModule, "inventory_testing"),
+                ("unsafe_consumption", UnsafeConsumptionModule, "unsafe_consumption_testing"),
+                ("parameter_pollution", ParameterPollutionModule, "parameter_pollution_testing"),
+                ("spec_driven_testing", SpecDrivenTestingModule, "spec_driven_testing"),
+            )
+            for engine_key, module_cls, config_field in owasp_module_specs:
+                if engine_key in self.owasp_modules:
+                    continue
+                module_config = getattr(self.config.owasp_testing, config_field)
+                extra_kwargs = {"spec_schema": spec_schema} if engine_key in spec_aware else {}
+                module = module_cls(
+                    module_config, http_client, auth_contexts, **extra_kwargs
                 )
-                self.register_owasp_module("bola", bola_module)
-
-            if "auth" not in self.owasp_modules:
-                auth_module = AuthenticationTestingModule(
-                    self.config.owasp_testing.auth_testing,
-                    http_client,
-                    auth_contexts,
-                    spec_schema=spec_schema,
-                )
-                self.register_owasp_module("auth", auth_module)
-
-            if "property" not in self.owasp_modules:
-                property_module = PropertyLevelAuthModule(
-                    self.config.owasp_testing.property_testing,
-                    http_client,
-                    auth_contexts,
-                    spec_schema=spec_schema,
-                )
-                self.register_owasp_module("property", property_module)
-
-            if "function_auth" not in self.owasp_modules:
-                function_auth_module = FunctionLevelAuthModule(
-                    self.config.owasp_testing.function_auth_testing, http_client, auth_contexts
-                )
-                self.register_owasp_module("function_auth", function_auth_module)
-
-            if "resource" not in self.owasp_modules:
-                resource_module = ResourceConsumptionModule(
-                    self.config.owasp_testing.resource_testing, http_client, auth_contexts
-                )
-                self.register_owasp_module("resource", resource_module)
-
-            if "ssrf" not in self.owasp_modules:
-                ssrf_module = SSRFTestingModule(
-                    self.config.owasp_testing.ssrf_testing, http_client, auth_contexts
-                )
-                self.register_owasp_module("ssrf", ssrf_module)
-
-            if "business_flow" not in self.owasp_modules:
-                business_flow_module = BusinessFlowsTestingModule(
-                    self.config.owasp_testing.business_flow_testing, http_client, auth_contexts
-                )
-                self.register_owasp_module("business_flow", business_flow_module)
-
-            if "security_misconfig" not in self.owasp_modules:
-                security_misconfig_module = SecurityMisconfigModule(
-                    self.config.owasp_testing.security_misconfig_testing, http_client, auth_contexts
-                )
-                self.register_owasp_module("security_misconfig", security_misconfig_module)
-
-            if "inventory" not in self.owasp_modules:
-                inventory_module = InventoryManagementModule(
-                    self.config.owasp_testing.inventory_testing, http_client, auth_contexts
-                )
-                self.register_owasp_module("inventory", inventory_module)
-
-            if "unsafe_consumption" not in self.owasp_modules:
-                unsafe_consumption_module = UnsafeConsumptionModule(
-                    self.config.owasp_testing.unsafe_consumption_testing, http_client, auth_contexts
-                )
-                self.register_owasp_module("unsafe_consumption", unsafe_consumption_module)
-
-            if "parameter_pollution" not in self.owasp_modules:
-                parameter_pollution_module = ParameterPollutionModule(
-                    self.config.owasp_testing.parameter_pollution_testing,
-                    http_client,
-                    auth_contexts,
-                )
-                self.register_owasp_module("parameter_pollution", parameter_pollution_module)
-
-            if "spec_driven_testing" not in self.owasp_modules:
-                spec_driven_module = SpecDrivenTestingModule(
-                    self.config.owasp_testing.spec_driven_testing,
-                    http_client,
-                    auth_contexts,
-                    spec_schema=spec_schema,
-                )
-                self.register_owasp_module("spec_driven_testing", spec_driven_module)
+                self.register_owasp_module(engine_key, module)
 
             # Initialize Advanced Discovery Engine if enabled
             if self.config.advanced_discovery.enabled and not hasattr(
