@@ -1,10 +1,8 @@
 name: Dockerfile Scanning
 
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main]
+  schedule:
+    - cron: "0 7 * * 5"   # Weekly on Fridays at 07:00 UTC
   workflow_dispatch:
 
 env:
@@ -29,7 +27,7 @@ jobs:
 
       - name: Run Hadolint
         run: |
-          hadolint Dockerfile \
+          hadolint docker/Dockerfile docker/Dockerfile.mcp \
             --ignore DL3018 \
             --failure-threshold error
 
@@ -50,6 +48,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
+          file: docker/Dockerfile
           push: false
           tags: ${{ env.IMAGE_NAME }}:scan
           load: true

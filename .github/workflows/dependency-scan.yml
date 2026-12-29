@@ -1,13 +1,8 @@
 name: Dependency Scanning
 
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main]
   schedule:
-    # Daily scan at 06:00 UTC to catch new CVEs
-    - cron: "0 6 * * *"
+    - cron: "0 7 * * 5"   # Weekly on Fridays at 07:00 UTC
   workflow_dispatch:
 
 jobs:

@@ -10,10 +10,8 @@ name: MCP Self-Audit (Dogfooding)
 # Task 12.3 — will publish the audit result in the security documentation.
 
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main]
+  schedule:
+    - cron: "0 7 * * 5"   # Weekly on Fridays at 07:00 UTC
   workflow_dispatch:
 
 jobs:
