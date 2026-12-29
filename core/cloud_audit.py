@@ -20,6 +20,7 @@ from typing import Any
 from uuid import uuid4
 
 from core.config import CloudAuditConfig
+from core.findings import Finding
 from core.logging import get_logger
 from modules.cloud.base import (
     CloudGatewayAuditor,
@@ -29,7 +30,6 @@ from modules.cloud.base import (
     ProviderThrottledError,
 )
 from modules.cloud.normalizer import GatewayFindingNormalizer
-from utils.findings import Finding
 
 logger = get_logger(__name__)
 

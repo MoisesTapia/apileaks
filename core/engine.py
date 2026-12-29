@@ -15,9 +15,9 @@ if TYPE_CHECKING:
     from mcp_server.progress import ToolProgressStream
 
 from utils.discovery_checkpoint import DiscoveryCheckpointError
-from utils.findings import Finding, FindingsCollector
 
 from .config import APILeakConfig, ConfigurationManager
+from .findings import Finding, FindingsCollector
 from .logging import get_logger
 
 

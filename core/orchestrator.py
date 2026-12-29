@@ -7,9 +7,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from utils.findings import FindingsCollector
-
 from .config import APILeakConfig, Severity
+from .findings import FindingsCollector
 from .logging import get_logger
 
 
