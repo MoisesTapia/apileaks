@@ -81,12 +81,15 @@ def redact(value: str) -> str:
     if length <= 8:
         return "*" * length
 
-    # For longer secrets, keep up to 4 leading and 4 trailing characters and
-    # mask the middle, ensuring at least one masked character so the full value
-    # can never be reconstructed from the redaction.
-    lead = value[:4]
-    tail = value[-4:]
-    masked_len = length - len(lead) - len(tail)
+    # For longer secrets, keep a little leading/trailing context but scale it to
+    # the length so short-ish secrets never reveal most of their characters
+    # (audit D05: a 9-char value previously showed 8 of 9 chars). Reveal at most
+    # ``length // 4`` chars per side, capped at 4, so at least half the value is
+    # always masked and the middle can never be reconstructed.
+    reveal = min(4, length // 4)
+    lead = value[:reveal]
+    tail = value[-reveal:]
+    masked_len = length - 2 * reveal
     return f"{lead}{'*' * masked_len}{tail}"
 
 
@@ -112,6 +115,33 @@ def _compile_patterns(patterns: Mapping[str, str | Pattern[str]]) -> dict[str, P
         else:
             compiled[name] = pattern
     return compiled
+
+
+def _dedupe_overlapping(
+    matches: list[tuple[int, int, str, str]],
+) -> list[tuple[int, int, str, str]]:
+    """Collapse overlapping matches in a single scanned text (audit D05).
+
+    A single leaked token often matches several patterns (e.g. ``jwt`` and
+    ``generic_api_key``), which previously emitted one finding per pattern for
+    the same secret. Treat matches that share any characters as the same leak:
+    keep the earliest-starting, longest (most specific/context-rich) match at
+    each position and drop the rest.
+
+    Args:
+        matches: ``(start, end, pattern_name, value)`` tuples for one text.
+
+    Returns:
+        The non-overlapping subset, ordered by position.
+    """
+    ordered = sorted(matches, key=lambda m: (m[0], -(m[1] - m[0])))
+    kept: list[tuple[int, int, str, str]] = []
+    covered_until = -1
+    for start, end, pattern_name, value in ordered:
+        if start >= covered_until:
+            kept.append((start, end, pattern_name, value))
+            covered_until = end
+    return kept
 
 
 def scan_for_secrets(
@@ -153,17 +183,24 @@ def scan_for_secrets(
         for header_name, header_value in headers.items():
             scan_targets.append(f"{header_name}: {header_value}")
 
-    for pattern_name, compiled_pattern in compiled.items():
-        for text in scan_targets:
-            for match in compiled_pattern.finditer(text):
-                findings.append(
-                    SecretFinding(
-                        endpoint=endpoint,
-                        method=method,
-                        pattern_name=pattern_name,
-                        redacted=redact(match.group(0)),
-                    )
+    # Scan each text independently, then collapse overlapping matches within it
+    # so a single leaked token matched by several patterns yields one finding
+    # (audit D05).
+    for text in scan_targets:
+        text_matches = [
+            (match.start(), match.end(), pattern_name, match.group(0))
+            for pattern_name, compiled_pattern in compiled.items()
+            for match in compiled_pattern.finditer(text)
+        ]
+        for _start, _end, pattern_name, value in _dedupe_overlapping(text_matches):
+            findings.append(
+                SecretFinding(
+                    endpoint=endpoint,
+                    method=method,
+                    pattern_name=pattern_name,
+                    redacted=redact(value),
                 )
+            )
 
     if findings:
         logger.info(
