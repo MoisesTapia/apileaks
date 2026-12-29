@@ -347,7 +347,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             self.logger.debug("Advanced auth probes completed", findings=len(advanced_findings))
 
         except Exception as e:
-            self.logger.error("Authentication testing failed during execution", error=str(e))
+            self.logger.error(
+                "Authentication testing failed during execution",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
         self.logger.info(
@@ -393,7 +398,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                 ]
 
         except Exception as e:
-            self.logger.error("Failed to load weak secrets wordlist", error=str(e))
+            self.logger.error(
+                "Failed to load weak secrets wordlist",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             weak_secrets = ["secret", "password", "123456"]
 
         return weak_secrets
@@ -1002,7 +1012,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                     )
 
         except Exception as e:
-            self.logger.error("Failed to test 'none' algorithm acceptance", error=str(e))
+            self.logger.error(
+                "Failed to test 'none' algorithm acceptance",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
         return findings
 
@@ -1417,7 +1432,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                 break
 
         except Exception as e:
-            self.logger.error("Failed to test algorithm confusion", error=str(e))
+            self.logger.error(
+                "Failed to test algorithm confusion",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
         finally:
             self.http_client.current_auth_context = None
 
@@ -1502,7 +1522,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                 findings.extend(expired_findings)
 
         except Exception as e:
-            self.logger.error("JWT expiration test failed", error=str(e))
+            self.logger.error(
+                "JWT expiration test failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
         return findings
 
@@ -3049,7 +3074,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             try:
                 return re.search(success_match, body, re.IGNORECASE) is not None
             except re.error as e:
-                self.logger.warning("Invalid otp_success_match regex", error=str(e))
+                self.logger.warning(
+                    "Invalid otp_success_match regex",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 return response.is_success
 
         failure_match = getattr(self.config, "otp_failure_match", None)
@@ -3057,7 +3087,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             try:
                 return re.search(failure_match, body, re.IGNORECASE) is None
             except re.error as e:
-                self.logger.warning("Invalid otp_failure_match regex", error=str(e))
+                self.logger.warning(
+                    "Invalid otp_failure_match regex",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 return response.is_success
 
         filter_size = getattr(self.config, "otp_filter_size", None)
@@ -3301,7 +3336,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                 return_exceptions=True,
             )
         except Exception as e:
-            self.logger.error("OTP race-condition gather failed", error=str(e))
+            self.logger.error(
+                "OTP race-condition gather failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             return findings
 
         valid_responses = [r for r in race_responses if isinstance(r, Response)]
@@ -3522,7 +3562,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             self.logger.info("Users wordlist loaded", count=len(users), path=str(path))
             return users
         except OSError as e:
-            self.logger.error("Failed to read users wordlist", error=str(e))
+            self.logger.error(
+                "Failed to read users wordlist",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             return []
 
     def _login_attempt_succeeded(self, response: Response) -> bool:
@@ -3547,7 +3592,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             try:
                 return re.search(success_match, body, re.IGNORECASE) is not None
             except re.error as e:
-                self.logger.warning("Invalid success_match regex", error=str(e))
+                self.logger.warning(
+                    "Invalid success_match regex",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 return response.is_success
 
         failure_match = getattr(self.config, "failure_match", None)
@@ -3555,7 +3605,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             try:
                 return re.search(failure_match, body, re.IGNORECASE) is None
             except re.error as e:
-                self.logger.warning("Invalid failure_match regex", error=str(e))
+                self.logger.warning(
+                    "Invalid failure_match regex",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 return response.is_success
 
         success_status_codes = getattr(self.config, "success_status_codes", None)
@@ -3807,7 +3862,12 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             self.logger.info("Passwords wordlist loaded", count=len(pwds), path=str(path))
             return pwds
         except OSError as e:
-            self.logger.error("Failed to read passwords wordlist", error=str(e))
+            self.logger.error(
+                "Failed to read passwords wordlist",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             return []
 
     async def _test_password_brute_force(self, login_endpoint: str) -> list[Finding]:

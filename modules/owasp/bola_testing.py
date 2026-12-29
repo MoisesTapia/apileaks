@@ -298,7 +298,12 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                     "Anonymous access testing completed", findings=len(anonymous_findings)
                 )
             except Exception as e:
-                self.logger.error("Anonymous access testing failed", error=str(e))
+                self.logger.error(
+                    "Anonymous access testing failed",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 raise
 
             # Step 3: Test horizontal privilege escalation
@@ -312,7 +317,12 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                     findings=len(horizontal_findings),
                 )
             except Exception as e:
-                self.logger.error("Horizontal privilege escalation testing failed", error=str(e))
+                self.logger.error(
+                    "Horizontal privilege escalation testing failed",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 # Don't raise here, continue with other tests
 
             # Step 4: Test object access validation across auth contexts
@@ -323,7 +333,12 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                     "Object access validation testing completed", findings=len(validation_findings)
                 )
             except Exception as e:
-                self.logger.error("Object access validation testing failed", error=str(e))
+                self.logger.error(
+                    "Object access validation testing failed",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 # Don't raise here, continue with other tests
 
             # Step 5: Test ID enumeration vulnerabilities
@@ -334,7 +349,12 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                     "ID enumeration testing completed", findings=len(enumeration_findings)
                 )
             except Exception as e:
-                self.logger.error("ID enumeration testing failed", error=str(e))
+                self.logger.error(
+                    "ID enumeration testing failed",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 # Don't raise here, continue with other tests
 
             # Step 6: Composite / multi-tenant BOLA (opt-in, Requirement 29).
@@ -350,7 +370,12 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                         "Composite BOLA testing completed", findings=len(composite_findings)
                     )
                 except Exception as e:
-                    self.logger.error("Composite BOLA testing failed", error=str(e))
+                    self.logger.error(
+                        "Composite BOLA testing failed",
+                        error=str(e),
+                        error_type=type(e).__name__,
+                        exc_info=True,
+                    )
                     # Don't raise here, continue with other tests
 
             # Step 7: ID leakage harvesting + identifier predictability (opt-in,
@@ -377,7 +402,12 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                         findings=len(predictability_findings),
                     )
                 except Exception as e:
-                    self.logger.error("ID leakage / predictability testing failed", error=str(e))
+                    self.logger.error(
+                        "ID leakage / predictability testing failed",
+                        error=str(e),
+                        error_type=type(e).__name__,
+                        exc_info=True,
+                    )
                     # Don't raise here, continue with other tests
 
             # Step 8: Declarative Unauthorized_Endpoint_Assertions (Req 55). Only
@@ -391,11 +421,21 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                     findings=len(assertion_findings),
                 )
             except Exception as e:
-                self.logger.error("Unauthorized-endpoint assertion evaluation failed", error=str(e))
+                self.logger.error(
+                    "Unauthorized-endpoint assertion evaluation failed",
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
                 # Don't raise here, continue with other tests
 
         except Exception as e:
-            self.logger.error("BOLA testing failed during execution", error=str(e))
+            self.logger.error(
+                "BOLA testing failed during execution",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
         self.logger.info(
@@ -615,7 +655,12 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
             self.http_client.current_auth_context = None
             self.logger.debug("Set anonymous context (no authentication)")
         except Exception as e:
-            self.logger.error("Failed to set anonymous context", error=str(e))
+            self.logger.error(
+                "Failed to set anonymous context",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
         for i, identifier in enumerate(identifiers):

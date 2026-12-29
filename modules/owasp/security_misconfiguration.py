@@ -134,7 +134,12 @@ class SecurityMisconfigModule(OWASPModule):
             self.logger.debug("Security headers analysis completed", findings=len(header_findings))
 
         except Exception as e:
-            self.logger.error("Security misconfiguration testing failed", error=str(e))
+            self.logger.error(
+                "Security misconfiguration testing failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
         self.logger.info(

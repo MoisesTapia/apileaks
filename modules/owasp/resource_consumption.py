@@ -192,7 +192,12 @@ class ResourceConsumptionModule(OWASPModule):
             )
 
         except Exception as e:
-            self.logger.error("Resource consumption testing failed", error=str(e))
+            self.logger.error(
+                "Resource consumption testing failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
         self.logger.info(

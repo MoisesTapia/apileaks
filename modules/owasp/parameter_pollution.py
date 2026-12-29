@@ -108,7 +108,12 @@ class ParameterPollutionModule(OWASPModule, SafeModeGuard):
             )
             probes_issued = await self._test_imported_requests(endpoints, findings, probes_issued)
         except Exception as e:
-            self.logger.error("Parameter pollution testing failed", error=str(e))
+            self.logger.error(
+                "Parameter pollution testing failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
         self.logger.info(

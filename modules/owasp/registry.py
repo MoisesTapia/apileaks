@@ -103,7 +103,13 @@ class OWASPModuleRegistry:
             return findings
 
         except Exception as e:
-            self.logger.error("OWASP module execution failed", module=module_name, error=str(e))
+            self.logger.error(
+                "OWASP module execution failed",
+                module=module_name,
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
     async def execute_all_modules(
