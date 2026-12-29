@@ -21,6 +21,12 @@ if TYPE_CHECKING:
     pass
 
 
+# Cloud metadata logical targets — probes for these emit SSRF_CLOUD_METADATA
+# when a signature match is found (Requirements 6.6, 2.4). Defined once at
+# module scope (audit D04) rather than re-declared inside each test method.
+CLOUD_METADATA_TARGETS = frozenset({"169.254.169.254", "metadata.google.internal"})
+
+
 # ---------------------------------------------------------------------------
 # Probe dataclasses
 # ---------------------------------------------------------------------------
@@ -409,10 +415,6 @@ class SSRFTestingModule(OWASPModule):
         """
         findings: list[Finding] = []
 
-        # Cloud metadata logical targets — probes for these emit SSRF_CLOUD_METADATA
-        # when a signature match is found (Requirement 6.6, 2.4).
-        CLOUD_METADATA_TARGETS = {"169.254.169.254", "metadata.google.internal"}
-
         # 1. Internal-target injection (query params + headers)
         for probe in internal_probes:
             payload = probe.payload
@@ -680,7 +682,6 @@ class SSRFTestingModule(OWASPModule):
                     raw_finding.method = probe_method
 
                     # Apply the same category/severity overrides as _test_endpoint.
-                    CLOUD_METADATA_TARGETS = {"169.254.169.254", "metadata.google.internal"}
                     status_code = result.status_code if result is not None else 0
                     is_2xx = 200 <= status_code < 300
                     signature_matched = (
@@ -1438,8 +1439,6 @@ class SSRFTestingModule(OWASPModule):
             self.http_client.current_auth_context = None
         except AttributeError:
             _saved_auth = None
-
-        CLOUD_METADATA_TARGETS = {"169.254.169.254", "metadata.google.internal"}
 
         try:
             for field_name in body_fields:

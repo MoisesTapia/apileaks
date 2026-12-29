@@ -53,6 +53,10 @@ from utils.graphql_probe import (
 # fuzzing. Must be >= 16 to satisfy reflection-detection requirements (R3.1).
 SENTINEL_LEN = 20
 
+# Default in-flight Discovery_Request concurrency when the config does not set
+# one (audit D04). The semaphore caps concurrent requests to this value.
+DEFAULT_CONCURRENCY = 50
+
 
 def normalize_extensions(raw: list[str]) -> list[str]:
     """
@@ -301,7 +305,7 @@ class EndpointFuzzer:
 
         # Concurrency limit (Concurrency_Limit). The semaphore caps the number of
         # in-flight Discovery_Requests so they never exceed self.concurrency.
-        self.concurrency = config.concurrency or 50
+        self.concurrency = config.concurrency or DEFAULT_CONCURRENCY
         self._semaphore = asyncio.Semaphore(self.concurrency)
 
         # Marker mode / positional fuzzing state (Fuzz_Marker, Requirements 39/45).

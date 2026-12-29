@@ -14,6 +14,11 @@ import click
 from cli.owasp_descriptors import OWASP_MODULE_DESCRIPTORS
 from core import __version__ as APILEAK_VERSION
 
+# Minimum baseline/response content-length delta (bytes) that is treated as a
+# "significant" body difference worth surfacing even when the status code did
+# not change (audit D04). Below this, the difference is considered noise.
+_SIGNIFICANT_BODY_DIFF_BYTES = 20
+
 
 def print_banner():
     """Print APILeaks banner"""
@@ -175,7 +180,7 @@ def _report_attack_result(result):
     # did not change (common in CTF/lab environments).
     if result.baseline_comparison:
         length_diff = abs(result.baseline_comparison.get("content_length_diff", 0))
-        if length_diff > 20 and response.body and response.body.strip():
+        if length_diff > _SIGNIFICANT_BODY_DIFF_BYTES and response.body and response.body.strip():
             click.echo("   ⚠️  Response body differs from baseline:")
             click.echo(f"   📄 Response: {response.body.strip()}")
 

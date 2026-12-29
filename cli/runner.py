@@ -105,20 +105,15 @@ def evaluate_severity_gate(counts, fail_on):
 def _run_ai_triage_section(results, ai_config) -> None:
     """Run AI-assisted finding triage and print the result as a console section.
 
-    This helper is called synchronously from within the already-running asyncio
-    event loop of ``run_enhanced_apileak`` via ``asyncio.run_coroutine_threadsafe``
-    — actually, since we ARE in an async context we call the coroutine directly
-    via a new small event loop on a thread, OR we delegate to a sync wrapper that
-    calls ``asyncio.run``.  Because ``run_enhanced_apileak`` itself is awaited
-    inside an outer ``asyncio.run`` we cannot nest ``asyncio.run`` directly; we
-    therefore use ``asyncio.get_event_loop().run_until_complete`` — but the
-    cleanest approach given the existing code pattern is to accept the coroutine
-    here and run it with the already-running loop via ``await``.
+    Synchronous helper called from within the caller's already-running asyncio
+    event loop. The triage coroutine is executed on a one-off worker thread with
+    its own event loop (``ThreadPoolExecutor`` + ``asyncio.run``) so it does not
+    nest ``asyncio.run`` inside the running loop.
 
-    To keep the call-site simple this function is intentionally **synchronous**:
-    it creates a tiny new event loop so it can be called from within a running
-    loop context without nesting.  Failures at every stage are caught and logged
-    as WARNING — the scan result is never affected (Requirement 5.3).
+    The section is strictly additive and best-effort: a missing ``utils.ai``
+    extra, a provider build failure, or any error during triage is caught and
+    logged at WARNING, and the function returns without affecting the scan
+    result (Requirement 5.3).
 
     Args:
         results: Scan results object produced by ``APILeakCore.run_scan``.
