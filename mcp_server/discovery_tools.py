@@ -33,8 +33,8 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from cli.config_builders import create_enhanced_config, resolve_max_depth
 from core import ConfigurationManager
+from core.config_builders import create_enhanced_config, resolve_max_depth
 from core.engine import APILeakCore
 from core.logging import get_logger
 from mcp_server.schemas import MCPToolError, MCPToolResult, MCPToolSpec

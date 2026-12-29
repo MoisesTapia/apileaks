@@ -19,9 +19,9 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from cli.config_builders import create_enhanced_config, resolve_max_depth
 from cli.owasp_descriptors import all_keys as all_owasp_keys
 from core import ConfigurationManager
+from core.config_builders import create_enhanced_config, resolve_max_depth
 from core.engine import APILeakCore
 from core.logging import get_logger
 from mcp_server.schemas import MCPToolResult, MCPToolSpec
@@ -208,7 +208,7 @@ SCAN_OUTPUT_SCHEMA: dict[str, Any] = {
 def _build_scan_config(params: dict[str, Any]):
     """Build an :class:`~core.config.APILeakConfig` from MCP ``params``.
 
-    Uses :func:`~cli.config_builders.create_enhanced_config` and
+    Uses :func:`~core.config_builders.create_enhanced_config` and
     :class:`~core.ConfigurationManager` — the same path the CLI ``scan``
     command uses — so option semantics are byte-identical.
 

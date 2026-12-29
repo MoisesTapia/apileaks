@@ -38,10 +38,10 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from cli.config_builders import create_enhanced_config, resolve_max_depth
 from cli.owasp_descriptors import OWASP_MODULE_DESCRIPTORS, OwaspModuleDescriptor
 from cli.parsers import parse_auth_context_option
 from core import ConfigurationManager
+from core.config_builders import create_enhanced_config, resolve_max_depth
 from core.engine import APILeakCore
 from core.logging import get_logger
 from mcp_server.schemas import MCPToolError, MCPToolResult, MCPToolSpec
@@ -617,7 +617,7 @@ def _build_owasp_module_config(
 ):
     """Build an :class:`~core.config.APILeakConfig` for a single OWASP module.
 
-    Uses the same :func:`~cli.config_builders.create_enhanced_config` path the
+    Uses the same :func:`~core.config_builders.create_enhanced_config` path the
     CLI uses, then overrides ``enabled_modules`` to contain only the target
     module key so the engine runs exclusively that module's detection logic.
 
