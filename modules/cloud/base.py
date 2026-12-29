@@ -11,9 +11,15 @@ the GatewayFindingNormalizer converts to standard Finding objects.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+
+from core.logging import get_logger
+from utils.cloud.backoff import with_exponential_backoff
+
+_logger = get_logger(__name__)
 
 
 class GatewaySeverity(str, Enum):
@@ -205,3 +211,64 @@ class CloudGatewayAuditor(ABC):
         destructive operations.
         """
         ...
+
+    # ------------------------------------------------------------------
+    # Shared error handling + resilient call helper (audit B05).
+    # Each provider implements only _classify_error / _error_log_context;
+    # the log+raise skeleton and the backoff wrapper live here once.
+    # ------------------------------------------------------------------
+
+    def _classify_error(self, exc: Exception) -> str | None:
+        """Classify an SDK exception as ``"throttle"``, ``"permission"`` or
+        ``None`` (non-fatal). Overridden per provider."""
+        return None
+
+    def _error_log_context(self) -> dict[str, Any]:
+        """Provider-specific identifying fields added to non-fatal error logs
+        (e.g. ``{"project": ...}`` / ``{"subscription": ...}``). Overridden."""
+        return {}
+
+    def _handle_cloud_error(self, operation: str, exc: Exception) -> None:
+        """Shared non-fatal error handling.
+
+        Classifies ``exc`` via :meth:`_classify_error` and raises
+        :class:`ProviderThrottledError` / :class:`InsufficientPermissionsError`
+        accordingly, or logs the failure (with ``exc_info`` so a real bug is
+        visible) and returns so the audit continues.
+        """
+        ctx = {
+            "provider": self.get_provider_name(),
+            "operation": operation,
+            **self._error_log_context(),
+        }
+        kind = self._classify_error(exc)
+        if kind == "throttle":
+            _logger.warning(
+                "Cloud operation throttled — will retry with backoff", error=str(exc), **ctx
+            )
+            raise ProviderThrottledError(str(exc)) from exc
+        if kind == "permission":
+            _logger.warning("Insufficient permissions for cloud operation", error=str(exc), **ctx)
+            raise InsufficientPermissionsError(str(exc)) from exc
+        _logger.warning(
+            "Cloud operation failed (non-fatal, continuing audit)",
+            error=str(exc),
+            error_type=type(exc).__name__,
+            exc_info=True,
+            **ctx,
+        )
+
+    async def _call_with_backoff(
+        self, fn: Callable[..., Any], *args: Any, operation: str, **kwargs: Any
+    ) -> Any:
+        """Call ``fn`` with exponential backoff on throttling, converting SDK
+        errors via :meth:`_handle_cloud_error` (shared across providers — B05)."""
+
+        def _call() -> Any:
+            try:
+                return fn(*args, **kwargs)
+            except Exception as exc:
+                self._handle_cloud_error(operation, exc)
+                return None  # only reached for non-fatal (logged) errors
+
+        return await with_exponential_backoff(_call, retry_on=ProviderThrottledError)

@@ -33,7 +33,6 @@ from modules.cloud.base import (
     http_status_of as _http_status_of,
 )
 from utils.cloud.azure_client import AzureAPIMClient
-from utils.cloud.backoff import with_exponential_backoff
 from utils.cloud.readonly_guard import CloudReadOnlyGuard
 
 logger = get_logger(__name__)
@@ -720,73 +719,22 @@ class AzureAPIMAuditor(CloudGatewayAuditor):
             return f"{base}/{resource_type}/{resource_name}"
         return base
 
-    def _handle_azure_error(self, operation: str, exc: Exception) -> None:
-        """
-        Translate Azure SDK exceptions to structured log entries or re-raise
-        as ``InsufficientPermissionsError`` for permission-related failures or
-        ``ProviderThrottledError`` for rate-limit failures.
-        """
+    def _classify_error(self, exc: Exception) -> str | None:
+        """Classify an Azure SDK error by structured HTTP status / error code
+        (never substring the message — audit A06)."""
         exc_type = type(exc).__name__
         status = _http_status_of(exc)
         # Azure's error code (e.g. "AuthorizationFailed") lives on exc.error.code.
         error_code = str(getattr(getattr(exc, "error", None), "code", "") or "")
+        if status == 429 or exc_type == "TooManyRequestsError":
+            return "throttle"
+        if status == 403 or error_code == "AuthorizationFailed":
+            return "permission"
+        return None
 
-        # Classify by the SDK's structured HTTP status / error code, not by
-        # substring-matching the message (which misclassified errors whose text
-        # contained "403"/"429" — audit A06).
-        is_throttled = status == 429 or exc_type == "TooManyRequestsError"
-        is_permission_denied = status == 403 or error_code == "AuthorizationFailed"
+    def _error_log_context(self) -> dict[str, Any]:
+        return {"subscription": self._client.subscription_id}
 
-        if is_throttled:
-            logger.warning(
-                "Azure operation throttled — will retry with backoff",
-                operation=operation,
-                error=str(exc),
-                subscription=self._client.subscription_id,
-            )
-            raise ProviderThrottledError(str(exc)) from exc
-
-        if is_permission_denied:
-            logger.warning(
-                "Insufficient Azure permissions",
-                operation=operation,
-                error=str(exc),
-                subscription=self._client.subscription_id,
-            )
-            raise InsufficientPermissionsError(str(exc)) from exc
-
-        logger.warning(
-            "Azure operation failed (non-fatal)",
-            operation=operation,
-            error=str(exc),
-            subscription=self._client.subscription_id,
-        )
-
-    async def _call_with_backoff(
-        self,
-        fn: Any,
-        *args: Any,
-        operation: str,
-        **kwargs: Any,
-    ) -> Any:
-        """
-        Call *fn* with exponential backoff on :class:`ProviderThrottledError`.
-
-        Converts Azure SDK exceptions to the appropriate
-        :class:`InsufficientPermissionsError` or :class:`ProviderThrottledError`
-        before retrying.
-
-        Parameters
-        ----------
-        fn:        Sync callable.
-        operation: Human-readable name used in log messages.
-        """
-
-        def _call() -> Any:
-            try:
-                return fn(*args, **kwargs)
-            except Exception as exc:
-                self._handle_azure_error(operation, exc)
-                return None  # only reached for non-fatal (logged) errors
-
-        return await with_exponential_backoff(_call, retry_on=ProviderThrottledError)
+    def _handle_azure_error(self, operation: str, exc: Exception) -> None:
+        """Delegate to the shared base handler (retained for existing callers)."""
+        self._handle_cloud_error(operation, exc)

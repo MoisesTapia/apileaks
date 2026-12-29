@@ -33,7 +33,6 @@ from modules.cloud.base import (
 from modules.cloud.base import (
     http_status_of as _http_status_of,
 )
-from utils.cloud.backoff import with_exponential_backoff
 from utils.cloud.gcp_client import GCPGatewayClient
 from utils.cloud.readonly_guard import CloudReadOnlyGuard
 
@@ -569,78 +568,25 @@ class GCPGatewayAuditor(CloudGatewayAuditor):
     # Resilient call helper (backoff + error conversion)
     # ------------------------------------------------------------------
 
-    async def _call_with_backoff(
-        self,
-        fn: Any,
-        *args: Any,
-        operation: str,
-        **kwargs: Any,
-    ) -> Any:
-        """
-        Call *fn* with exponential backoff on :class:`ProviderThrottledError`.
-
-        Converts Google API exceptions to the appropriate
-        :class:`InsufficientPermissionsError` or :class:`ProviderThrottledError`
-        before retrying.
-
-        Parameters
-        ----------
-        fn:        Sync or async callable.
-        operation: Human-readable name used in log messages.
-        """
-
-        def _call() -> Any:
-            try:
-                return fn(*args, **kwargs)
-            except Exception as exc:
-                self._handle_gcp_error(operation, exc)
-                return None  # only reached for non-fatal (logged) errors
-
-        return await with_exponential_backoff(_call, retry_on=ProviderThrottledError)
-
     # ------------------------------------------------------------------
-    # Error handling (Requirement 9)
+    # Error handling (Requirement 9) — classification only; the shared
+    # log/raise skeleton and _call_with_backoff live in base (audit B05).
     # ------------------------------------------------------------------
 
-    def _handle_gcp_error(self, operation: str, exc: Exception) -> None:
-        """
-        Log and re-raise as the appropriate CloudAuditError subclass.
-
-        Non-fatal: callers catch CloudAuditError when they want to continue
-        the audit past a failed operation.
-        """
+    def _classify_error(self, exc: Exception) -> str | None:
+        """Classify a Google API error by structured HTTP status + class name
+        (never substring the message — audit A06)."""
         exc_type = type(exc).__name__
         status = _http_status_of(exc)
+        if status == 429 or exc_type in ("ResourceExhausted", "TooManyRequests"):
+            return "throttle"
+        if status == 403 or exc_type in ("PermissionDenied", "Forbidden"):
+            return "permission"
+        return None
 
-        # Classify by the SDK's structured HTTP status and exception class name
-        # (avoid a hard import of google.api_core.exceptions so the module still
-        # loads without the GCP SDK). Do NOT substring-match the message text:
-        # a resource name or detail containing "403"/"429" misclassified errors
-        # and misdrove retry/skip logic (audit A06).
-        is_permission_denied = status == 403 or exc_type in ("PermissionDenied", "Forbidden")
-        is_throttled = status == 429 or exc_type in ("ResourceExhausted", "TooManyRequests")
+    def _error_log_context(self) -> dict[str, Any]:
+        return {"project": self._client.project_id}
 
-        if is_throttled:
-            logger.warning(
-                "GCP operation throttled — will retry with backoff",
-                operation=operation,
-                error=str(exc),
-                project=self._client.project_id,
-            )
-            raise ProviderThrottledError(str(exc)) from exc
-
-        if is_permission_denied:
-            logger.warning(
-                "Insufficient GCP permissions for operation",
-                operation=operation,
-                error=str(exc),
-                project=self._client.project_id,
-            )
-            raise InsufficientPermissionsError(str(exc)) from exc
-
-        logger.warning(
-            "GCP operation failed (non-fatal, continuing audit)",
-            operation=operation,
-            error=str(exc),
-            project=self._client.project_id,
-        )
+    def _handle_gcp_error(self, operation: str, exc: Exception) -> None:
+        """Delegate to the shared base handler (retained for existing callers)."""
+        self._handle_cloud_error(operation, exc)

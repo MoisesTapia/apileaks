@@ -505,29 +505,6 @@ class AWSGatewayAuditor(CloudGatewayAuditor):
             account_context=self._account_context,
         )
 
-    def _audit_custom_domains(self) -> list[GatewayFinding]:
-        """Check 4.5 — custom domain TLS minimum version.
-
-        Iterates all custom domain names and delegates to `_check_stage_tls`
-        for each one.
-
-        .. deprecated::
-            Prefer :meth:`_audit_custom_domains_async`.  Kept for call sites
-            that are not yet async.
-        """
-        findings: list[GatewayFinding] = []
-        try:
-            domains = self._client.paginate_v1("get_domain_names", "items")
-        except Exception as exc:
-            self._handle_aws_error("get_domain_names", exc)
-            return findings
-
-        for domain in domains:
-            f = self._check_stage_tls(domain)
-            if f:
-                findings.append(f)
-        return findings
-
     async def _audit_custom_domains_async(self) -> list[GatewayFinding]:
         """Async version of :meth:`_audit_custom_domains` with backoff support."""
         findings: list[GatewayFinding] = []
@@ -613,46 +590,6 @@ class AWSGatewayAuditor(CloudGatewayAuditor):
                     account_context=self._account_context,
                 )
             )
-        return findings
-
-    def _audit_usage_plans(self) -> list[GatewayFinding]:
-        """Orchestrate checks 4.6 and 4.7 by delegating to the canonical helpers."""
-        findings: list[GatewayFinding] = []
-
-        try:
-            plans = self._client.paginate_v1("get_usage_plans", "items")
-        except Exception as exc:
-            self._handle_aws_error("get_usage_plans", exc)
-            plans = []
-
-        plan_key_ids: set[str] = set()
-
-        for plan in plans:
-            # 4.6 — delegate to standalone method
-            f = self._check_usage_plan_throttling(plan)
-            if f:
-                findings.append(f)
-
-            # Collect keys associated with this plan
-            plan_id = plan.get("id", "")
-            try:
-                plan_keys = self._client.paginate_v1(
-                    "get_usage_plan_keys", "items", usagePlanId=plan_id
-                )
-                for key in plan_keys:
-                    plan_key_ids.add(key.get("id", ""))
-            except Exception as exc:
-                self._handle_aws_error(f"get_usage_plan_keys(plan={plan_id})", exc)
-
-        # 4.7 — delegate to standalone method
-        try:
-            all_keys = self._client.paginate_v1("get_api_keys", "items", includeValues=False)
-        except Exception as exc:
-            self._handle_aws_error("get_api_keys", exc)
-            all_keys = []
-
-        findings.extend(self._check_orphan_api_keys(all_keys, plan_key_ids))
-
         return findings
 
     async def _audit_usage_plans_async(self) -> list[GatewayFinding]:
@@ -925,49 +862,41 @@ class AWSGatewayAuditor(CloudGatewayAuditor):
     # Error handling (Requirement 9)
     # ------------------------------------------------------------------
 
-    def _handle_aws_error(self, operation: str, exc: Exception) -> None:
-        """
-        Convert boto3 ClientErrors to the appropriate CloudAuditError subclass.
-        Non-fatal (logs and continues); callers catch CloudAuditError if needed.
-        """
-        error_code = ""
-        try:
-            error_code = exc.response["Error"]["Code"]  # type: ignore[attr-defined]
-        except (AttributeError, KeyError, TypeError):
-            pass
-
-        if error_code in (
+    _AWS_PERMISSION_CODES = frozenset(
+        {
             "AccessDenied",
             "AccessDeniedException",
             "UnauthorizedException",
             "UnauthorizedClientException",
             "Forbidden",
-        ):
-            logger.warning(
-                "Insufficient permissions for AWS operation",
-                operation=operation,
-                error=str(exc),
-                account=self._account_context,
-            )
-            raise InsufficientPermissionsError(str(exc)) from exc
-        elif error_code in (
+        }
+    )
+    _AWS_THROTTLE_CODES = frozenset(
+        {
             "ThrottlingException",
             "TooManyRequestsException",
             "LimitExceededException",
             "RequestThrottledException",
             "SlowDown",
-        ):
-            logger.warning(
-                "AWS operation throttled — will retry with backoff",
-                operation=operation,
-                error=str(exc),
-                account=self._account_context,
-            )
-            raise ProviderThrottledError(str(exc)) from exc
-        else:
-            logger.warning(
-                "AWS operation failed (non-fatal, continuing audit)",
-                operation=operation,
-                error=str(exc),
-                account=self._account_context,
-            )
+        }
+    )
+
+    def _classify_error(self, exc: Exception) -> str | None:
+        """Classify a boto3 ClientError by its structured error code."""
+        error_code = ""
+        try:
+            error_code = exc.response["Error"]["Code"]  # type: ignore[attr-defined]
+        except (AttributeError, KeyError, TypeError):
+            pass
+        if error_code in self._AWS_PERMISSION_CODES:
+            return "permission"
+        if error_code in self._AWS_THROTTLE_CODES:
+            return "throttle"
+        return None
+
+    def _error_log_context(self) -> dict[str, Any]:
+        return {"account": self._account_context}
+
+    def _handle_aws_error(self, operation: str, exc: Exception) -> None:
+        """Delegate to the shared base handler (retained for existing callers)."""
+        self._handle_cloud_error(operation, exc)
