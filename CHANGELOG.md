@@ -4,6 +4,55 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] — 2026-12-29
+
+A security-hardening and architecture release. The CLI contract is unchanged —
+every existing command works identically — but the importable Python API has
+breaking changes (see **Breaking**), hence the major bump.
+
+### Added
+- **`apileaks version`** command and a passive startup notice that check GitHub
+  for a newer release and tell you when one is available. Best-effort: cached
+  for 24h, 2.5s timeout, silent on failure, and fully disabled by
+  `APILEAKS_NO_UPDATE_CHECK`. Shown only on an interactive terminal.
+
+### Security
+- **Stored XSS in the HTML report fixed at the root**: the report is now
+  rendered from an autoescaped Jinja2 template, so every target-influenced
+  value (endpoints, evidence, payloads, target URL) is escaped automatically.
+- MCP hardening: single-use/expiring destructive-confirmation tokens, bounded
+  rate-limiter memory, and status-code-based (not substring) cloud error
+  classification.
+- Secret scanner: overlapping matches for one leaked token are de-duplicated,
+  and short secrets are no longer mostly revealed by `redact()`.
+
+### Changed
+- Large internal refactor (debt paydown): `core/config.py` split into domain
+  modules, findings model moved to `core/findings.py`, config construction
+  moved to `core/config_builders.py`, OWASP module registration is now
+  table-driven, broad `except Exception` handlers narrowed/annotated, the HTTP
+  report moved to Jinja2, and shared cloud/finding/AI-provider helpers extracted.
+  All import sites keep working via re-export shims.
+- Version and default User-Agent now derive from a single source
+  (`core.__version__`) so they never drift.
+- Docker: the base image now ships `cli/` (it was missing, which crashed every
+  command with `ModuleNotFoundError: cli`); image labels and `docker-compose.yml`
+  cleaned up.
+
+### Fixed
+- Config loading surfaces real validation errors instead of an opaque wrapper;
+  module init failures no longer produce a "successful" partial scan.
+- `import_sources`: duplicate request headers are combined per RFC 7230 instead
+  of overwritten, and URL-like fields are detected in nested JSON bodies.
+
+### Breaking
+- Orchestrator classes renamed (programmatic API only; CLI unaffected):
+  `CloudAuditOrchestrator` → `CloudAuditRunner` (in `core.cloud_audit`) and
+  `CloudGatewayAuditCoordinator` (in `modules.cloud.orchestrator`); the two
+  classes previously shared a name. `EnhancedOrchestrator` → `ScanOrchestrator`.
+
+**Full changelog**: https://github.com/MoisesTapia/apileaks/compare/v1.1.0...v2.0.0
+
 ## [1.1.0] — 2026-12-26
 
 ### Added

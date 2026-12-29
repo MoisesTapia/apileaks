@@ -2,7 +2,7 @@
 title: APILeaks — Enterprise API Security Testing
 ---
 
-# APILeaks v1.1.0
+# APILeaks v2.0.0
 
 <div align="center">
   <img src="assets/logo.png" alt="APILeaks Logo" width="400" style="margin: 20px auto; display: block;"/>

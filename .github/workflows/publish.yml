@@ -3,7 +3,7 @@ name: Publish apileaks
 on:
   push:
     tags:
-      - "v*.*.*"   # Triggered on tags like v1.0.0
+      - "v*.*.*"   # Triggered on tags like v2.0.0
 
 jobs:
   # ── 1. Build & Publish to PyPI ────────────────────────────────────────────
