@@ -25,8 +25,8 @@ from utils.ai.provider_base import (
     AIConfig,
     LLMProvider,
     LLMProviderUnavailableError,
-    LLMRateLimitError,
     LLMResponseParseError,
+    translate_sdk_errors,
 )
 from utils.ai.retry import retry_with_backoff
 
@@ -181,29 +181,21 @@ class AnthropicProvider(LLMProvider):
 
         async def _attempt() -> str:
             async def _call() -> str:
-                try:
+                with translate_sdk_errors(
+                    provider="Anthropic",
+                    api_key_env=_API_KEY_ENV_VAR,
+                    timeout=timeout,
+                    rate_limit_error=_AnthropicRateLimitError,
+                    timeout_error=_AnthropicTimeoutError,
+                    connection_error=_AnthropicConnectionError,
+                    auth_error=_AnthropicAuthError,
+                    api_error=_anthropic_sdk.APIError,  # type: ignore[union-attr]
+                ):
                     response = await client.messages.create(
                         model=self._model,
                         max_tokens=max_tokens,
                         messages=[{"role": "user", "content": prompt}],
                     )
-                except _AnthropicRateLimitError as exc:  # type: ignore[misc]
-                    # Raise the retryable sentinel so retry_with_backoff handles it.
-                    raise LLMRateLimitError(f"Anthropic rate limit (HTTP 429): {exc}") from exc
-                except _AnthropicTimeoutError as exc:  # type: ignore[misc]
-                    raise LLMProviderUnavailableError(
-                        f"Anthropic request timed out after {timeout}s: {exc}"
-                    ) from exc
-                except _AnthropicConnectionError as exc:  # type: ignore[misc]
-                    raise LLMProviderUnavailableError(f"Anthropic connection error: {exc}") from exc
-                except _AnthropicAuthError as exc:  # type: ignore[misc]
-                    raise LLMProviderUnavailableError(
-                        f"Anthropic authentication error — check {_API_KEY_ENV_VAR}: {exc}"
-                    ) from exc
-                except _anthropic_sdk.APIError as exc:  # type: ignore[union-attr]
-                    raise LLMProviderUnavailableError(
-                        f"Anthropic API error ({type(exc).__name__}): {exc}"
-                    ) from exc
 
                 # Parse the response content.
                 try:

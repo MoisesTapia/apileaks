@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -63,6 +65,55 @@ class LLMRateLimitError(LLMProviderUnavailableError):
     Raised by concrete providers when the underlying SDK signals a rate-limit;
     handled transparently by :func:`utils.ai.retry.retry_with_backoff`.
     """
+
+
+# ---------------------------------------------------------------------------
+# Shared SDK error translation
+# ---------------------------------------------------------------------------
+
+
+@contextmanager
+def translate_sdk_errors(
+    *,
+    provider: str,
+    api_key_env: str,
+    timeout: float,
+    rate_limit_error: type[BaseException],
+    timeout_error: type[BaseException],
+    connection_error: type[BaseException],
+    auth_error: type[BaseException],
+    api_error: type[BaseException],
+) -> Iterator[None]:
+    """Translate a provider SDK's exceptions into the common LLM error types.
+
+    Shared by the OpenAI and Anthropic providers (audit D06), whose SDKs expose
+    the same distinct exception classes (rate-limit / timeout / connection /
+    auth / generic API error). The ``except`` order keeps the specific classes
+    before the generic ``api_error`` (in both SDKs the specific errors subclass
+    the generic one). Bedrock maps botocore error *codes* instead and keeps its
+    own translation.
+
+    Wrap only the SDK call in the ``with`` block; response parsing (which raises
+    :class:`LLMResponseParseError`) stays outside so it is not reinterpreted.
+    """
+    try:
+        yield
+    except rate_limit_error as exc:
+        raise LLMRateLimitError(f"{provider} rate limit (HTTP 429): {exc}") from exc
+    except timeout_error as exc:
+        raise LLMProviderUnavailableError(
+            f"{provider} request timed out after {timeout}s: {exc}"
+        ) from exc
+    except connection_error as exc:
+        raise LLMProviderUnavailableError(f"{provider} connection error: {exc}") from exc
+    except auth_error as exc:
+        raise LLMProviderUnavailableError(
+            f"{provider} authentication error — check {api_key_env}: {exc}"
+        ) from exc
+    except api_error as exc:
+        raise LLMProviderUnavailableError(
+            f"{provider} API error ({type(exc).__name__}): {exc}"
+        ) from exc
 
 
 # ---------------------------------------------------------------------------

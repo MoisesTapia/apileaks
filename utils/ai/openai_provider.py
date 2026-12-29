@@ -25,8 +25,8 @@ from utils.ai.provider_base import (
     AIConfig,
     LLMProvider,
     LLMProviderUnavailableError,
-    LLMRateLimitError,
     LLMResponseParseError,
+    translate_sdk_errors,
 )
 from utils.ai.retry import retry_with_backoff
 
@@ -184,29 +184,21 @@ class OpenAIProvider(LLMProvider):
 
         async def _attempt() -> str:
             async def _call() -> str:
-                try:
+                with translate_sdk_errors(
+                    provider="OpenAI",
+                    api_key_env=_API_KEY_ENV_VAR,
+                    timeout=timeout,
+                    rate_limit_error=_OpenAIRateLimitError,
+                    timeout_error=_OpenAITimeoutError,
+                    connection_error=_OpenAIConnectionError,
+                    auth_error=_OpenAIAuthError,
+                    api_error=_openai_sdk.APIError,  # type: ignore[union-attr]
+                ):
                     response = await client.chat.completions.create(
                         model=self._model,
                         messages=[{"role": "user", "content": prompt}],
                         max_tokens=max_tokens,
                     )
-                except _OpenAIRateLimitError as exc:  # type: ignore[misc]
-                    # Raise the retryable sentinel so retry_with_backoff handles it.
-                    raise LLMRateLimitError(f"OpenAI rate limit (HTTP 429): {exc}") from exc
-                except _OpenAITimeoutError as exc:  # type: ignore[misc]
-                    raise LLMProviderUnavailableError(
-                        f"OpenAI request timed out after {timeout}s: {exc}"
-                    ) from exc
-                except _OpenAIConnectionError as exc:  # type: ignore[misc]
-                    raise LLMProviderUnavailableError(f"OpenAI connection error: {exc}") from exc
-                except _OpenAIAuthError as exc:  # type: ignore[misc]
-                    raise LLMProviderUnavailableError(
-                        f"OpenAI authentication error — check {_API_KEY_ENV_VAR}: {exc}"
-                    ) from exc
-                except _openai_sdk.APIError as exc:  # type: ignore[union-attr]
-                    raise LLMProviderUnavailableError(
-                        f"OpenAI API error ({type(exc).__name__}): {exc}"
-                    ) from exc
 
                 # Parse the response.
                 try:
