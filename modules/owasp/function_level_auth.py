@@ -980,9 +980,8 @@ class FunctionLevelAuthModule(OWASPModule, SafeModeGuard):
         payload: str | None = None,
         response_snippet: str | None = None,
     ) -> Finding:
-        return Finding(
+        return self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category=category,
             owasp_category="API5",
             severity=severity,

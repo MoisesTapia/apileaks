@@ -707,7 +707,7 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
 
                 # Check if object is accessible without authentication
                 if self._is_object_accessible(response, baseline):
-                    finding = Finding(
+                    finding = self._new_finding(
                         id=str(uuid.uuid4()),
                         scan_id="",  # Will be set by findings collector
                         category="BOLA_ANONYMOUS_ACCESS",
@@ -828,9 +828,8 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                         user1_response, user2_response
                     )
                     if same:
-                        finding = Finding(
+                        finding = self._new_finding(
                             id=str(uuid.uuid4()),
-                            scan_id="",
                             category="BOLA_HORIZONTAL_ESCALATION",
                             owasp_category="API1",
                             severity=Severity.CRITICAL,
@@ -961,9 +960,8 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                 evidence = f"Object {identifier.value} accessible to users with privilege levels {sorted(privilege_levels.values())}. "
                 evidence += f"Accessible contexts: {', '.join(accessible_contexts)}"
 
-                return Finding(
+                return self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="BOLA_OBJECT_ACCESS",
                     owasp_category="API1",
                     severity=Severity.HIGH,
@@ -1090,9 +1088,8 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
 
                 # Multiple foreign objects accessible => enumeration vulnerability.
                 if len(unauthorized_ids) >= 2:
-                    finding = Finding(
+                    finding = self._new_finding(
                         id=str(uuid.uuid4()),
-                        scan_id="",
                         category="BOLA_ID_ENUMERATION",
                         owasp_category="API1",
                         severity=Severity.HIGH,
@@ -2174,9 +2171,8 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
             confidence=confidence,
         )
 
-        return Finding(
+        return self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category=category,
             owasp_category="API1",
             severity=severity,
@@ -2499,9 +2495,8 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
             confidence=confidence,
         )
 
-        return Finding(
+        return self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category="BOLA_STATE_MANIPULATION",
             owasp_category="API1",
             severity=Severity.CRITICAL,
@@ -2908,9 +2903,8 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
             confidence=confidence,
         )
 
-        return Finding(
+        return self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category=category,
             owasp_category="API1",
             severity=Severity.HIGH,
@@ -3086,9 +3080,8 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                         continue
 
                     findings.append(
-                        Finding(
+                        self._new_finding(
                             id=str(uuid.uuid4()),
-                            scan_id="",
                             category="BOLA_ID_LEAKAGE",
                             owasp_category="API1",
                             severity=Severity.MEDIUM,
@@ -3402,9 +3395,8 @@ class BOLATestingModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                 identity_matched=False,
             )
             findings.append(
-                Finding(
+                self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="BOLA_PREDICTABLE_IDENTIFIER",
                     owasp_category="API1",
                     severity=Severity.MEDIUM,

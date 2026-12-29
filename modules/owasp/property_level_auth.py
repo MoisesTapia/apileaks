@@ -380,9 +380,8 @@ class PropertyLevelAuthModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                                 sensitive_field, auth_context
                             )
 
-                            finding = Finding(
+                            finding = self._new_finding(
                                 id=str(uuid.uuid4()),
-                                scan_id="",
                                 category="SENSITIVE_DATA_EXPOSURE",
                                 owasp_category="API3",
                                 severity=severity,
@@ -901,9 +900,8 @@ class PropertyLevelAuthModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                         dangerous_field, auth_context
                     )
 
-                    finding = Finding(
+                    finding = self._new_finding(
                         id=str(uuid.uuid4()),
-                        scan_id="",
                         category="MASS_ASSIGNMENT",
                         owasp_category="API3",
                         severity=severity,
@@ -1219,9 +1217,8 @@ class PropertyLevelAuthModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                     if self._is_readonly_modification_successful(
                         baseline_response, test_response, readonly_field, test_value
                     ):
-                        finding = Finding(
+                        finding = self._new_finding(
                             id=str(uuid.uuid4()),
-                            scan_id="",
                             category="READONLY_PROPERTY_MODIFICATION",
                             owasp_category="API3",
                             severity=Severity.HIGH,
@@ -1438,9 +1435,8 @@ class PropertyLevelAuthModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                 # Report fields that appear only for certain auth contexts
                 for unique_field in unique_to_context1:
                     if self._is_potentially_undocumented(unique_field):
-                        finding = Finding(
+                        finding = self._new_finding(
                             id=str(uuid.uuid4()),
-                            scan_id="",
                             category="UNDOCUMENTED_FIELD",
                             owasp_category="API3",
                             severity=Severity.MEDIUM,
@@ -1467,9 +1463,8 @@ class PropertyLevelAuthModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
 
                 for unique_field in unique_to_context2:
                     if self._is_potentially_undocumented(unique_field):
-                        finding = Finding(
+                        finding = self._new_finding(
                             id=str(uuid.uuid4()),
-                            scan_id="",
                             category="UNDOCUMENTED_FIELD",
                             owasp_category="API3",
                             severity=Severity.MEDIUM,

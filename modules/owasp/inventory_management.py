@@ -288,9 +288,8 @@ class InventoryManagementModule(OWASPModule):
     ) -> Finding:
         """Construct a Finding for a discovered version."""
         endpoint = version.base_url or base_url
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category=category,
             owasp_category=owasp_category,
             severity=severity,

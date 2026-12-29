@@ -191,9 +191,8 @@ class SecurityMisconfigModule(OWASPModule):
             severity = self._cors_severity(analysis)
             evidence = self._cors_evidence(analysis)
 
-            finding = Finding(
+            finding = self._new_finding(
                 id="",  # Will be set by findings collector
-                scan_id="",
                 category="CORS_MISCONFIGURATION",
                 owasp_category="API8",
                 severity=severity,
@@ -295,9 +294,8 @@ class SecurityMisconfigModule(OWASPModule):
                 f"Security headers score: {analysis.security_score}%."
             )
 
-            finding = Finding(
+            finding = self._new_finding(
                 id="",  # Will be set by findings collector
-                scan_id="",
                 category="MISSING_SECURITY_HEADERS",
                 owasp_category="API8",
                 severity=Severity.MEDIUM,

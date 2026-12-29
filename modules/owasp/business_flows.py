@@ -242,9 +242,8 @@ class BusinessFlowsTestingModule(OWASPModule):
                 successful_requests=successful,
             )
             findings.append(
-                Finding(
+                self._new_finding(
                     id="",
-                    scan_id="",
                     category="BUSINESS_FLOW_NO_LIMIT",
                     owasp_category="API6",
                     severity=Severity.HIGH,
@@ -327,9 +326,8 @@ class BusinessFlowsTestingModule(OWASPModule):
             unchanged_fields=list(unchanged_fields.keys()),
         )
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category="BUSINESS_FLOW_QUOTA_NOT_ENFORCED",
             owasp_category="API6",
             severity=Severity.HIGH,
@@ -453,9 +451,8 @@ class BusinessFlowsTestingModule(OWASPModule):
             successful_iterations=successful_iterations,
         )
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category="BUSINESS_FLOW_MULTI_STEP_BYPASS",
             owasp_category="API6",
             severity=Severity.HIGH,

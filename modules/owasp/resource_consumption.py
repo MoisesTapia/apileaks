@@ -235,9 +235,8 @@ class ResourceConsumptionModule(OWASPModule):
 
                 # Check if rate limiting is missing or ineffective
                 if not rate_limit_result.rate_limited:
-                    finding = Finding(
+                    finding = self._new_finding(
                         id="",  # Will be set by findings collector
-                        scan_id="",
                         category="MISSING_RATE_LIMITING",
                         owasp_category="API4",
                         severity=Severity.MEDIUM,
@@ -391,9 +390,8 @@ class ResourceConsumptionModule(OWASPModule):
                             Severity.HIGH if payload_size >= 10 * 1024 * 1024 else Severity.MEDIUM
                         )
 
-                        finding = Finding(
+                        finding = self._new_finding(
                             id="",
-                            scan_id="",
                             category="LARGE_PAYLOAD_ACCEPTED",
                             owasp_category="API4",
                             severity=severity,
@@ -540,9 +538,8 @@ class ResourceConsumptionModule(OWASPModule):
                 # Test deeply nested JSON
                 nested_result = await self._test_deeply_nested_json(endpoint_url, method)
                 if nested_result.success:
-                    finding = Finding(
+                    finding = self._new_finding(
                         id="",
-                        scan_id="",
                         category="DEEP_JSON_NESTING_ACCEPTED",
                         owasp_category="API4",
                         severity=Severity.MEDIUM,
@@ -562,9 +559,8 @@ class ResourceConsumptionModule(OWASPModule):
                 # Test large JSON arrays
                 array_result = await self._test_large_json_array(endpoint_url, method)
                 if array_result.success:
-                    finding = Finding(
+                    finding = self._new_finding(
                         id="",
-                        scan_id="",
                         category="LARGE_JSON_ARRAY_ACCEPTED",
                         owasp_category="API4",
                         severity=Severity.MEDIUM,
@@ -720,9 +716,8 @@ class ResourceConsumptionModule(OWASPModule):
                     if (
                         result.response_time > 5.0 and result.success
                     ):  # More than 5 seconds AND successful
-                        finding = Finding(
+                        finding = self._new_finding(
                             id="",
-                            scan_id="",
                             category="REDOS_VULNERABILITY",
                             owasp_category="API4",
                             severity=Severity.HIGH,
@@ -853,9 +848,8 @@ class ResourceConsumptionModule(OWASPModule):
                     if result.success and (result.response_time > 3.0 or result.status_code == 500):
                         severity = Severity.HIGH if result.status_code == 500 else Severity.MEDIUM
 
-                        finding = Finding(
+                        finding = self._new_finding(
                             id="",
-                            scan_id="",
                             category="COMPLEX_QUERY_PROCESSED",
                             owasp_category="API4",
                             severity=severity,

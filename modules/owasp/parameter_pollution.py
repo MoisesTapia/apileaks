@@ -421,9 +421,8 @@ class ParameterPollutionModule(OWASPModule, SafeModeGuard):
                 "client- and server-side validation of the same input."
             )
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category="HTTP_PARAMETER_POLLUTION",
             owasp_category="API8",
             severity=severity,

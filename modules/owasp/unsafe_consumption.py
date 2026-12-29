@@ -375,9 +375,8 @@ class UnsafeConsumptionModule(OWASPModule):
 
         indicator_note = f" (upstream indicator: '{indicator}')" if indicator else ""
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category="UNSAFE_UPSTREAM_DATA",
             owasp_category="API10",
             severity=Severity.HIGH,
@@ -495,9 +494,8 @@ class UnsafeConsumptionModule(OWASPModule):
 
         indicator_note = f" (upstream indicator: '{indicator}')" if indicator else ""
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category="UNSAFE_BLIND_REDIRECT",
             owasp_category="API10",
             severity=Severity.HIGH,
@@ -545,9 +543,8 @@ class UnsafeConsumptionModule(OWASPModule):
             scheme=parsed.scheme,
         )
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category="UNSAFE_CLEARTEXT_UPSTREAM",
             owasp_category="API10",
             severity=Severity.MEDIUM,

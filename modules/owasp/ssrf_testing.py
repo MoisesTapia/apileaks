@@ -498,9 +498,8 @@ class SSRFTestingModule(OWASPModule):
                         injection_point=injection_type,
                         status_code=result.status_code,
                     )
-                    bypass_finding = Finding(
+                    bypass_finding = self._new_finding(
                         id="",
-                        scan_id="",
                         category="SSRF_SCHEME_BYPASS",
                         owasp_category="API7",
                         severity=Severity.HIGH,
@@ -751,9 +750,8 @@ class SSRFTestingModule(OWASPModule):
                             field_name=field_name,
                             status_code=result.status_code,
                         )
-                        bypass_finding = Finding(
+                        bypass_finding = self._new_finding(
                             id="",
-                            scan_id="",
                             category="SSRF_SCHEME_BYPASS",
                             owasp_category="API7",
                             severity=Severity.HIGH,
@@ -850,9 +848,8 @@ class SSRFTestingModule(OWASPModule):
             response_size: int,
             response_time: float,
         ) -> Finding:
-            return Finding(
+            return self._new_finding(
                 id="",
-                scan_id="",
                 category="SSRF_BLIND",
                 owasp_category="API7",
                 severity=Severity.CRITICAL,
@@ -1062,9 +1059,8 @@ class SSRFTestingModule(OWASPModule):
             )
 
             payload_str = f"http://127.0.0.1:{port}/"
-            finding = Finding(
+            finding = self._new_finding(
                 id="",
-                scan_id="",
                 category="SSRF_PORT_SCAN",
                 owasp_category="API7",
                 severity=Severity.MEDIUM,
@@ -1192,9 +1188,8 @@ class SSRFTestingModule(OWASPModule):
                         status_code=result.status_code,
                     )
 
-                    finding = Finding(
+                    finding = self._new_finding(
                         id="",
-                        scan_id="",
                         category="SSRF_INTERNAL_ACCESS",
                         owasp_category="API7",
                         severity=Severity.CRITICAL,
@@ -1526,9 +1521,8 @@ class SSRFTestingModule(OWASPModule):
                         if deduped is not None:
                             findings.append(deduped)
                     elif result is not None and result.status_code < 500:
-                        bypass_finding = Finding(
+                        bypass_finding = self._new_finding(
                             id="",
-                            scan_id="",
                             category="SSRF_SCHEME_BYPASS",
                             owasp_category="API7",
                             severity=Severity.HIGH,
@@ -1744,9 +1738,8 @@ class SSRFTestingModule(OWASPModule):
             payload=payload,
         )
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category="SSRF_INTERNAL_ACCESS",
             owasp_category="API7",
             severity=Severity.CRITICAL,
@@ -1791,9 +1784,8 @@ class SSRFTestingModule(OWASPModule):
             payload=payload,
         )
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category="FILE_PROTOCOL_ACCESS",
             owasp_category="API7",
             severity=Severity.CRITICAL,

@@ -539,9 +539,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                 anon_response, auth_response, equivalent, protected_fields
             )
 
-            finding = Finding(
+            finding = self._new_finding(
                 id=str(uuid.uuid4()),
-                scan_id="",
                 category="AUTH_ANONYMOUS_ACCESS",
                 owasp_category="API2",
                 severity=severity,
@@ -898,9 +897,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
 
         # Test 1: 'none' algorithm vulnerability
         if jwt_token.algorithm.lower() == "none":
-            finding = Finding(
+            finding = self._new_finding(
                 id=str(uuid.uuid4()),
-                scan_id="",
                 category="JWT_NONE_ALGORITHM",
                 owasp_category="API2",
                 severity=Severity.CRITICAL,
@@ -978,9 +976,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
 
                     # If request succeeds with 'none' algorithm, it's a vulnerability
                     if response.is_success:
-                        finding = Finding(
+                        finding = self._new_finding(
                             id=str(uuid.uuid4()),
-                            scan_id="",
                             category="JWT_NONE_ALGORITHM_ACCEPTED",
                             owasp_category="API2",
                             severity=Severity.CRITICAL,
@@ -1070,9 +1067,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                     # (Requirement 9.1).
                     self._recovered_secret = secret
 
-                    finding = Finding(
+                    finding = self._new_finding(
                         id=str(uuid.uuid4()),
-                        scan_id="",
                         category="JWT_WEAK_SECRET",
                         owasp_category="API2",
                         severity=Severity.HIGH,
@@ -1396,9 +1392,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                 if not assessment.is_vulnerable:
                     continue
 
-                finding = Finding(
+                finding = self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="JWT_ALGORITHM_CONFUSION",
                     owasp_category="API2",
                     severity=Severity.CRITICAL,
@@ -1467,9 +1462,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                     findings.extend(exp_findings)
                 elif jwt_token and "exp" not in jwt_token.payload:
                     # Token without expiration claim
-                    finding = Finding(
+                    finding = self._new_finding(
                         id=str(uuid.uuid4()),
-                        scan_id="",
                         category="JWT_NO_EXPIRATION",
                         owasp_category="API2",
                         severity=Severity.HIGH,
@@ -1558,9 +1552,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                     current_timestamp = int(time.time())
                     expired_duration = current_timestamp - exp_timestamp
 
-                    finding = Finding(
+                    finding = self._new_finding(
                         id=str(uuid.uuid4()),
-                        scan_id="",
                         category="JWT_EXPIRED_TOKEN_ACCEPTED",
                         owasp_category="API2",
                         severity=Severity.HIGH,
@@ -1677,9 +1670,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             return findings
 
         if response.is_success:
-            finding = Finding(
+            finding = self._new_finding(
                 id=str(uuid.uuid4()),
-                scan_id="",
                 category="JWT_EXPIRED_TOKEN_ACCEPTED",
                 owasp_category="API2",
                 severity=Severity.HIGH,
@@ -1815,9 +1807,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
 
                             # If token still works after logout, it's a vulnerability
                             if test_response.is_success:
-                                finding = Finding(
+                                finding = self._new_finding(
                                     id=str(uuid.uuid4()),
-                                    scan_id="",
                                     category="JWT_TOKEN_NOT_INVALIDATED_AFTER_LOGOUT",
                                     owasp_category="API2",
                                     severity=Severity.HIGH,
@@ -2075,9 +2066,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
 
         last_response = responses[-1]
 
-        no_rate_limit_finding = Finding(
+        no_rate_limit_finding = self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category="AUTH_NO_RATE_LIMITING",
             owasp_category="API2",
             severity=Severity.MEDIUM,
@@ -2093,9 +2083,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
         )
         findings.append(no_rate_limit_finding)
 
-        stuffing_finding = Finding(
+        stuffing_finding = self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category="AUTH_CREDENTIAL_STUFFING_EXPOSURE",
             owasp_category="API2",
             severity=Severity.HIGH,
@@ -2282,9 +2271,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             f"is consumed before being marked revoked (a token-revocation race)."
         )
 
-        finding = Finding(
+        finding = self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category="AUTH_TOKEN_REVOCATION_RACE",
             owasp_category="API2",
             severity=Severity.HIGH,
@@ -2472,9 +2460,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             )
             evidence = self._redact_secret(evidence, secret)
 
-            finding = Finding(
+            finding = self._new_finding(
                 id=str(uuid.uuid4()),
-                scan_id="",
                 category="AUTH_SECRET_IN_URL",
                 owasp_category="API2",
                 severity=Severity.HIGH,
@@ -2601,9 +2588,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
         )
         evidence = self._redact_secret(evidence, provisional_token)
 
-        finding = Finding(
+        finding = self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category="AUTH_MFA_BYPASS",
             owasp_category="API2",
             severity=Severity.CRITICAL,
@@ -2730,9 +2716,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
                 f"token and take over an account through the recovery flow."
             )
 
-            finding = Finding(
+            finding = self._new_finding(
                 id=str(uuid.uuid4()),
-                scan_id="",
                 category="AUTH_PREDICTABLE_RESET_TOKEN",
                 owasp_category="API2",
                 severity=Severity.HIGH,
@@ -2863,9 +2848,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             "OAuth redirect_uri manipulation accepted", status_code=response.status_code
         )
 
-        return Finding(
+        return self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category="AUTH_OAUTH_REDIRECT_URI",
             owasp_category="API2",
             severity=Severity.HIGH,
@@ -2930,9 +2914,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             "OAuth token audience confusion detected", status_code=response.status_code
         )
 
-        return Finding(
+        return self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category="AUTH_TOKEN_AUDIENCE_CONFUSION",
             owasp_category="API2",
             severity=Severity.HIGH,
@@ -2983,9 +2966,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
 
         self.logger.warning("OAuth authorization flow missing state parameter")
 
-        return Finding(
+        return self._new_finding(
             id=str(uuid.uuid4()),
-            scan_id="",
             category="AUTH_OAUTH_MISSING_STATE",
             owasp_category="API2",
             severity=Severity.MEDIUM,
@@ -3204,9 +3186,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
         if successful_code is not None:
             last = responses[-1]
             findings.append(
-                Finding(
+                self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="AUTH_OTP_BRUTEFORCE_SUCCESS",
                     owasp_category="API2",
                     severity=Severity.CRITICAL,
@@ -3240,9 +3221,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             last = responses[-1]
             status_codes = classification["evidence"]["status_codes"]
             findings.append(
-                Finding(
+                self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="AUTH_OTP_NO_RATE_LIMITING",
                     owasp_category="API2",
                     severity=Severity.HIGH,
@@ -3358,9 +3338,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
 
         first_accepted = accepted[0]
         findings.append(
-            Finding(
+            self._new_finding(
                 id=str(uuid.uuid4()),
-                scan_id="",
                 category="AUTH_OTP_RACE_CONDITION",
                 owasp_category="API2",
                 severity=Severity.CRITICAL,
@@ -3502,9 +3481,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
 
         status_sample = [r.status_code for r in responses_by_header[bypassed_headers[0]]]
         findings.append(
-            Finding(
+            self._new_finding(
                 id=str(uuid.uuid4()),
-                scan_id="",
                 category="AUTH_RATE_LIMIT_IP_BYPASS",
                 owasp_category="API2",
                 severity=Severity.HIGH,
@@ -3769,9 +3747,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             )
             evidence = self._redact_secret(evidence, spray_password)
             findings.append(
-                Finding(
+                self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="AUTH_PASSWORD_SPRAY_VALID_CREDENTIAL",
                     owasp_category="API2",
                     severity=Severity.CRITICAL,
@@ -3801,9 +3778,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             last = responses[-1]
             status_codes = cls["evidence"]["status_codes"]
             findings.append(
-                Finding(
+                self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="AUTH_PASSWORD_SPRAY_NO_DETECTION",
                     owasp_category="API2",
                     severity=Severity.HIGH,
@@ -3956,9 +3932,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             )
             evidence = self._redact_secret(evidence, valid_password)
             findings.append(
-                Finding(
+                self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="AUTH_PASSWORD_BRUTE_FORCE_VALID_CREDENTIAL",
                     owasp_category="API2",
                     severity=Severity.CRITICAL,
@@ -3988,9 +3963,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             last = responses[-1]
             status_codes = cls["evidence"]["status_codes"]
             findings.append(
-                Finding(
+                self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="AUTH_PASSWORD_BRUTE_FORCE_NO_LOCKOUT",
                     owasp_category="API2",
                     severity=Severity.HIGH,
@@ -4153,9 +4127,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
         if delta >= threshold:
             severity = Severity.HIGH if delta >= 2 * threshold else Severity.MEDIUM
             findings.append(
-                Finding(
+                self._new_finding(
                     id=str(uuid.uuid4()),
-                    scan_id="",
                     category="AUTH_TIMING_ORACLE",
                     owasp_category="API2",
                     severity=severity,
@@ -4194,9 +4167,8 @@ class AuthenticationTestingModule(OWASPModule, SafeModeGuard, NegativeControlMix
             size_delta = abs(avg_benign_size - avg_invalid_size)
             if size_delta >= 5:  # >5-byte difference is meaningful
                 findings.append(
-                    Finding(
+                    self._new_finding(
                         id=str(uuid.uuid4()),
-                        scan_id="",
                         category="AUTH_USERNAME_ENUMERATION_CONTENT_LENGTH",
                         owasp_category="API2",
                         severity=Severity.MEDIUM,

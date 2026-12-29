@@ -1098,7 +1098,9 @@ your-256-bit-secret
                            "https://api.example.com/test", 0.1, "GET")
         mock_http_client.request.return_value = success
 
-        with patch("modules.owasp.auth_testing.Finding",
+        # Finding is now constructed via the shared OWASPModule._new_finding
+        # factory (audit B07), so patch where construction actually happens.
+        with patch("modules.owasp.registry.Finding",
                    side_effect=RuntimeError("emit failure")):
             with pytest.raises(RuntimeError):
                 await module._test_with_expired_token(

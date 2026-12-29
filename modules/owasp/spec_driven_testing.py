@@ -363,9 +363,8 @@ class SpecDrivenTestingModule(OWASPModule, SafeModeGuard):
         if not (baseline_success and mutated_success):
             return None
 
-        return Finding(
+        return self._new_finding(
             id="",
-            scan_id="",
             category=self._CATEGORY_BY_CHECK[check],
             owasp_category="API8",
             severity=Severity.LOW if check == "type" else Severity.MEDIUM,
