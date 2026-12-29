@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from mcp_server.progress import ToolProgressStream
 
 from utils.discovery_checkpoint import DiscoveryCheckpointError
+from utils.http_client import DEFAULT_USER_AGENT
 
 from .config import APILeakConfig, ConfigurationManager
 from .findings import Finding, FindingsCollector
@@ -539,7 +540,7 @@ class APILeakCore:
                 )
             elif headers_config.custom_headers.get("User-Agent"):
                 custom_ua = headers_config.custom_headers["User-Agent"]
-                if custom_ua != "APILeaks/1.0.0":  # Only use custom if it's not the default
+                if custom_ua != DEFAULT_USER_AGENT:  # Only use custom if it's not the default
                     user_agent_rotator = UserAgentRotator(
                         mode="custom", custom_user_agent=custom_ua
                     )
@@ -1030,7 +1031,7 @@ class APILeakCore:
                 )
             elif headers_config.custom_headers.get("User-Agent"):
                 custom_ua = headers_config.custom_headers["User-Agent"]
-                if custom_ua != "APILeaks/1.0.0":  # Only use custom if it's not the default
+                if custom_ua != DEFAULT_USER_AGENT:  # Only use custom if it's not the default
                     user_agent_rotator = UserAgentRotator(
                         mode="custom", custom_user_agent=custom_ua
                     )
@@ -1182,7 +1183,7 @@ class APILeakCore:
                 )
             elif headers_config.custom_headers.get("User-Agent"):
                 custom_ua = headers_config.custom_headers["User-Agent"]
-                if custom_ua != "APILeaks/1.0.0":
+                if custom_ua != DEFAULT_USER_AGENT:
                     user_agent_rotator = UserAgentRotator(
                         mode="custom", custom_user_agent=custom_ua
                     )

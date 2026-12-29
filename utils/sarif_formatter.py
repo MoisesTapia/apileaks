@@ -13,6 +13,7 @@ its primary input. For convenience it is also tolerant of an object exposing a
 import json
 from typing import Any
 
+from core import __version__
 from core.config import Severity
 from utils.findings import Finding, FindingsCollector
 
@@ -24,7 +25,7 @@ class SARIFFormatter:
     VERSION = "2.1.0"
 
     TOOL_NAME = "APILeaks"
-    TOOL_VERSION = "1.1.0"
+    TOOL_VERSION = __version__
 
     @staticmethod
     def severity_to_level(sev: Any) -> str:

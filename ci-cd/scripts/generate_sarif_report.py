@@ -162,8 +162,8 @@ def generate_sarif_report(results: List[Dict[str, Any]]) -> Dict[str, Any]:
             "tool": {
                 "driver": {
                     "name": tool_name,
-                    "version": "1.0.0",
-                    "informationUri": "https://github.com/apileak/apileak",
+                    "version": "2.0.0",
+                    "informationUri": "https://github.com/MoisesTapia/apileaks",
                     "organization": "APILeaks Team",
                     "shortDescription": {
                         "text": "Enterprise-grade API fuzzing and OWASP testing tool"

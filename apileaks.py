@@ -34,6 +34,7 @@ from cli.commands.scan_cmds import (
     owasp,
     scan,  # noqa: F401  re-exported (public surface / tests)
 )
+from cli.commands.version_cmd import version_cmd
 from cli.commands.wordlist_cmds import wordlist_group
 from cli.config_builders import (
     _load_spec_schema,  # noqa: F401  re-exported (public surface / tests)
@@ -181,6 +182,28 @@ def cli(ctx, no_banner):
     # Print banner unless suppressed or showing help
     if not no_banner and ctx.info_name != "help":
         print_banner()
+        _maybe_show_update_notice()
+
+
+def _maybe_show_update_notice() -> None:
+    """Print a one-line upgrade notice when a newer release is available.
+
+    Best-effort and non-intrusive: only runs on an interactive TTY, is cached
+    for 24h (so at most one network call per day), swallows every error, and is
+    fully suppressible via ``APILEAKS_NO_UPDATE_CHECK``. Never affects scans.
+    """
+    try:
+        import sys
+
+        if not sys.stdout.isatty():
+            return
+        from utils.update_check import check_for_update, update_notice
+
+        notice = update_notice(check_for_update(timeout=1.5))
+        if notice:
+            click.secho(notice, fg="yellow", err=True)
+    except Exception:  # noqa: BLE001 - a version check must never break the CLI
+        pass
 
 
 # Register command families extracted into cli/commands/ (monolith decomposition).
@@ -199,6 +222,7 @@ cli.add_command(owasp)
 cli.add_command(full)
 cli.add_command(main)
 cli.add_command(replay_cmd)
+cli.add_command(version_cmd)
 
 
 # ---------------------------------------------------------------------------

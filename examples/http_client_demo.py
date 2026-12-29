@@ -45,7 +45,7 @@ async def demo_basic_requests():
         response = await http_engine.request(
             'GET',
             'https://httpbin.org/headers',
-            headers={'X-Custom-Header': 'APILeaks-Demo', 'User-Agent': 'APILeaks/1.0.0'}
+            headers={'X-Custom-Header': 'APILeaks-Demo', 'User-Agent': 'APILeaks/2.0.0'}
         )
         print(f"Headers Response: {response.status_code}")
         

@@ -15,8 +15,13 @@ from typing import Any
 import click
 import httpx
 
+from core import __version__
 from core.config import AuthContext, AuthType, RateLimitConfig
 from core.logging import get_logger
+
+#: Default User-Agent sent when no custom/rotating UA is configured. Derived
+#: from the package version so it never drifts from the release (audit follow-up).
+DEFAULT_USER_AGENT = f"APILeaks/{__version__}"
 
 
 def parse_resolve(value: str) -> tuple[str, str]:
@@ -140,7 +145,7 @@ class UserAgentRotator:
                 return user_agent
         else:
             # Default user agent
-            return "APILeaks/1.0.0"
+            return DEFAULT_USER_AGENT
 
 
 class RequestMethod(str, Enum):
