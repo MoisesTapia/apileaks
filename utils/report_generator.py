@@ -998,7 +998,7 @@ For support and documentation: https://github.com/apileak/apileak
         results: Any,
         output_dir: str,
         scan_type: str = "full",
-        output_filename: str = None,
+        output_filename: str | None = None,
         formats: list[str] | None = None,
     ) -> list[dict[str, Any]]:
         # Return type corrected to list[dict[str, Any]]: this returns

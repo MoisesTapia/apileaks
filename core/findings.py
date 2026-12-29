@@ -49,8 +49,8 @@ class Finding:
     # passed through ``redact_secrets`` before storage (Req 33.3).
     evidence_chain: Any | None = None
     confidence: str | None = None
-    headers: dict[str, str] = None
-    timestamp: datetime = None
+    headers: dict[str, str] = field(default_factory=dict)
+    timestamp: datetime = field(default_factory=datetime.now)
     # Parameter-fuzzing detection-signal fields (R3.5/R4.2/R5). All defaulted
     # so existing Finding construction sites and other commands are unaffected
     # (behavior preservation, R2).
