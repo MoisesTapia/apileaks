@@ -117,10 +117,29 @@ class ImportedRequest:
 
 
 def _detect_url_like_fields(body: dict[str, Any] | None) -> list[str]:
-    """Return names of URL-like fields from a parsed JSON body dict."""
+    """Return names of URL-like fields anywhere in a parsed JSON body.
+
+    Walks nested objects and arrays (audit D08) so a URL-like field buried
+    under a sub-object (e.g. ``{"config": {"webhook": "http://..."}}``) is not
+    missed. Returns leaf key names in traversal order, de-duplicated.
+    """
     if not body or not isinstance(body, dict):
         return []
-    return [k for k, v in body.items() if _is_url_like_field(k, v)]
+
+    found: list[str] = []
+
+    def _walk(obj: Any) -> None:
+        if isinstance(obj, dict):
+            for key, value in obj.items():
+                if _is_url_like_field(key, value) and key not in found:
+                    found.append(key)
+                _walk(value)
+        elif isinstance(obj, list):
+            for item in obj:
+                _walk(item)
+
+    _walk(body)
+    return found
 
 
 def _parse_json_body(raw_body: str | None) -> dict[str, Any] | None:
@@ -230,12 +249,16 @@ class BurpXmlImporter:
         method = request_line[0].upper()
         full_path = request_line[1]
 
-        # Headers
+        # Headers. Repeated field names are combined with ", " per RFC 7230
+        # §3.2.2 (audit D08) rather than silently overwritten, so a request with
+        # multiple same-name headers (e.g. several X-Forwarded-For) keeps them.
         headers: dict[str, str] = {}
         for line in lines[1:]:
             if ":" in line:
                 hname, _, hval = line.partition(":")
-                headers[hname.strip()] = hval.strip()
+                name = hname.strip()
+                value = hval.strip()
+                headers[name] = f"{headers[name]}, {value}" if name in headers else value
 
         # Body
         raw_body_str = body_part.decode("utf-8", errors="replace") if body_part else None
@@ -328,11 +351,15 @@ class HarImporter:
         if parsed.query:
             path = f"{path}?{parsed.query}"
 
-        # Headers: HAR uses [{name, value}, ...] format.
+        # Headers: HAR uses [{name, value}, ...] format. Repeated names are
+        # combined with ", " per RFC 7230 §3.2.2 (audit D08) instead of being
+        # overwritten, so multi-valued headers survive the import.
         headers: dict[str, str] = {}
         for hdr in request.get("headers", []):
             if isinstance(hdr, dict) and "name" in hdr and "value" in hdr:
-                headers[hdr["name"]] = hdr["value"]
+                name = hdr["name"]
+                value = hdr["value"]
+                headers[name] = f"{headers[name]}, {value}" if name in headers else value
 
         # Body from postData.
         post_data = request.get("postData")
