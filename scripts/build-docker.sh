@@ -143,7 +143,7 @@ BUILD_ARGS=(
     "--platform" "$PLATFORMS"
     "--tag" "$FULL_IMAGE_NAME:$VERSION"
     "--tag" "$FULL_IMAGE_NAME:latest"
-    "--file" "Dockerfile"
+    "--file" "docker/Dockerfile"
     "."
 )
 
@@ -168,8 +168,8 @@ echo "  Push: $PUSH"
 echo "  Load: ${LOAD:+'true'}"
 
 # Check if Dockerfile exists
-if [[ ! -f "Dockerfile" ]]; then
-    log_error "Dockerfile not found in current directory"
+if [[ ! -f "docker/Dockerfile" ]]; then
+    log_error "docker/Dockerfile not found (run from the repo root)"
     exit 1
 fi
 

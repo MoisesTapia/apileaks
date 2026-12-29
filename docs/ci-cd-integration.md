@@ -370,7 +370,7 @@ api-security-docker:
     - docker:dind
   
   before_script:
-    - docker build -t apileak .
+    - docker build -f docker/Dockerfile -t apileak .
   
   script:
     - |
@@ -619,7 +619,7 @@ CONTAINER_NAME="apileak-scan-$(date +%s)"
 
 # Build image
 echo "🏗️ Building APILeaks Docker image..."
-docker build -t $IMAGE_NAME .
+docker build -f docker/Dockerfile -t $IMAGE_NAME .
 
 # Run scan
 echo "🔍 Running security scan..."

@@ -80,7 +80,7 @@ build-apileak:
   before_script:
     - docker info
   script:
-    - docker build -t $APILEAK_IMAGE .
+    - docker build -f docker/Dockerfile -t $APILEAK_IMAGE .
     - docker images
   artifacts:
     reports:
@@ -122,7 +122,7 @@ security-scan-endpoints:
     SCAN_TYPE: "dir"
     APILEAK_TARGET: "${API_TARGET_URL}"  # Set this in GitLab CI/CD variables
   before_script:
-    - docker build -t $APILEAK_IMAGE .
+    - docker build -f docker/Dockerfile -t $APILEAK_IMAGE .
   script:
     - |
       # Run directory fuzzing scan
@@ -174,7 +174,7 @@ security-scan-parameters:
     SCAN_TYPE: "par"
     APILEAK_TARGET: "${API_TARGET_URL}"
   before_script:
-    - docker build -t $APILEAK_IMAGE .
+    - docker build -f docker/Dockerfile -t $APILEAK_IMAGE .
   script:
     - |
       # Run parameter fuzzing scan
@@ -227,7 +227,7 @@ security-scan-full:
     SCAN_TYPE: "full"
     APILEAK_TARGET: "${API_TARGET_URL}"
   before_script:
-    - docker build -t $APILEAK_IMAGE .
+    - docker build -f docker/Dockerfile -t $APILEAK_IMAGE .
   script:
     - |
       # Run full OWASP security scan
@@ -314,7 +314,7 @@ security-scan-mr:
     APILEAK_TARGET: "${API_TARGET_URL}"
     APILEAK_RATE_LIMIT: "30"  # Higher rate limit for faster MR scans
   before_script:
-    - docker build -t $APILEAK_IMAGE .
+    - docker build -f docker/Dockerfile -t $APILEAK_IMAGE .
   script:
     - |
       # Quick security scan for merge requests

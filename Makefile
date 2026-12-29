@@ -115,7 +115,7 @@ setup-dev: check-python venv install-dev install-editable ## Configuración comp
 # Comandos de Docker (opcional)
 docker-build: ## Construir imagen Docker
 	@echo "Construyendo imagen Docker..."
-	docker build -t apileak:latest .
+	docker build -f docker/Dockerfile -t apileak:latest .
 
 docker-run: ## Ejecutar en Docker
 	@echo "Ejecutando APILeak en Docker..."
@@ -157,7 +157,7 @@ docker-run-full: ## Ejecutar escaneo completo en Docker
 
 docker-compose-up: ## Ejecutar con docker-compose
 	@echo "Ejecutando con docker-compose..."
-	docker-compose up --build
+	docker compose -f docker/docker-compose.yml up --build
 
 docker-compose-scan: ## Ejecutar escaneo con docker-compose
 	@echo "Ejecutando escaneo con docker-compose..."
@@ -166,4 +166,4 @@ docker-compose-scan: ## Ejecutar escaneo con docker-compose
 		echo "Error: Especifica TARGET=https://api.example.com"; \
 		exit 1; \
 	fi
-	APILEAK_TARGET=$(TARGET) docker-compose run --rm apileak scan
+	APILEAK_TARGET=$(TARGET) docker compose -f docker/docker-compose.yml run --rm apileak scan

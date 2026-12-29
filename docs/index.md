@@ -50,7 +50,7 @@ APILeaks is a CLI and MCP-based tool for automated penetration testing of REST A
 
     ```bash
     # Build the MCP image
-    docker build -f Dockerfile.mcp -t apileaks-mcp:latest .
+    docker build -f docker/Dockerfile.mcp -t apileaks-mcp:latest .
 
     # Run a scan
     docker run --rm apileaks-mcp:latest \

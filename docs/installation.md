@@ -213,7 +213,7 @@ git clone https://github.com/MoisesTapia/apileaks.git
 cd apileaks
 
 # Build Docker image
-docker build -t apileaks:latest .
+docker build -f docker/Dockerfile -t apileaks:latest .
 
 # Run APILeaks in Docker
 docker run --rm \
@@ -228,15 +228,15 @@ docker run --rm \
 
 ```bash
 # Using docker-compose
-docker-compose build
+docker compose -f docker/docker-compose.yml build
 
 # Run scan
-docker-compose run --rm apileaks \
+docker compose -f docker/docker-compose.yml run --rm apileaks \
   --config config/sample_config.yaml \
   --target https://api.example.com
 
 # Run with custom configuration
-docker-compose run --rm \
+docker compose -f docker/docker-compose.yml run --rm \
   -v /path/to/your/config:/app/config \
   apileaks \
   --config config/your_config.yaml
@@ -270,7 +270,7 @@ networks:
 
 ```bash
 # Use specific tags in production
-docker build -t apileaks:v2.0.0 .
+docker build -f docker/Dockerfile -t apileaks:v2.0.0 .
 
 # Run with resource limits
 docker run --rm \
@@ -450,7 +450,7 @@ docker --version
 docker info
 
 # Build with verbose output
-docker build --no-cache -t apileaks:latest .
+docker build --no-cache -f docker/Dockerfile -t apileaks:latest .
 
 # Check for permission issues (Linux)
 sudo usermod -aG docker $USER

@@ -38,17 +38,17 @@ Use `apileak-mcp` whenever you need to run `apileaks mcp-server` or `apileaks mc
 
 ```bash
 # From the repository root
-docker build -f Dockerfile.mcp -t apileak-mcp:latest .
+docker build -f docker/Dockerfile.mcp -t apileak-mcp:latest .
 
 # Tag with version
-docker build -f Dockerfile.mcp \
+docker build -f docker/Dockerfile.mcp \
   -t apileak-mcp:0.3.0 \
   -t apileak-mcp:latest .
 
 # Multi-platform build (for distribution)
 docker buildx build \
   --platform linux/amd64,linux/arm64 \
-  -f Dockerfile.mcp \
+  -f docker/Dockerfile.mcp \
   -t apileak-mcp:latest \
   --push .
 ```
@@ -488,7 +488,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build MCP image
-        run: docker build -f Dockerfile.mcp -t apileak-mcp:ci .
+        run: docker build -f docker/Dockerfile.mcp -t apileak-mcp:ci .
 
       - name: Start MCP server
         run: |

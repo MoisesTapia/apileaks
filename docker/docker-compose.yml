@@ -4,8 +4,8 @@
 services:
   apileak:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: docker/Dockerfile
       platforms:
         - linux/amd64
         - linux/arm64
@@ -33,11 +33,11 @@ services:
     
     # Volúmenes para configuración y reportes (Requirements 13.3)
     volumes:
-      - ./config:/app/config:ro
-      - ./reports:/app/reports:rw
-      - ./logs:/app/logs:rw
-      - ./wordlists:/app/wordlists:ro
-      - ./output:/app/output:rw
+      - ../config:/app/config:ro
+      - ../reports:/app/reports:rw
+      - ../logs:/app/logs:rw
+      - ../wordlists:/app/wordlists:ro
+      - ../output:/app/output:rw
     
     # Configuración de red
     network_mode: "host"
@@ -75,8 +75,8 @@ services:
   # Servicio para desarrollo con hot reload
   apileak-dev:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: docker/Dockerfile
     image: apileak:latest
     container_name: apileak-dev
     
@@ -86,8 +86,8 @@ services:
     
     volumes:
       - .:/app:rw
-      - ./reports:/app/reports:rw
-      - ./logs:/app/logs:rw
+      - ../reports:/app/reports:rw
+      - ../logs:/app/logs:rw
     
     network_mode: "host"
     
@@ -125,8 +125,8 @@ services:
   # ---------------------------------------------------------------------------
   apileak-mcp:
     build:
-      context: .
-      dockerfile: Dockerfile.mcp
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
     image: apileak-mcp:latest
     container_name: apileak-mcp-server
     
@@ -168,11 +168,11 @@ services:
       - PYTHONUNBUFFERED=1
     
     volumes:
-      - ./logs:/app/logs:rw          # MCP audit log (mcp-audit.jsonl)
-      - ./reports:/app/reports:rw    # Scan reports
-      - ./config:/app/config:ro      # Optional custom config.yaml
+      - ../logs:/app/logs:rw          # MCP audit log (mcp-audit.jsonl)
+      - ../reports:/app/reports:rw    # Scan reports
+      - ../config:/app/config:ro      # Optional custom config.yaml
       # Uncomment to mount TLS certificates:
-      # - ./certs:/app/certs:ro
+      # - ../certs:/app/certs:ro
     
     networks:
       - mcp-net
@@ -208,8 +208,8 @@ services:
   # ---------------------------------------------------------------------------
   apileak-mcp-audit:
     build:
-      context: .
-      dockerfile: Dockerfile.mcp
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
     image: apileak-mcp:latest
     container_name: apileak-mcp-auditor
     
@@ -223,7 +223,7 @@ services:
       - APILEAK_LOG_LEVEL=WARNING
     
     volumes:
-      - ./reports:/app/reports:rw
+      - ../reports:/app/reports:rw
     
     networks:
       - mcp-net
@@ -253,8 +253,8 @@ services:
   # ---------------------------------------------------------------------------
   apileak-mcp-dev:
     build:
-      context: .
-      dockerfile: Dockerfile.mcp
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
     image: apileak-mcp:latest
     container_name: apileak-mcp-dev
     
@@ -265,8 +265,8 @@ services:
     
     volumes:
       - .:/app:rw                    # Full repo mounted for hot editing
-      - ./logs:/app/logs:rw
-      - ./reports:/app/reports:rw
+      - ../logs:/app/logs:rw
+      - ../reports:/app/reports:rw
     
     networks:
       - mcp-net

@@ -18,7 +18,7 @@ Docker support in APILeaks enables:
 docker pull apileak:latest
 
 # Or build locally
-docker build -t apileak:latest .
+docker build -f docker/Dockerfile -t apileak:latest .
 
 # Run basic help
 docker run --rm apileak:latest --help
@@ -185,19 +185,19 @@ services:
 
 ```bash
 # Build and run help
-docker-compose up --build
+docker compose -f docker/docker-compose.yml up --build
 
 # Run directory scan
-API_TARGET_URL=https://api.example.com docker-compose --profile dir up
+API_TARGET_URL=https://api.example.com docker compose -f docker/docker-compose.yml --profile dir up
 
 # Run full scan with authentication
 API_TARGET_URL=https://api.example.com \
 API_JWT_TOKEN=eyJ0eXAiOiJKV1Q... \
 OWASP_MODULES=bola,auth,property,function_auth \
-docker-compose --profile full up
+docker compose -f docker/docker-compose.yml --profile full up
 
 # Run one-off scan
-docker-compose run --rm apileak scan \
+docker compose -f docker/docker-compose.yml run --rm apileak scan \
   --target https://api.example.com \
   --output one-off-scan
 ```
@@ -227,7 +227,7 @@ security-scan:
   services:
     - docker:dind
   script:
-    - docker build -t apileak:latest .
+    - docker build -f docker/Dockerfile -t apileak:latest .
     - |
       docker run --rm \
         -v $(pwd)/reports:/app/reports \
@@ -246,7 +246,7 @@ stage('Security Scan') {
     steps {
         script {
             sh '''
-                docker build -t apileak:latest .
+                docker build -f docker/Dockerfile -t apileak:latest .
                 docker run --rm \
                   -v $(pwd)/reports:/app/reports \
                   apileak:latest scan \
@@ -547,7 +547,7 @@ git clone https://github.com/MoisesTapia/apileaks.git
 cd apileaks
 
 # Build Docker image
-docker build -t apileak:latest .
+docker build -f docker/Dockerfile -t apileak:latest .
 
 # Verify build
 docker run --rm apileak:latest --help
@@ -852,19 +852,19 @@ services:
 ### Running Docker Compose
 ```bash
 # Run basic compose setup
-docker-compose up
+docker compose -f docker/docker-compose.yml up
 
 # Run advanced multi-service setup
 docker-compose -f docker-compose.advanced.yml up
 
 # Run in background
-docker-compose up -d
+docker compose -f docker/docker-compose.yml up -d
 
 # View logs
-docker-compose logs -f
+docker compose -f docker/docker-compose.yml logs -f
 
 # Stop services
-docker-compose down
+docker compose -f docker/docker-compose.yml down
 ```
 
 ## CI/CD Integration with Docker
@@ -888,7 +888,7 @@ jobs:
     - uses: actions/checkout@v4
     
     - name: Build APILeaks Docker Image
-      run: docker build -t apileak:ci .
+      run: docker build -f docker/Dockerfile -t apileak:ci .
     
     - name: Run Directory Fuzzing
       run: |
@@ -946,7 +946,7 @@ variables:
 build:
   stage: build
   script:
-    - docker build -t $DOCKER_IMAGE .
+    - docker build -f docker/Dockerfile -t $DOCKER_IMAGE .
   only:
     - main
     - develop

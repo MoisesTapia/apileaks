@@ -318,11 +318,11 @@ apileaks replay reports/scan_2026-11-03.json
 
 ```bash
 # Base image (scanner only)
-docker build -t apileak:latest .
+docker build -f docker/Dockerfile -t apileak:latest .
 docker run --rm apileak:latest scan --target https://api.example.com
 
 # MCP server image
-docker build -f Dockerfile.mcp -t apileak-mcp:latest .
+docker build -f docker/Dockerfile.mcp -t apileak-mcp:latest .
 
 # docker-compose — full MCP stack
 APILEAKS_MCP_AUTH_TOKEN=secret docker compose --profile mcp up -d

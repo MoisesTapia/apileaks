@@ -558,7 +558,7 @@ pip install -r requirements-dev.txt
 #### Docker Issues
 ```bash
 # Rebuild image
-docker build --no-cache -t apileak:latest .
+docker build --no-cache -f docker/Dockerfile -t apileak:latest .
 
 # Check container logs
 docker logs container_id

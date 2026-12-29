@@ -132,7 +132,7 @@ $BuildArgs = @(
     "--platform", $Platforms,
     "--tag", "$FullImageName`:$Version",
     "--tag", "$FullImageName`:latest",
-    "--file", "Dockerfile",
+    "--file", "docker/Dockerfile",
     "."
 )
 
