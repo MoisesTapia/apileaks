@@ -512,7 +512,12 @@ class JWTAttackEngine:
         try:
             self.decoded_token = decode_jwt(original_token)
         except Exception as e:
-            self.logger.error("Invalid JWT token provided", error=str(e))
+            self.logger.error(
+                "Invalid JWT token provided",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise ValueError(f"Invalid JWT token: {str(e)}") from e
 
         self.logger.info(

@@ -1505,7 +1505,12 @@ class ConfigurationManager:
             return self.config
 
         except Exception as e:
-            self.logger.error("Configuration loading from dictionary failed", error=str(e))
+            self.logger.error(
+                "Configuration loading from dictionary failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
     def load_config(self, config_path: str) -> APILeakConfig:
@@ -1552,13 +1557,22 @@ class ConfigurationManager:
             return self.config
 
         except yaml.YAMLError as e:
-            self.logger.error("YAML parsing error", error=str(e))
+            self.logger.error(
+                "YAML parsing error", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
             raise ValueError(f"Invalid YAML format: {e}") from e
         except json.JSONDecodeError as e:
-            self.logger.error("JSON parsing error", error=str(e))
+            self.logger.error(
+                "JSON parsing error", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
             raise ValueError(f"Invalid JSON format: {e}") from e
         except Exception as e:
-            self.logger.error("Configuration loading failed", error=str(e))
+            self.logger.error(
+                "Configuration loading failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
     def _dict_to_config(self, config_data: dict[str, Any]) -> APILeakConfig:
@@ -1639,7 +1653,12 @@ class ConfigurationManager:
             # section-named message — pass it through unwrapped (audit A07).
             raise
         except Exception as e:
-            self.logger.error("Configuration validation failed", error=str(e))
+            self.logger.error(
+                "Configuration validation failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise ValueError(f"Configuration validation failed: {e}") from e
 
     def _build_fuzzing_config(self, data: dict[str, Any]) -> FuzzingConfig:

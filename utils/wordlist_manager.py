@@ -118,7 +118,13 @@ def _load_catalogue(refresh: bool = False) -> list[dict]:
             logger.debug("Wordlist catalogue cached", url=cat_url, path=str(cache_path))
             entries.extend(_normalise_catalogue(raw, cat_url))
         except Exception as exc:
-            logger.warning("Could not fetch wordlist catalogue", url=cat_url, error=str(exc))
+            logger.warning(
+                "Could not fetch wordlist catalogue",
+                url=cat_url,
+                error=str(exc),
+                error_type=type(exc).__name__,
+                exc_info=True,
+            )
             # Use stale cache if present
             if cache_path.exists():
                 try:

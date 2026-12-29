@@ -348,7 +348,12 @@ class APILeakCore:
             return self.scan_results
 
         except Exception as e:
-            self.logger.error("Enhanced scan execution failed", error=str(e))
+            self.logger.error(
+                "Enhanced scan execution failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
         finally:
             self.is_running = False
@@ -681,7 +686,12 @@ class APILeakCore:
             # fuzzing cannot run: report a descriptive error, keep
             # parameters_tested at 0, and propagate a non-success exit status
             # (Requirement 1.5).
-            self.logger.error("Parameter fuzzing did not run", error=str(e))
+            self.logger.error(
+                "Parameter fuzzing did not run",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise ParameterFuzzingError(
                 "parameter fuzzing did not run: the fuzzing orchestrator could "
                 f"not be constructed ({e})"
@@ -1278,7 +1288,12 @@ class APILeakCore:
             self.logger.info("Advanced Discovery Engine initialized")
 
         except ImportError as e:
-            self.logger.error("Failed to import Advanced Discovery modules", error=str(e))
+            self.logger.error(
+                "Failed to import Advanced Discovery modules",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
         except Exception as e:
             self.logger.error(
                 "Failed to initialize Advanced Discovery Engine",

@@ -971,7 +971,9 @@ class HTTPRequestEngine:
             return response.status_code == 200
 
         except Exception as e:
-            self.logger.error("Health check failed", error=str(e))
+            self.logger.error(
+                "Health check failed", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
             return False
 
     async def close(self) -> None:

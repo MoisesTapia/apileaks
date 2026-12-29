@@ -190,7 +190,12 @@ class AdvancedDiscoveryEngine:
                 self.logger.info("No framework detected")
 
         except Exception as e:
-            self.logger.error("Framework detection failed", error=str(e))
+            self.logger.error(
+                "Framework detection failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
     async def _execute_version_discovery(self, base_url: str) -> None:
         """Execute API version discovery phase"""
@@ -213,7 +218,9 @@ class AdvancedDiscoveryEngine:
             )
 
         except Exception as e:
-            self.logger.error("Version discovery failed", error=str(e))
+            self.logger.error(
+                "Version discovery failed", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
 
     async def _execute_subdomain_discovery(self, domain: str) -> None:
         """Execute subdomain discovery phase"""
@@ -238,7 +245,12 @@ class AdvancedDiscoveryEngine:
             )
 
         except Exception as e:
-            self.logger.error("Subdomain discovery failed", error=str(e))
+            self.logger.error(
+                "Subdomain discovery failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
     def _collect_endpoints_for_analysis(
         self, base_url: str, additional_endpoints: list[str] = None
@@ -307,7 +319,9 @@ class AdvancedDiscoveryEngine:
             self.logger.info("CORS analysis completed", endpoints_analyzed=len(cors_results))
 
         except Exception as e:
-            self.logger.error("CORS analysis failed", error=str(e))
+            self.logger.error(
+                "CORS analysis failed", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
 
     async def _execute_security_headers_analysis(self, endpoints: list[str]) -> None:
         """Execute security headers analysis phase"""
@@ -330,7 +344,12 @@ class AdvancedDiscoveryEngine:
             )
 
         except Exception as e:
-            self.logger.error("Security headers analysis failed", error=str(e))
+            self.logger.error(
+                "Security headers analysis failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
     async def _generate_all_findings(self) -> None:
         """Generate findings from all analysis components"""

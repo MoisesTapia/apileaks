@@ -546,7 +546,12 @@ class ResponseAnalyzer:
             security_findings.extend(injection_findings)
 
         except Exception as e:
-            self.logger.error("Security issue detection failed", error=str(e))
+            self.logger.error(
+                "Security issue detection failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
         return security_findings
 

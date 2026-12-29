@@ -77,7 +77,12 @@ class AttackStorageManager:
             self.logger.info("Session directory created", session_dir=str(self.session_dir))
 
         except Exception as e:
-            self.logger.error("Failed to create session directory", error=str(e))
+            self.logger.error(
+                "Failed to create session directory",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
     def save_attack_token(self, attack_type: AttackType, token: str, variant_id: int = 0) -> Path:
@@ -245,7 +250,12 @@ class AttackStorageManager:
             return baseline_path
 
         except Exception as e:
-            self.logger.error("Failed to save baseline response", error=str(e))
+            self.logger.error(
+                "Failed to save baseline response",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
     def generate_attack_report(self, attack_summary: AttackSummary) -> Path:
@@ -323,7 +333,12 @@ class AttackStorageManager:
             return report_path
 
         except Exception as e:
-            self.logger.error("Failed to generate attack report", error=str(e))
+            self.logger.error(
+                "Failed to generate attack report",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
     def generate_human_readable_report(self, attack_summary: AttackSummary) -> Path:
@@ -413,7 +428,12 @@ class AttackStorageManager:
             return report_path
 
         except Exception as e:
-            self.logger.error("Failed to generate human-readable report", error=str(e))
+            self.logger.error(
+                "Failed to generate human-readable report",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
             raise
 
     def _attack_result_to_dict(self, result: AttackResult) -> dict:

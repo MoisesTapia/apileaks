@@ -1648,7 +1648,12 @@ For support and documentation: https://github.com/apileak/apileak
             self.logger.info("Metadata file generated", path=str(metadata_filepath))
 
         except Exception as e:
-            self.logger.error("Failed to generate metadata file", error=str(e))
+            self.logger.error(
+                "Failed to generate metadata file",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
         # Generate summary report
         try:
@@ -1674,7 +1679,12 @@ For support and documentation: https://github.com/apileak/apileak
             generated_files.append(summary_info)
 
         except Exception as e:
-            self.logger.error("Failed to generate summary report", error=str(e))
+            self.logger.error(
+                "Failed to generate summary report",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
         self.logger.info(
             "Report generation completed",

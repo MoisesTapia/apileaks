@@ -250,7 +250,13 @@ class SubdomainDiscovery:
 
             except Exception as e:
                 result.error = f"Test failed: {str(e)}"
-                self.logger.error("Subdomain test error", subdomain=subdomain, error=str(e))
+                self.logger.error(
+                    "Subdomain test error",
+                    subdomain=subdomain,
+                    error=str(e),
+                    error_type=type(e).__name__,
+                    exc_info=True,
+                )
 
             return result
 

@@ -252,7 +252,14 @@ async def replay_request(
         async with engine:
             response = await engine.request(method, url, **req_kwargs)
     except Exception as exc:
-        logger.error("Replay request failed", url=url, method=method, error=str(exc))
+        logger.error(
+            "Replay request failed",
+            url=url,
+            method=method,
+            error=str(exc),
+            error_type=type(exc).__name__,
+            exc_info=True,
+        )
         raise
 
     # ---- verbose dump -------------------------------------------------------

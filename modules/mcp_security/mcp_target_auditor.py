@@ -261,7 +261,12 @@ class MCPTargetAuditor:
             self._logger.info("mcp_audit_discover_done", tool_count=len(tools))
             return tools
         except Exception as exc:
-            self._logger.error("mcp_audit_discover_error", error=str(exc))
+            self._logger.error(
+                "mcp_audit_discover_error",
+                error=str(exc),
+                error_type=type(exc).__name__,
+                exc_info=True,
+            )
             raise
 
     async def audit(self) -> list[Finding]:

@@ -308,7 +308,9 @@ class FrameworkDetector:
                         )
 
         except Exception as e:
-            self.logger.warning("Header detection failed", error=str(e))
+            self.logger.warning(
+                "Header detection failed", error=str(e), error_type=type(e).__name__, exc_info=True
+            )
 
     async def _detect_from_error_patterns(
         self,
@@ -378,7 +380,12 @@ class FrameworkDetector:
                         )
 
         except Exception as e:
-            self.logger.warning("Response pattern detection failed", error=str(e))
+            self.logger.warning(
+                "Response pattern detection failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                exc_info=True,
+            )
 
     async def _detect_from_default_endpoints(
         self,
