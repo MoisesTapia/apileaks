@@ -1,0 +1,39 @@
+name: CodeQL
+
+# Weekly-only code scanning (audit: scans run once a week, Fridays — not on
+# every push/merge). Replaces GitHub's "default setup", which cannot disable
+# its built-in push/PR triggers. Manual runs via workflow_dispatch.
+on:
+  schedule:
+    - cron: "0 7 * * 5" # Fridays 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python, ruby]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          query-suite: default
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
