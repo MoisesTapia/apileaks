@@ -668,6 +668,30 @@ class TestModuleOptionAppliers:
         assert cfg.allow_port_scan is True
         assert "has no effect" not in capsys.readouterr().err
 
+    def test_ssrf_scan_ports_non_numeric_raises(self):
+        """Non-numeric --ssrf-scan-ports reports a clear usage error (no crash)."""
+        import click
+
+        cfg = SimpleNamespace(additional_internal_targets=[])
+        with pytest.raises(click.BadParameter) as exc:
+            mo.apply_ssrf_options(cfg, {"ssrf_scan_ports": "22,http,443"})
+        assert "http" in str(exc.value)
+
+    def test_ssrf_scan_ports_out_of_range_raises(self):
+        """A port outside 1-65535 reports a clear usage error."""
+        import click
+
+        cfg = SimpleNamespace(additional_internal_targets=[])
+        with pytest.raises(click.BadParameter) as exc:
+            mo.apply_ssrf_options(cfg, {"ssrf_scan_ports": "80,70000"})
+        assert "70000" in str(exc.value)
+
+    def test_ssrf_match_status_malformed_range_skipped(self):
+        """A non-numeric match-status range is skipped, not crashed on."""
+        cfg = SimpleNamespace(additional_internal_targets=[])
+        mo.apply_ssrf_options(cfg, {"ssrf_match_status": "200,abc-def,418"})
+        assert cfg.success_status_codes == [200, 418]
+
     def test_parameter_pollution(self):
         cfg = SimpleNamespace()
         mo.apply_parameter_pollution_options(

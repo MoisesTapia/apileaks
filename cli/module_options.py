@@ -1381,9 +1381,23 @@ def apply_ssrf_options(ssrf_cfg, opts: dict) -> None:
     # --ssrf-scan-ports → parse comma-separated integers, set scan_ports
     # (Requirement 9.6)
     if opts.get("ssrf_scan_ports"):
-        ssrf_cfg.scan_ports = [
-            int(p.strip()) for p in opts["ssrf_scan_ports"].split(",") if p.strip()
-        ]
+        raw_ports = [p.strip() for p in opts["ssrf_scan_ports"].split(",") if p.strip()]
+        invalid_ports = [p for p in raw_ports if not p.isdigit()]
+        if invalid_ports:
+            # Avoid a bare ValueError crash on non-numeric input; name the
+            # offending value(s) in a clear usage error.
+            raise click.BadParameter(
+                "expects comma-separated port numbers; got non-numeric "
+                f"value(s): {', '.join(invalid_ports)}",
+                param_hint="--ssrf-scan-ports",
+            )
+        out_of_range = [p for p in raw_ports if not (1 <= int(p) <= 65535)]
+        if out_of_range:
+            raise click.BadParameter(
+                f"port(s) out of the valid 1-65535 range: {', '.join(out_of_range)}",
+                param_hint="--ssrf-scan-ports",
+            )
+        ssrf_cfg.scan_ports = [int(p) for p in raw_ports]
 
     # --ssrf-body-injection flag → enable body injection (Requirement 9.7)
     if opts.get("ssrf_body_injection"):
@@ -1431,9 +1445,11 @@ def apply_ssrf_options(ssrf_cfg, opts: dict) -> None:
         for part in opts["ssrf_match_status"].split(","):
             part = part.strip()
             if "-" in part and not part.startswith("http"):
-                # range like 200-204
-                lo, hi = part.split("-", 1)
-                codes.extend(range(int(lo.strip()), int(hi.strip()) + 1))
+                # range like 200-204; skip malformed ranges (non-numeric bounds)
+                # rather than crashing with a bare ValueError.
+                lo, hi = (s.strip() for s in part.split("-", 1))
+                if lo.isdigit() and hi.isdigit():
+                    codes.extend(range(int(lo), int(hi) + 1))
             elif part.isdigit():
                 codes.append(int(part))
         if codes:
