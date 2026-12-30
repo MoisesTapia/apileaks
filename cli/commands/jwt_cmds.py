@@ -147,6 +147,31 @@ def _run_jwt_vector(
     asyncio.run(_run())
 
 
+def _apply_payload_override(payload, decoded, default_token):
+    """Merge a JSON ``--payload`` onto a decoded token for the attack-vector cmds.
+
+    Consolidates the identical "parse --payload, merge onto the decoded payload,
+    re-encode" block that was duplicated across the test-alg-none /
+    test-null-signature / test-alg-confusion / test-kid-injection commands.
+
+    Returns ``(token, ok)``:
+      * no ``payload`` → ``(default_token, True)`` (no override)
+      * valid JSON     → ``(re-encoded HS256 token, True)``
+      * invalid JSON   → prints ``❌ Invalid JSON payload: ...`` and returns
+        ``(default_token, False)`` so the caller aborts with ``return``.
+    """
+    if not payload:
+        return default_token, True
+    try:
+        custom_payload = json.loads(payload)
+    except json.JSONDecodeError:
+        click.echo(f"❌ Invalid JSON payload: {payload}")
+        return default_token, False
+    merged = copy.deepcopy(decoded["payload"])
+    merged.update(custom_payload)
+    return encode_jwt(decoded["header"], merged, "secret"), True
+
+
 @click.group()
 @click.pass_context
 def jwt(ctx):
@@ -638,15 +663,9 @@ def jwt_test_alg_none(ctx, token, payload, url, method, header, data, timeout):
         # (Requirements 14.2, 14.3, 17.1, 19.2). If a custom payload is supplied
         # it is merged onto the base token before running the vector.
         base_token = token
-        if payload:
-            try:
-                custom_payload = json.loads(payload)
-            except json.JSONDecodeError:
-                click.echo(f"❌ Invalid JSON payload: {payload}")
-                return
-            merged = copy.deepcopy(decoded["payload"])
-            merged.update(custom_payload)
-            base_token = encode_jwt(decoded["header"], merged, "secret")
+        base_token, _ok = _apply_payload_override(payload, decoded, base_token)
+        if not _ok:
+            return
 
         _run_jwt_vector(
             base_token, AttackType.ALG_NONE, url, custom_headers, data, timeout, method=method
@@ -717,15 +736,9 @@ def jwt_test_null_signature(ctx, token, payload, url, header, data, timeout):
         # (Requirements 14.2, 14.3, 17.1, 19.2). A custom payload is merged onto
         # the base token before running the vector.
         base_token = token
-        if payload:
-            try:
-                custom_payload = json.loads(payload)
-            except json.JSONDecodeError:
-                click.echo(f"❌ Invalid JSON payload: {payload}")
-                return
-            merged = copy.deepcopy(decoded["payload"])
-            merged.update(custom_payload)
-            base_token = encode_jwt(decoded["header"], merged, "secret")
+        base_token, _ok = _apply_payload_override(payload, decoded, base_token)
+        if not _ok:
+            return
 
         _run_jwt_vector(base_token, AttackType.NULL_SIGNATURE, url, custom_headers, data, timeout)
 
@@ -817,15 +830,9 @@ def jwt_test_alg_confusion(ctx, token, public_key, payload, url, header, data, t
 
         # Merge a custom payload onto the base token before running the vector.
         base_token = token
-        if payload:
-            try:
-                custom_payload = json.loads(payload)
-            except json.JSONDecodeError:
-                click.echo(f"❌ Invalid JSON payload: {payload}")
-                return
-            merged = copy.deepcopy(decoded["payload"])
-            merged.update(custom_payload)
-            base_token = encode_jwt(decoded["header"], merged, "secret")
+        base_token, _ok = _apply_payload_override(payload, decoded, base_token)
+        if not _ok:
+            return
 
         _run_jwt_vector(
             base_token,
@@ -1151,15 +1158,9 @@ def jwt_test_kid_injection(ctx, token, kid_payload, payload, url, header, data, 
         # (Requirements 14.2, 14.3, 17.1, 19.2). The engine owns the curated kid
         # injection payload set; a custom --payload is merged onto the base token.
         base_token = token
-        if payload:
-            try:
-                custom_payload = json.loads(payload)
-            except json.JSONDecodeError:
-                click.echo(f"❌ Invalid JSON payload: {payload}")
-                return
-            merged = copy.deepcopy(decoded["payload"])
-            merged.update(custom_payload)
-            base_token = encode_jwt(decoded["header"], merged, "secret")
+        base_token, _ok = _apply_payload_override(payload, decoded, base_token)
+        if not _ok:
+            return
 
         _run_jwt_vector(base_token, AttackType.KID_INJECTION, url, custom_headers, data, timeout)
 

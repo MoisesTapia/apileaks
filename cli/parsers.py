@@ -22,15 +22,20 @@ from core.config import (
 )
 
 
-def parse_response_codes(response_filter: str) -> list:
-    """Parse response code filter string into list of integers"""
-    if not response_filter:
+def _parse_code_filter(filter_str: str, *, range_warning: str, code_warning: str) -> list:
+    """Shared comma-separated status/response-code filter parser.
+
+    Accepts single codes (``200``) and inclusive ranges (``200-300``), ignoring
+    malformed tokens with a warning on stderr. ``range_warning``/``code_warning``
+    let the two public wrappers below keep their distinct, caller-facing warning
+    text while sharing one implementation (de-duplicated from the previously
+    near-identical ``parse_response_codes``/``parse_status_codes``).
+    """
+    if not filter_str:
         return []
 
     codes: list[int] = []
-    parts = response_filter.split(",")
-
-    for part in parts:
+    for part in filter_str.split(","):
         part = part.strip()
         if "-" in part:
             # Range like 200-300
@@ -38,44 +43,33 @@ def parse_response_codes(response_filter: str) -> list:
                 start, end = part.split("-")
                 codes.extend(range(int(start), int(end) + 1))
             except ValueError:
-                click.echo(f"Warning: Invalid range format '{part}', ignoring", err=True)
+                click.echo(f"Warning: {range_warning} '{part}', ignoring", err=True)
         else:
             # Single code like 200
             try:
                 codes.append(int(part))
             except ValueError:
-                click.echo(f"Warning: Invalid response code '{part}', ignoring", err=True)
+                click.echo(f"Warning: {code_warning} '{part}', ignoring", err=True)
 
     return sorted(set(codes))  # Remove duplicates and sort
+
+
+def parse_response_codes(response_filter: str) -> list:
+    """Parse response code filter string into list of integers"""
+    return _parse_code_filter(
+        response_filter,
+        range_warning="Invalid range format",
+        code_warning="Invalid response code",
+    )
 
 
 def parse_status_codes(status_filter: str) -> list:
     """Parse status code filter string into list of integers for HTTP output filtering"""
-    if not status_filter:
-        return []
-
-    codes: list[int] = []
-    parts = status_filter.split(",")
-
-    for part in parts:
-        part = part.strip()
-        if "-" in part:
-            # Range like 200-300
-            try:
-                start, end = part.split("-")
-                codes.extend(range(int(start), int(end) + 1))
-            except ValueError:
-                click.echo(
-                    f"Warning: Invalid status code range format '{part}', ignoring", err=True
-                )
-        else:
-            # Single code like 200
-            try:
-                codes.append(int(part))
-            except ValueError:
-                click.echo(f"Warning: Invalid status code '{part}', ignoring", err=True)
-
-    return sorted(set(codes))  # Remove duplicates and sort
+    return _parse_code_filter(
+        status_filter,
+        range_warning="Invalid status code range format",
+        code_warning="Invalid status code",
+    )
 
 
 def parse_status_codes_with_classes(status_filter: str) -> list:
