@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "apileaks"
-version = "2.1.0"
+version = "2.1.1"
 description = "Enterprise-grade API fuzzing and OWASP testing tool"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [
     { name = "APILeaks Team", email = "team@apileak.com" }
 ]
@@ -26,7 +27,6 @@ classifiers = [
     "Intended Audience :: Information Technology",
     "Topic :: Security",
     "Topic :: Software Development :: Testing",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -119,6 +119,7 @@ apileaks = "apileaks:cli"
 Homepage = "https://github.com/MoisesTapia/apileaks"
 Repository = "https://github.com/MoisesTapia/apileaks"
 Documentation = "https://moisestapia.github.io/apileaks/"
+Changelog = "https://github.com/MoisesTapia/apileaks/blob/main/CHANGELOG.md"
 "Bug Tracker" = "https://github.com/MoisesTapia/apileaks/issues"
 
 [tool.ruff]

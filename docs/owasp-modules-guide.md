@@ -635,4 +635,4 @@ All ten OWASP API Security Top 10 2023 modules are fully implemented and registe
 
 ---
 
-*This documentation covers APILeaks version 2.1.0. For updates, check the [project releases](https://github.com/MoisesTapia/apileaks/releases).*
+*This documentation covers APILeaks version 2.1.1. For updates, check the [project releases](https://github.com/MoisesTapia/apileaks/releases).*

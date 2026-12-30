@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2024-2026 Moises Tapia
+#
+# This file is part of APILeaks (https://github.com/MoisesTapia/apileaks),
+# an API security testing tool. Licensed under the Apache License, Version
+# 2.0; you may not use this file except in compliance with the License. See
+# the LICENSE and NOTICE files in the project root for the full terms.
+
 """
 APILeaks Main Entry Point
 Enterprise-grade API fuzzing and OWASP testing tool
@@ -136,7 +144,7 @@ def _resolve_global_log_level(debug: bool, verbose: int, quiet: bool) -> str | N
 )
 @click.pass_context
 def cli(ctx, no_banner, verbose, debug, quiet):
-    """APILeaks v2.1.0 — Enterprise API Security Testing Tool
+    """APILeaks v2.1.1 — Enterprise API Security Testing Tool
 
     \b
     Full OWASP API Security Top 10 2023 coverage, JWT attack suite,

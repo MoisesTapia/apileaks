@@ -2,7 +2,7 @@
 
 ## Overview
 
-APILeaks v2.1.0 includes advanced framework detection and API version fuzzing capabilities that allow identifying specific technologies and mapping different API versions for more comprehensive security analysis.
+APILeaks v2.1.1 includes advanced framework detection and API version fuzzing capabilities that allow identifying specific technologies and mapping different API versions for more comprehensive security analysis.
 
 ## Framework Detection
 

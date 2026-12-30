@@ -4,6 +4,31 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.1.1] — 2026-09-30
+
+### Added
+- **Per-file SPDX + copyright headers across all first-party source files
+  (135 files).** Every module now carries `SPDX-License-Identifier: Apache-2.0`,
+  a `Copyright 2024-2026 Moises Tapia` line, and a short Apache-2.0 notice. This
+  makes authorship and licensing explicit and machine-readable for license
+  scanners (GitHub, FOSSA, REUSE) so the terms travel with each file.
+- **Runtime license metadata** on the `core` package: `__license__`
+  (`"Apache-2.0"`) and `__copyright__`, alongside the existing `__version__`
+  and `__author__`.
+
+### Changed
+- **Modernized packaging license metadata to PEP 639.** `pyproject.toml` now
+  declares the SPDX expression `license = "Apache-2.0"` and
+  `license-files = ["LICENSE", "NOTICE"]`, so both the license and the NOTICE
+  file are bundled into sdists/wheels and the distribution advertises
+  `License-Expression: Apache-2.0`. The legacy `License :: OSI Approved`
+  classifier was removed (superseded by the SPDX expression) and the build
+  backend minimum was raised to `setuptools>=77`. Added a `Changelog` project
+  URL.
+
+This is a metadata/housekeeping release — no functional or CLI changes. Gate
+is green (ruff + mypy clean, full test suite passing).
+
 ## [2.1.0] — 2026-09-30
 
 ### Changed
