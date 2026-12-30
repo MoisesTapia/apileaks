@@ -1232,7 +1232,7 @@ def jwt_test_jwks_spoof(ctx, token, jwks_url, url, header, data, timeout):
         # Decode original token
         decoded = decode_jwt(token)
         click.echo(f"📋 Original Header: {json.dumps(decoded['header'])}")
-        click.echo(f"� Original Paayload: {json.dumps(decoded['payload'])}")
+        click.echo(f"🔐 Original Payload: {json.dumps(decoded['payload'])}")
         click.echo("")
 
         # Route generation + execution through the single-source-of-truth engine
@@ -2092,18 +2092,27 @@ def jwt_tamper(
             except Exception:
                 return raw
 
+        def _key(raw: str) -> str:
+            # Strip one layer of matching surrounding quotes so the documented
+            # --set '"sub"=victim' form sets the `sub` claim instead of a bogus
+            # '"sub"' key. Plain names (role) are returned unchanged.
+            key = raw.strip()
+            if len(key) >= 2 and key[0] == key[-1] and key[0] in ("\"", "'"):
+                key = key[1:-1]
+            return key
+
         for item in set_claims:
             if "=" not in item:
                 click.echo(f"❌ Invalid --set '{item}'. Use CLAIM=VALUE.", err=True)
                 sys.exit(1)
             k, v = item.split("=", 1)
-            new_payload[k.strip()] = _coerce(v)
+            new_payload[_key(k)] = _coerce(v)
         for item in set_headers:
             if "=" not in item:
                 click.echo(f"❌ Invalid --set-header '{item}'. Use NAME=VALUE.", err=True)
                 sys.exit(1)
             k, v = item.split("=", 1)
-            new_header[k.strip()] = _coerce(v)
+            new_header[_key(k)] = _coerce(v)
         for claim in delete_claims:
             new_payload.pop(claim.strip(), None)
 

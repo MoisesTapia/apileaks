@@ -1244,7 +1244,7 @@ SSRF_OPTIONS = [
         multiple=True,
         metavar="SCHEME",
         help="Additional URL scheme to test (repeatable), e.g. gopher://. "
-        "Replaces the built-in scheme list when provided.",
+        "Added to the built-in scheme list (the built-ins are always probed).",
     ),
     click.option(
         "--ssrf-scan-ports",

@@ -467,3 +467,29 @@ class TestMultipleProviderFlags:
         assert len(captured_configs) == 1
         assert "aws" in captured_configs[0].providers
         assert "gcp" in captured_configs[0].providers
+
+
+# ---------------------------------------------------------------------------
+# Provider-without-IDs visibility: a requested provider that builds no auditors
+# must warn instead of silently auditing nothing.
+# ---------------------------------------------------------------------------
+
+
+class TestProviderMissingIdsWarning:
+    """A requested GCP/Azure provider lacking its IDs warns (does not fail)."""
+
+    def test_gcp_without_project_id_warns_and_proceeds(self):
+        result, _, _ = _invoke_cloud_audit(["--provider", "gcp"])
+        assert result.exit_code in (0, 1)
+        assert "GCP builds no auditors" in result.output
+
+    def test_azure_without_ids_warns_and_proceeds(self):
+        result, _, _ = _invoke_cloud_audit(["--provider", "azure"])
+        assert result.exit_code in (0, 1)
+        assert "Azure builds no auditors" in result.output
+
+    def test_gcp_with_project_id_does_not_warn(self):
+        result, _, _ = _invoke_cloud_audit(
+            ["--provider", "gcp", "--gcp-project-id", "my-project"]
+        )
+        assert "GCP builds no auditors" not in result.output

@@ -991,6 +991,20 @@ def test_tamper_set_and_delete_sign_none():
     assert "sub" not in decoded["payload"]
 
 
+def test_tamper_set_quoted_claim_name_sets_real_claim():
+    """--set '"sub"=victim' sets the real `sub` claim, not a bogus '"sub"' key.
+
+    Regression: the claim name kept its surrounding quotes, so the documented
+    '"sub"=victim' form created a junk '"sub"' key and left `sub` untouched.
+    """
+    result = _invoke("tamper", HS_TOKEN, "--set", '"sub"=victim', "--sign", "none")
+    assert result.exit_code == 0, result.output
+    tampered = result.output.splitlines()[1].strip()
+    decoded = decode_jwt(tampered)
+    assert decoded["payload"].get("sub") == "victim"
+    assert '"sub"' not in decoded["payload"]
+
+
 def test_tamper_set_header_sign_hs256():
     result = _invoke(
         "tamper",

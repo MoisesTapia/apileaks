@@ -231,6 +231,22 @@ def test_signed_vectors_fall_back_to_secret_only_without_signing_key():
         assert not verify_hmac_secret(token, SIGNING_SECRET)
 
 
+def test_signed_vectors_use_recovered_empty_secret_verbatim():
+    """A recovered empty-string secret is used verbatim, not replaced by "secret".
+
+    Regression: _signing_key used a truthiness guard, so a legitimately
+    recovered blank secret ("") was treated as "no key" and the forged vectors
+    were re-signed with "secret" — a false negative against a blank-secret
+    target. The guard now tests ``is not None``.
+    """
+    engine = _make_engine(signing_secret="")
+    tokens = engine.generate_token(AttackType.PRIVILEGE_ESCALATION)
+    assert tokens
+    for token in tokens:
+        assert verify_hmac_secret(token, "")
+        assert not verify_hmac_secret(token, "secret")
+
+
 def test_kid_injection_signs_standard_probes_with_operator_key_and_forces_predictable_key():
     """KID_INJECTION covers SQLi/traversal/file-inclusion + a predictable-key path.
 

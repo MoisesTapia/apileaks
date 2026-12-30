@@ -537,8 +537,14 @@ class JWTAttackEngine:
         Uses the operator-supplied/recovered ``signing_secret`` when available
         (Requirements 15.1, 15.2); otherwise falls back to the literal
         ``"secret"`` only because no better key is known.
+
+        The guard tests ``is not None`` (not truthiness): an empty-string secret
+        is a *legitimately recovered* weak key (brute-secret probes ``""`` first
+        and reports JWT_BLANK_SECRET_ACCEPTED), so it must be used verbatim —
+        not silently replaced with ``"secret"``, which would re-sign the forged
+        vectors with the wrong key and yield a false negative.
         """
-        return self.signing_secret if self.signing_secret else "secret"
+        return self.signing_secret if self.signing_secret is not None else "secret"
 
     def _base_header(self) -> dict:
         return copy.deepcopy(self.decoded_token["header"])

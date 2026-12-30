@@ -189,6 +189,29 @@ def cloud_audit_cmd(
     if "all" in resolved_providers:
         resolved_providers = ["aws", "gcp", "azure"]
 
+    # Warn (don't fail) when a requested provider lacks the IDs needed to build
+    # any auditor: GCP is scoped per project, Azure per subscription+resource
+    # group. Without them that provider builds zero auditors and contributes
+    # nothing — previously this was entirely silent, so an operator could think
+    # GCP/Azure were audited clean when they were never audited at all. AWS
+    # always has a default-credential fallback, so it needs no warning.
+    if "gcp" in resolved_providers and not gcp_project_ids:
+        click.echo(
+            "[cloud-audit] WARNING: --provider gcp was requested but no "
+            "--gcp-project-id was supplied; GCP builds no auditors and is "
+            "skipped (nothing audited for GCP).",
+            err=True,
+        )
+    if "azure" in resolved_providers and (
+        not azure_subscription_ids or not azure_resource_groups
+    ):
+        click.echo(
+            "[cloud-audit] WARNING: --provider azure was requested but "
+            "--azure-subscription-id and/or --azure-resource-group are missing; "
+            "Azure builds no auditors and is skipped (nothing audited for Azure).",
+            err=True,
+        )
+
     config = CloudAuditConfig(
         providers=resolved_providers,
         aws_profiles=list(aws_profiles),
