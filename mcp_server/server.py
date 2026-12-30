@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import secrets
 import signal
 import sys
 from typing import Any
@@ -113,7 +114,9 @@ class _BearerAuthMiddleware:
                 await self._send_401(send)
                 return
             provided_token = auth_value[7:].strip()
-            if provided_token != self._token:
+            # Constant-time comparison to avoid a timing side-channel that could
+            # let an attacker recover the bearer token byte-by-byte.
+            if not secrets.compare_digest(provided_token, self._token):
                 await self._send_401(send)
                 return
         await self._app(scope, receive, send)

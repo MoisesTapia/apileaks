@@ -262,6 +262,39 @@ async def test_cors_analyze_wildcard_credentials_and_statistics():
 
 
 @pytest.mark.asyncio
+async def test_cors_reflected_origin_with_credentials_is_critical():
+    """A server reflecting an attacker Origin + credentials is CRITICAL.
+
+    Regression: this genuinely exploitable misconfiguration (reflected arbitrary
+    Origin with Access-Control-Allow-Credentials: true) was only reported as a
+    HIGH "suspicious origins" finding that ignored credentials. It now emits a
+    dedicated CRITICAL CORS_REFLECTED_ORIGIN_WITH_CREDENTIALS finding.
+    """
+    cfg = CORSAnalyzerConfig(test_origins=["https://evil.com"], test_methods=["GET"])
+
+    def handler(method, url, kwargs):
+        # Reflect whatever Origin the probe sent, and allow credentials.
+        origin = kwargs.get("headers", {}).get("Origin", "")
+        return make_response(
+            status_code=200,
+            headers={
+                "Access-Control-Allow-Origin": origin,  # reflected, not "*"
+                "Access-Control-Allow-Credentials": "true",
+            },
+            method="OPTIONS",
+        )
+
+    analyzer = CORSAnalyzer(cfg, FakeHTTPClient(handler=handler))
+    await analyzer.analyze_cors_policy(["https://api.example.com"])
+    findings = analyzer.generate_findings()
+
+    reflected = [f for f in findings if f.category == "CORS_REFLECTED_ORIGIN_WITH_CREDENTIALS"]
+    assert reflected, [f.category for f in findings]
+    assert reflected[0].severity.value == "CRITICAL"
+    assert "evil.com" in reflected[0].evidence
+
+
+@pytest.mark.asyncio
 async def test_cors_endpoint_analysis_exception_creates_empty():
     cfg = CORSAnalyzerConfig(test_origins=["https://evil.com"], test_methods=["GET"])
     analyzer = CORSAnalyzer(cfg, FakeHTTPClient())

@@ -369,6 +369,56 @@ class CORSAnalyzer:
         findings = []
 
         for endpoint, analysis in self.analysis_results.items():
+            # Reflected attacker origin WITH credentials - CRITICAL. This is the
+            # genuinely exploitable CORS misconfiguration: browsers reject
+            # '*'+credentials, but a server that reflects an arbitrary (attacker)
+            # Origin back in Access-Control-Allow-Origin while setting
+            # Access-Control-Allow-Credentials: true lets a malicious site read
+            # authenticated cross-origin responses. (Previously only reported as
+            # HIGH "suspicious origins", ignoring the credentials dimension.)
+            reflected_cred_origins = [
+                r.origin
+                for r in analysis.test_results
+                if r.access_control_allow_origin
+                and r.access_control_allow_origin != "*"
+                and r.access_control_allow_origin == r.origin
+                and r.access_control_allow_credentials
+                and r.access_control_allow_credentials.lower() == "true"
+                and any(p in r.origin.lower() for p in ("evil", "attacker", "malicious", "null"))
+            ]
+            if reflected_cred_origins:
+                findings.append(
+                    Finding(
+                        id=str(uuid4()),
+                        scan_id="cors_analysis",
+                        category="CORS_REFLECTED_ORIGIN_WITH_CREDENTIALS",
+                        owasp_category="API7",  # Security Misconfiguration
+                        severity=Severity.CRITICAL,
+                        endpoint=endpoint,
+                        method="OPTIONS",
+                        status_code=200,
+                        response_size=0,
+                        response_time=0.0,
+                        evidence=(
+                            "CORS policy reflects an arbitrary request Origin "
+                            f"({reflected_cred_origins[0]}) while allowing credentials, "
+                            "enabling credentialed cross-origin reads from attacker sites."
+                        ),
+                        recommendation=(
+                            "Never reflect the request Origin into "
+                            "Access-Control-Allow-Origin when "
+                            "Access-Control-Allow-Credentials is true. Validate the "
+                            "Origin against a strict server-side allowlist."
+                        ),
+                        payload=f"Origin: {reflected_cred_origins[0]}",
+                        response_snippet=(
+                            f"Access-Control-Allow-Origin: {reflected_cred_origins[0]}, "
+                            "Access-Control-Allow-Credentials: true"
+                        ),
+                        headers={},
+                    )
+                )
+
             # Wildcard origin with credentials - CRITICAL
             if analysis.wildcard_origin and analysis.credentials_allowed:
                 finding = Finding(
