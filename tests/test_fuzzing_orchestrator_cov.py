@@ -370,6 +370,61 @@ async def test_body_fuzzing_runs_boundary_testing_branch():
 
 
 @pytest.mark.asyncio
+async def test_query_boundary_skipped_on_catch_all_endpoint():
+    """A static/catch-all endpoint (identical 200 to any query) must NOT be
+    boundary-fuzzed — the sentinel shows no difference, so boundary testing is
+    skipped, preventing the unbounded request explosion against /docs-like
+    endpoints. Regression for the catch-all parameter-fuzzing blowup.
+    """
+
+    def _static(rec: RecordedRequest):
+        # Byte-identical 200 for the baseline AND every injected param.
+        return ScriptedResponse(status_code=200, body="static docs page")
+
+    query_wl = _write_wordlist(["subdomain", "activate", "restart"])
+    try:
+        stub = HTTPRequestEngineStub(responder=_static)
+        fuzzer = ParameterFuzzer(
+            stub, _param_config(body_wordlist="unused.txt", query_wordlist=query_wl, boundary=True)
+        )
+        findings = await fuzzer._fuzz_query_parameters(_valid_endpoint(method="GET"))
+    finally:
+        os.unlink(query_wl)
+
+    # No param reacted -> no findings and NO boundary matrix fired. With 3
+    # wordlist params the only requests are 1 baseline + 3 sentinels = 4; the
+    # boundary value matrix (~45/param, incl. the HPP array) never ran.
+    assert findings == []
+    assert stub.call_count <= 4
+
+
+@pytest.mark.asyncio
+async def test_query_boundary_runs_on_reactive_parameter():
+    """A parameter the endpoint reacts to IS still boundary-fuzzed (the fix must
+    not disable boundary testing for genuinely reactive params)."""
+
+    def _reactive(rec: RecordedRequest):
+        if rec.params:  # reflect the injected value -> Response_Difference
+            val = next(iter(rec.params.values()))
+            return ScriptedResponse(status_code=200, body=f"you searched for: {val}")
+        return ScriptedResponse(status_code=200, body="baseline")
+
+    query_wl = _write_wordlist(["q"])
+    try:
+        stub = HTTPRequestEngineStub(responder=_reactive)
+        fuzzer = ParameterFuzzer(
+            stub, _param_config(body_wordlist="unused.txt", query_wordlist=query_wl, boundary=True)
+        )
+        await fuzzer._fuzz_query_parameters(_valid_endpoint(method="GET"))
+    finally:
+        os.unlink(query_wl)
+
+    # baseline + sentinel + the boundary value matrix all fired for the one
+    # reactive param, so far more than the 2 non-boundary requests.
+    assert stub.call_count > 5
+
+
+@pytest.mark.asyncio
 async def test_boundary_test_parameter_server_error_and_timing():
     """_boundary_test_parameter records server-error and timing-anomaly findings."""
     stub = HTTPRequestEngineStub(

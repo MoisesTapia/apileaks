@@ -12,7 +12,7 @@ APILeaks Enhanced Scan Completed Successfully
 Target: https://api.example.test
 Scan ID: <SCAN_ID>
 Duration: <DURATION>
-📊 Discovery stats: 1350 endpoint(s) tested, 30 discovered, 442680 request(s), 99.7% success rate, recursion depth 0
+📊 Discovery stats: 1350 endpoint(s) tested, 30 discovered, 20280 request(s), 93.5% success rate, recursion depth 0
 Total Findings: 0
 Critical: 0
 High: 0

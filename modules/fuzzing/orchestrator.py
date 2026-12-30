@@ -1621,7 +1621,7 @@ class ParameterFuzzer:
             "string": ["", "a", "A" * 1000, "A" * 10000, None, "null", "0", "-1", "999999999"],
             "integer": [0, 1, -1, 999999999, -999999999, None, "null", "", "abc"],
             "boolean": [True, False, "true", "false", "1", "0", None, "null", ""],
-            "array": [[], ["test"], ["a"] * 1000, None, "null", "", "not_array"],
+            "array": [[], ["test"], ["a"] * 20, None, "null", "", "not_array"],
             "object": [{}, {"test": "value"}, None, "null", "", "not_object"],
         }
 
@@ -2220,8 +2220,19 @@ class ParameterFuzzer:
             # Add parameter details to tracking list
             self.parameter_test_details.append(param_detail)
 
-            # Perform boundary testing if enabled
-            if self.config.parameters.boundary_testing:
+            # Boundary-test only parameters the endpoint actually reacted to
+            # (the sentinel triggered a Response_Difference). Boundary-fuzzing a
+            # parameter the endpoint ignores yields no detection value, and
+            # against a catch-all / static endpoint — e.g. a Swagger ``/docs``
+            # page or a ``/metrics`` route that returns the same 200 to any
+            # query — the full boundary value matrix (including the repeated-key
+            # HPP array value) would otherwise run for every wordlist entry,
+            # producing an unbounded request explosion with zero findings.
+            if (
+                self.config.parameters.boundary_testing
+                and diff is not None
+                and diff.triggered
+            ):
                 boundary_findings = await self._boundary_test_parameter(
                     endpoint, param_name, "query", baseline_response
                 )
