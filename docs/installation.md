@@ -270,21 +270,21 @@ networks:
 
 ```bash
 # Use specific tags in production
-docker build -f docker/Dockerfile -t apileaks:v2.0.1 .
+docker build -f docker/Dockerfile -t apileaks:v2.0.2 .
 
 # Run with resource limits
 docker run --rm \
   --memory=1g \
   --cpus=1.0 \
   -v $(pwd)/config:/app/config \
-  apileaks:v2.0.1
+  apileaks:v2.0.2
 
 # Run in detached mode for long scans
 docker run -d \
   --name apileaks-scan \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileaks:v2.0.1 \
+  apileaks:v2.0.2 \
   --config config/production_config.yaml
 ```
 
@@ -299,7 +299,7 @@ After installation, verify APILeaks works correctly:
 python apileaks.py --help
 
 # Should show:
-# APILeaks v2.0.1 — Enterprise API Security Testing Tool
+# APILeaks v2.0.2 — Enterprise API Security Testing Tool
 # Usage: apileaks.py [OPTIONS]
 ```
 

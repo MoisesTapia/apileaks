@@ -428,7 +428,7 @@ docker run --rm \
 
 ### Production Usage
 
-1. **Use specific tags**: `apileaks:v2.0.1` instead of `latest`
+1. **Use specific tags**: `apileaks:v2.0.2` instead of `latest`
 2. **Set resource limits**: Prevent resource exhaustion
 3. **Use read-only volumes**: For configuration and wordlists
 4. **Enable health checks**: Monitor container health
@@ -1248,7 +1248,7 @@ docker run --rm \
 # Use specific version tags instead of latest
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileaks:v2.0.1 dir \
+  apileaks:v2.0.2 dir \
   --target https://api.example.com
 ```
 

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="images/apileaks_logo.png" alt="APILeaks Logo" width="420"/>
 
-  <h1>APILeaks v2.0.1</h1>
+  <h1>APILeaks v2.0.2</h1>
 
   <p><strong>Enterprise API security testing — full OWASP API Security Top 10 (2023) coverage,
   a JWT attack suite, cloud gateway auditing, and an MCP server that lets AI agents run scans
