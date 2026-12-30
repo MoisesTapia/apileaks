@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apileaks"
-version = "2.0.2"
+version = "2.1.0"
 description = "Enterprise-grade API fuzzing and OWASP testing tool"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -26,7 +26,7 @@ classifiers = [
     "Intended Audience :: Information Technology",
     "Topic :: Security",
     "Topic :: Software Development :: Testing",
-    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

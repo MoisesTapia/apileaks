@@ -1,14 +1,14 @@
 <div align="center">
   <img src="images/apileaks_logo.png" alt="APILeaks Logo" width="420"/>
 
-  <h1>APILeaks v2.0.2</h1>
+  <h1>APILeaks v2.1.0</h1>
 
   <p><strong>Enterprise API security testing — full OWASP API Security Top 10 (2023) coverage,
   a JWT attack suite, cloud gateway auditing, and an MCP server that lets AI agents run scans
   via natural language.</strong></p>
 
   <p>
-    <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
     <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.11+-blue.svg" alt="Python 3.11+"></a>
     <a href="https://owasp.org/API-Security/"><img src="https://img.shields.io/badge/OWASP-API%20Top%2010%202023-red.svg" alt="OWASP API Top 10"></a>
     <a href="https://moisestapia.github.io/apileaks/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg" alt="Docs"></a>
@@ -112,7 +112,12 @@ and [SECURITY.md](SECURITY.md). Development setup, coding standards, and PR work
 
 ## License
 
-[MIT License](LICENSE) — free to use, modify, and distribute.
+[Apache License 2.0](LICENSE) — free to use, modify, and distribute, with an
+express patent grant. See [NOTICE](NOTICE) for attribution requirements.
+
+> Releases up to and including v2.0.2 were published under the MIT License and
+> remain available under those terms. From v2.1.0 onward, APILeaks is licensed
+> under Apache-2.0.
 
 ---
 

@@ -2,7 +2,7 @@
 title: APILeaks — Enterprise API Security Testing
 ---
 
-# APILeaks v2.0.2
+# APILeaks v2.1.0
 
 <div align="center">
   <img src="assets/logo.png" alt="APILeaks Logo" width="400" style="margin: 20px auto; display: block;"/>
@@ -10,7 +10,7 @@ title: APILeaks — Enterprise API Security Testing
 
 **Enterprise-grade API security testing tool with full OWASP API Security Top 10 2023 coverage, JWT attack testing, and a built-in MCP server that lets AI agents like Claude or Kiro run security scans via natural language.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![OWASP API Security](https://img.shields.io/badge/OWASP-API%20Security%20Top%2010-red.svg)](https://owasp.org/API-Security/)
 [![MCP](https://img.shields.io/badge/MCP-compatible-green.svg)](docs/mcp-server.md)
@@ -208,4 +208,6 @@ See [CONTRIBUTING.md](https://github.com/MoisesTapia/apileaks/blob/main/CONTRIBU
 
 ## License
 
-[MIT License](https://github.com/MoisesTapia/apileaks/blob/main/LICENSE) — free to use, modify, and distribute.
+[Apache License 2.0](https://github.com/MoisesTapia/apileaks/blob/main/LICENSE) — free to use, modify, and distribute, with an express patent grant.
+
+> Releases up to and including v2.0.2 were published under the MIT License and remain available under those terms. From v2.1.0 onward, APILeaks is licensed under Apache-2.0.

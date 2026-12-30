@@ -4,7 +4,21 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [2.0.2] — 2026-12-30
+## [2.1.0] — 2026-09-30
+
+### Changed
+- **Relicensed from MIT to Apache License 2.0.** Starting with this release,
+  APILeaks is distributed under the Apache License, Version 2.0. The move adds
+  an explicit patent grant and trademark terms, which better supports adoption
+  by organizations. The `LICENSE` file now contains the full Apache-2.0 text
+  and a `NOTICE` file was added with attribution requirements. Project metadata
+  (`pyproject.toml` classifier), documentation, and the README/site badges were
+  updated accordingly.
+  - Releases up to and including **v2.0.2 remain under the MIT License** and
+    are not retroactively relicensed; those tags and their terms are unchanged.
+    The Apache-2.0 terms apply to v2.1.0 and all later releases.
+
+
 
 ### Fixed
 - **Parameter-fuzzing request explosion on catch-all / static endpoints.** The

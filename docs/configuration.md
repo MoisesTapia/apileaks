@@ -125,7 +125,7 @@ target:
   
   # Optional: Custom headers for all requests
   headers:
-    User-Agent: "APILeaks/2.0.2"
+    User-Agent: "APILeaks/2.1.0"
     Accept: "application/json"
 ```
 

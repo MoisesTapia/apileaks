@@ -7,7 +7,7 @@ repo_name: MoisesTapia/apileaks
 repo_url: https://github.com/MoisesTapia/apileaks
 edit_uri: edit/main/docs/
 
-copyright: Copyright &copy; 2024-2026 APILeaks Team — MIT License
+copyright: Copyright &copy; 2024-2026 Moises Tapia — Apache License 2.0
 
 # ── Theme ──────────────────────────────────────────────────────────────────
 theme:
