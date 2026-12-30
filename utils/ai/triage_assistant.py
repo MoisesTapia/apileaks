@@ -551,8 +551,21 @@ class FindingTriageAssistant:
         raw_ids = parsed.get("prioritized_finding_ids", [])
         if not isinstance(raw_ids, list):
             raw_ids = []
-        # Retain only IDs that actually exist in the input findings.
-        prioritized_ids = [str(id_) for id_ in raw_ids if str(id_) in valid_ids]
+        # Retain only IDs that exist in the input findings, de-duplicated and
+        # order-preserving (the LLM cannot fabricate IDs or list one twice).
+        prioritized_ids = [
+            sid for sid in dict.fromkeys(str(id_) for id_ in raw_ids) if sid in valid_ids
+        ]
+        # Completeness guarantee: the LLM re-orders priority, it does NOT get to
+        # drop findings. Append every finding it omitted, in the original order,
+        # so no finding silently disappears from the triage view (mirrors the
+        # singleton re-append in semantic_dedup).
+        seen = set(prioritized_ids)
+        for finding in original_findings:
+            fid = str(finding.id)
+            if fid not in seen:
+                prioritized_ids.append(fid)
+                seen.add(fid)
 
         # --- narrative_summary ---
         narrative_summary = parsed.get("narrative_summary", "")

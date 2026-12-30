@@ -195,6 +195,26 @@ class TestFindingTriageAssistantTriage:
         assert "real-id" in report.prioritized_finding_ids
 
     @pytest.mark.asyncio
+    async def test_omitted_findings_appended_not_dropped(self):
+        """The LLM re-orders priority but must never drop findings.
+
+        Regression: the parser kept only the IDs the LLM listed, so any finding
+        the LLM omitted silently disappeared from the triage view. Omitted
+        findings are now appended (in original order) after the LLM's ordering.
+        """
+        findings = [_make_finding(id=f"f-{i}") for i in range(1, 5)]  # f-1..f-4
+        # LLM returns only two, out of order, and repeats one.
+        response = _valid_triage_json(["f-3", "f-1", "f-3"])
+        provider = _make_provider(response)
+
+        assistant = FindingTriageAssistant(provider)
+        report = await assistant.triage(findings)
+
+        # LLM order (de-duplicated) first, then the omitted findings in order.
+        assert report.prioritized_finding_ids == ["f-3", "f-1", "f-2", "f-4"]
+        assert set(report.prioritized_finding_ids) == {"f-1", "f-2", "f-3", "f-4"}
+
+    @pytest.mark.asyncio
     async def test_original_findings_not_modified(self):
         """Requirement 5.2: original Finding objects MUST NOT be modified."""
         finding = _make_finding(

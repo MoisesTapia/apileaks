@@ -1131,7 +1131,9 @@ async def test_triage_parse_coerces_wrong_types(_reset_triage_redactor):
     )
     assistant = FindingTriageAssistant(provider=_mock_llm_provider(response))
     report = await assistant.triage([f1])
-    assert report.prioritized_finding_ids == []
+    # A non-list prioritization yields no LLM ordering, but the completeness
+    # guarantee still lists every finding (here just "a") in original order.
+    assert report.prioritized_finding_ids == ["a"]
     assert isinstance(report.narrative_summary, str)
     assert report.per_finding_notes == {}
 

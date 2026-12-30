@@ -506,10 +506,15 @@ class APILeakMCPServer:
                 )
                 return [mcp_types.TextContent(type="text", text=error_payload)]
 
-            # Build a text block with a JSON-serialisable summary.
+            # Build a text block with a JSON-serialisable summary. The findings
+            # array itself MUST be included (it is a required field of every
+            # tool's output_schema and the whole point of calling a scan tool) —
+            # not just the count. Handlers already serialise findings to plain
+            # JSON-safe dicts.
             output: dict[str, Any] = {
                 "tool_name": result.tool_name,
                 "finding_count": len(result.findings),
+                "findings": result.findings,
                 "untrusted_content": result.untrusted_content,
                 "metadata": result.metadata,
             }

@@ -263,6 +263,11 @@ class TestJwtAttackTestEndToEnd:
 
         assert "finding_count" in payload
         assert isinstance(payload["finding_count"], int)
+        # The findings array itself must be returned, not just the count
+        # (required output-schema field; regression for the dropped-findings bug).
+        assert "findings" in payload
+        assert isinstance(payload["findings"], list)
+        assert len(payload["findings"]) == payload["finding_count"]
 
     @patch("mcp_server.jwt_tools.JWTAttackEngine")
     @patch("mcp_server.jwt_tools.HTTPRequestEngine")
