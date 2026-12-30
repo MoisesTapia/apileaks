@@ -4,6 +4,70 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] — 2026-12-30
+
+A bug-fix and hardening patch on top of 2.0.0. The CLI contract is unchanged.
+5630 tests passing, ~96.9% source coverage, ruff + mypy clean.
+
+### Security
+- MCP HTTP Bearer-token check now uses `secrets.compare_digest` (constant-time),
+  removing a timing side-channel.
+- CORS: new `CORS_REFLECTED_ORIGIN_WITH_CREDENTIALS` (CRITICAL) finding for the
+  genuinely exploitable reflected-origin + `Access-Control-Allow-Credentials:
+  true` case (previously only a HIGH "suspicious origins" finding that ignored
+  the credentials flag).
+- Safe Mode: `parameter_pollution` and `spec_driven_testing` were omitted from
+  the engine's safe-mode propagation, so they issued state-changing
+  (POST/PUT/PATCH/DELETE) probes despite `--safe-mode`. Both now honor it.
+
+### Fixed
+- MCP server tool responses dropped the `findings` array and returned only
+  `finding_count`; the findings are now included (a required output-schema field).
+- AI triage no longer silently drops findings the LLM omits from its ordering
+  (completeness guarantee + de-duplication of repeated IDs).
+- JWT: `jwt encode --public-key` key-confusion token is no longer overwritten by
+  a plain HS256 token; `jwt tamper --set '"sub"=victim'` now sets the real `sub`
+  claim instead of a quoted junk key; `_signing_key` honours a legitimately
+  recovered empty secret; `jwt decode` renders `exp/iat/nbf` in real UTC.
+- Property-level auth: `READONLY_PROPERTY_MODIFICATION` now requires the change
+  to persist (confirmed by a GET re-read), eliminating an echo-only false
+  positive.
+- Scan exit codes: execution errors exit `3` (distinct from findings codes
+  `1`/`2`); the multi-target summary counts hosts that found vulnerabilities as
+  completed rather than errors, and a clean host (exit 0) is no longer mislabeled.
+- HTTP client: `retry_on_timeout=False` now actually stops retrying and counts
+  metrics once.
+- `semantic_dedup` de-duplicates member IDs within a group; the JWT
+  attack-response analyzer escalates severity to the max instead of downgrading
+  a CRITICAL to HIGH.
+- Flag parsing: `--success-status`, `--ssrf-scan-ports` and `--ssrf-match-status`
+  no longer crash on non-numeric input (clear `BadParameter` / lenient skip).
+- Cloud audit warns when a requested GCP/Azure provider lacks the IDs needed to
+  build any auditor (previously a silent no-op that reported success).
+- Core statistics `successful_requests`/`failed_requests` are now populated
+  (were always 0); monitoring no longer fires a spurious consecutive-rate-limit
+  alert every interval, and hourly log cleanup now actually runs.
+- Modules fail safe with clear messages (mcp-audit network errors, aws/registry
+  JSON parsing) instead of raw tracebacks or silent `None`.
+
+### Added
+- Global `--debug` / `-v`/`-vv` / `-q` flags with pretty, level-coloured logging
+  to stderr (honours `NO_COLOR`).
+- Sectioned `--help` for option-heavy commands (`dir`, `par`, `brute`, `scan`,
+  `owasp <module>`).
+- `--enable-security-headers` to run security-headers analysis independently of
+  `--enable-cors-analysis`.
+
+### Changed
+- De-duplicated terminal styling into `cli/console.py`, the status/response-code
+  parsers, and the JWT payload-override logic.
+
+### Known issues (deferred)
+- Advanced-discovery phase runs CORS/security-headers/subdomain analysis twice;
+  findings are de-duplicated so output is correct — a performance/log-noise item.
+- MCP per-client identity/attribution and confirmation-token param-binding need
+  MCP SDK request-context plumbing (currently fail-closed).
+
 ## [2.0.0] — 2026-12-29
 
 A security-hardening and architecture release. The CLI contract is unchanged —
