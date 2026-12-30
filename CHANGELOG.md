@@ -4,6 +4,24 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] — 2026-12-30
+
+### Fixed
+- **Parameter-fuzzing request explosion on catch-all / static endpoints.** The
+  parameter fuzzer boundary-tested every wordlist entry on every discovered
+  endpoint unconditionally, even when the endpoint did not react to the
+  parameter. Against a target with catch-all endpoints that return an identical
+  `200` to any query parameter (e.g. a Swagger `/docs` page, `/metrics`,
+  `/status`, `/version`), the full boundary value matrix — including the
+  repeated-key HPP array value — ran for every wordlist parameter, producing an
+  unbounded request explosion with zero findings, so `scan` / `owasp <module>`
+  never converged. Boundary testing now runs only on parameters the endpoint
+  demonstrably reacts to (the sentinel triggered a response difference), and the
+  pathological HPP array value is capped (`['a']*1000` → `['a']*20`). Validated
+  live against the BankVault lab: the full `scan` now completes in ~1 minute
+  (~3,700 requests) instead of never finishing. Verified via 2 new regression
+  tests.
+
 ## [2.0.1] — 2026-12-30
 
 A bug-fix and hardening patch on top of 2.0.0. The CLI contract is unchanged.
