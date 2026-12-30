@@ -307,6 +307,9 @@ class TestGenerateTxtReport:
         assert "AUTHENTICATION REQUIRED" in txt
         assert "ERROR RESPONSES" in txt
         assert "more error endpoints" in txt
+        # Redirect / <200 endpoints are now rendered (were silently dropped).
+        assert "REDIRECTS / OTHER" in txt
+        assert "https://api.example.com/other" in txt
         assert "FUZZING ANALYSIS" in txt
         assert "RESPONSIVE PARAMETERS" in txt
         assert "NON-RESPONSIVE PARAMETERS" in txt

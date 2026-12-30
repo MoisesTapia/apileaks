@@ -1213,9 +1213,10 @@ class PropertyLevelAuthModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
                         method, endpoint_url, **request_kwargs
                     )
 
-                    # Check if read-only field was modified
-                    if self._is_readonly_modification_successful(
-                        baseline_response, test_response, readonly_field, test_value
+                    # Confirm the read-only field was actually modified (persisted
+                    # via a GET re-read), not merely echoed in the write response.
+                    if await self._is_readonly_modification_successful(
+                        endpoint_url, test_response, readonly_field, test_value
                     ):
                         finding = self._new_finding(
                             id=str(uuid.uuid4()),
@@ -1275,29 +1276,27 @@ class PropertyLevelAuthModule(OWASPModule, NegativeControlMixin, SafeModeGuard):
         else:
             return "modified_readonly_value"
 
-    def _is_readonly_modification_successful(
-        self, baseline_response: Response, test_response: Response, field_name: str, test_value: Any
+    async def _is_readonly_modification_successful(
+        self, endpoint: str, test_response: Response, field_name: str, test_value: Any
     ) -> bool:
-        """Determine if read-only field modification was successful"""
+        """Determine if a read-only field was actually modified (persisted).
+
+        For a read-only field, the write response merely echoing the injected
+        value is NOT proof of modification — servers routinely reflect the
+        submitted body even when they silently ignore a read-only field. Success
+        therefore requires the change to PERSIST, confirmed by a safe GET
+        re-read of the same object (reusing the mass-assignment persistence
+        machinery, ``_reget_object`` + ``_reflects_injected_value``). This
+        eliminates the false positive where an ignored read-only field is only
+        reflected in the write response.
+        """
         if not test_response.is_success:
             return False
 
-        # Check if the test value appears in the response
-        try:
-            if test_response.text and "application/json" in test_response.headers.get(
-                "content-type", ""
-            ):
-                response_data = json.loads(test_response.text)
-
-                if isinstance(response_data, dict):
-                    # Check if field was modified to test value
-                    if field_name in response_data:
-                        if str(response_data[field_name]) == str(test_value):
-                            return True
-        except (json.JSONDecodeError, ValueError):
-            pass
-
-        return False
+        reread_response = await self._reget_object(endpoint)
+        return reread_response is not None and self._reflects_injected_value(
+            reread_response, field_name, test_value
+        )
 
     async def _test_undocumented_fields(self, endpoints: list[Any]) -> list[Finding]:
         """

@@ -124,19 +124,22 @@ class TestPropertyLevelAuthExecuteTests:
 
     def _vulnerable_client(self):
         client = make_client()
+        # Stateful: a genuinely vulnerable server where writes PERSIST, so a GET
+        # re-read reflects mass-assignment and read-only modifications. (The
+        # read-only detector now requires persistence confirmed by re-read, not
+        # a mere write-response echo.)
+        data = {
+            "id": 123,
+            "created_at": "2020-01-01T00:00:00Z",
+            "password": "secret123",
+            "email": "victim@example.com",
+            "role": "user",
+            "name": "Victim",
+        }
 
         async def _request(method, url, **kwargs):
-            data = {
-                "id": 123,
-                "created_at": "2020-01-01T00:00:00Z",
-                "password": "secret123",
-                "email": "victim@example.com",
-                "role": "user",
-                "name": "Victim",
-            }
             if method.upper() not in ("GET", "HEAD", "OPTIONS"):
-                payload = kwargs.get("json") or {}
-                data.update(payload)
+                data.update(kwargs.get("json") or {})
             return resp(status_code=200, body=json.dumps(data), url=url, method=method)
 
         client.request = AsyncMock(side_effect=_request)
@@ -408,14 +411,16 @@ class TestPropertyLevelAuthMassAndReadonlyNegatives:
 
     @pytest.mark.asyncio
     async def test_readonly_modification_detected(self):
-        # Baseline has 'id'; write reflects the modified id -> finding.
+        # The read-only 'id' change PERSISTS: a GET re-read reflects the modified
+        # value -> finding (true positive). The fake is stateful so writes mutate
+        # the object the subsequent GET returns.
         client = make_client()
+        state = {"id": 1, "name": "x"}
 
         async def _request(method, url, **kwargs):
-            data = {"id": 1, "name": "x"}
             if method.upper() not in ("GET", "HEAD", "OPTIONS"):
-                data.update(kwargs.get("json") or {})
-            return resp(status_code=200, body=json.dumps(data), url=url, method=method)
+                state.update(kwargs.get("json") or {})
+            return resp(status_code=200, body=json.dumps(state), url=url, method=method)
 
         client.request = AsyncMock(side_effect=_request)
         module = self._module(client)
@@ -424,20 +429,35 @@ class TestPropertyLevelAuthMassAndReadonlyNegatives:
         )
         assert any(f.category == "READONLY_PROPERTY_MODIFICATION" for f in findings)
 
-    def test_is_readonly_modification_unsuccessful_non_json(self):
-        module = self._module(make_client())
-        base = resp(body="{}")
-        # Non-success.
-        assert (
-            module._is_readonly_modification_successful(
-                base, resp(status_code=500), "id", 9
-            )
-            is False
+    @pytest.mark.asyncio
+    async def test_readonly_echo_only_is_not_flagged(self):
+        # The write response ECHOES the modified id, but the GET re-read still
+        # returns the ORIGINAL id (the server ignored the read-only field). This
+        # must NOT be flagged — echo is not persistence. Pins the FP fix.
+        client = make_client()
+
+        async def _request(method, url, **kwargs):
+            if method.upper() in ("GET", "HEAD", "OPTIONS"):
+                return resp(status_code=200, body=json.dumps({"id": 1, "name": "x"}), url=url)
+            # Write echoes the submitted (modified) body but nothing persists.
+            echoed = {"id": 1, "name": "x"}
+            echoed.update(kwargs.get("json") or {})
+            return resp(status_code=200, body=json.dumps(echoed), url=url, method=method)
+
+        client.request = AsyncMock(side_effect=_request)
+        module = self._module(client)
+        findings = await module._test_endpoint_readonly_modification(
+            "https://api.example.com/x", "PATCH", module.auth_contexts[0]
         )
-        # Success but invalid JSON body.
+        assert not any(f.category == "READONLY_PROPERTY_MODIFICATION" for f in findings)
+
+    @pytest.mark.asyncio
+    async def test_is_readonly_modification_unsuccessful_non_success(self):
+        module = self._module(make_client())
+        # A non-success write is never a successful modification (no re-read).
         assert (
-            module._is_readonly_modification_successful(
-                base, resp(status_code=200, body="{bad"), "id", 9
+            await module._is_readonly_modification_successful(
+                "https://api.example.com/x", resp(status_code=500), "id", 9
             )
             is False
         )

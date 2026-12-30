@@ -778,6 +778,24 @@ class ReportGenerator:
                     )
                 discovered_endpoints_section += "\n"
 
+            # Redirects and any other <200 responses. Previously bucketed but
+            # never rendered, so these endpoints silently vanished from the TXT
+            # report (the JSON/XML/HTML reports already include them).
+            if other_endpoints:
+                discovered_endpoints_section += (
+                    f"\n↪️  REDIRECTS / OTHER ({len(other_endpoints)}):\n"
+                )
+                discovered_endpoints_section += "-" * 50 + "\n"
+                for endpoint in other_endpoints[:10]:  # Limit to first 10
+                    discovered_endpoints_section += (
+                        f"  {endpoint.method:6} {endpoint.url} ({endpoint.status_code})\n"
+                    )
+                if len(other_endpoints) > 10:
+                    discovered_endpoints_section += (
+                        f"  ... and {len(other_endpoints) - 10} more endpoints\n"
+                    )
+                discovered_endpoints_section += "\n"
+
         # Get fuzzing details with comprehensive breakdown
         fuzzing_section = ""
         parameters_section = ""
