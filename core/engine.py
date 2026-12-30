@@ -750,6 +750,8 @@ class APILeakCore:
                 "parameters_tested": stats.parameters_tested,
                 "headers_tested": stats.headers_tested,
                 "total_requests": stats.total_requests,
+                "successful_requests": stats.successful_requests,
+                "failed_requests": stats.failed_requests,
                 "success_rate": stats.success_rate,
                 "findings": parameter_findings + header_findings,
                 "parameter_details": parameter_details,
@@ -869,6 +871,8 @@ class APILeakCore:
                 "parameters_tested": 0,
                 "headers_tested": 0,
                 "total_requests": 0,
+                "successful_requests": 0,
+                "failed_requests": 0,
                 "success_rate": 0.0,
                 "findings": findings or [],
                 "parameter_details": parameter_details or [],
@@ -881,6 +885,8 @@ class APILeakCore:
             "parameters_tested": stats.parameters_tested,
             "headers_tested": stats.headers_tested,
             "total_requests": stats.total_requests,
+            "successful_requests": stats.successful_requests,
+            "failed_requests": stats.failed_requests,
             "success_rate": stats.success_rate,
             "findings": findings or [],
             "parameter_details": parameter_details or [],
@@ -1075,6 +1081,12 @@ class APILeakCore:
                 owasp_cfg.security_misconfig_testing,
                 owasp_cfg.inventory_testing,
                 owasp_cfg.unsafe_consumption_testing,
+                # parameter_pollution and spec_driven_testing are also safe-mode
+                # aware (they gate state-changing probes via skip_if_state_changing)
+                # and run by default — they MUST receive the global flag too, or
+                # they issue POST/PUT/PATCH/DELETE traffic despite --safe-mode.
+                owasp_cfg.parameter_pollution_testing,
+                owasp_cfg.spec_driven_testing,
             ):
                 module_cfg.safe_mode = safe_mode
 
@@ -1327,6 +1339,12 @@ class APILeakCore:
         if self.scan_results.fuzzing_results:
             fuzzing_stats = self.scan_results.fuzzing_results
             self.scan_results.statistics.total_requests = fuzzing_stats.get("total_requests", 0)
+            # Split total into success/failure (previously declared but never
+            # populated, so every report showed 0 successful / 0 failed).
+            self.scan_results.statistics.successful_requests = fuzzing_stats.get(
+                "successful_requests", 0
+            )
+            self.scan_results.statistics.failed_requests = fuzzing_stats.get("failed_requests", 0)
             self.scan_results.statistics.parameters_tested = fuzzing_stats.get(
                 "parameters_tested", 0
             )

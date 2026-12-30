@@ -123,6 +123,8 @@ def _stats(**kw):
         "parameters_tested": 3,
         "headers_tested": 0,
         "total_requests": 5,
+        "successful_requests": 4,
+        "failed_requests": 1,
         "success_rate": 100.0,
     }
     base.update(kw)
@@ -596,6 +598,8 @@ async def test_aggregate_results_updates_statistics():
     core.scan_results.fuzzing_results = {
         "findings": [_finding(category="ENDPOINT_DISCOVERED")],
         "total_requests": 7,
+        "successful_requests": 5,
+        "failed_requests": 2,
         "parameters_tested": 2,
         "endpoints_tested": 1,
     }
@@ -604,6 +608,9 @@ async def test_aggregate_results_updates_statistics():
     }
     await core._aggregate_results()
     assert core.scan_results.statistics.total_requests == 7
+    # Previously declared but never populated — now split from fuzzing stats.
+    assert core.scan_results.statistics.successful_requests == 5
+    assert core.scan_results.statistics.failed_requests == 2
     assert core.scan_results.statistics.findings_count == 2
     assert core.scan_results.statistics.endpoints_discovered == 1
 

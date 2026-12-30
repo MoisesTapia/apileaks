@@ -89,6 +89,39 @@ async def test_all_ten_owasp_modules_register():
 
 
 @pytest.mark.asyncio
+async def test_safe_mode_propagates_to_all_modules_including_pp_and_spec():
+    """Safe mode must reach EVERY safe-mode-aware module config.
+
+    Regression: parameter_pollution_testing and spec_driven_testing were omitted
+    from the engine's safe-mode propagation loop, so they kept safe_mode=False
+    and issued POST/PUT/PATCH/DELETE probes despite --safe-mode.
+    """
+    cfg = _make_config()
+    cfg.safe_mode = True
+    core = APILeakCore(cfg)
+
+    await core._initialize_owasp_modules()
+
+    owasp = core.config.owasp_testing
+    module_cfgs = [
+        owasp.bola_testing,
+        owasp.auth_testing,
+        owasp.property_testing,
+        owasp.resource_testing,
+        owasp.function_auth_testing,
+        owasp.ssrf_testing,
+        owasp.business_flow_testing,
+        owasp.security_misconfig_testing,
+        owasp.inventory_testing,
+        owasp.unsafe_consumption_testing,
+        owasp.parameter_pollution_testing,
+        owasp.spec_driven_testing,
+    ]
+    for module_cfg in module_cfgs:
+        assert module_cfg.safe_mode is True, f"{type(module_cfg).__name__} did not receive safe_mode"
+
+
+@pytest.mark.asyncio
 async def test_enabling_ssrf_emits_no_not_registered_warning():
     """Enabling ssrf runs the OWASP phase without a not-registered warning (Req 6.5)."""
     core = APILeakCore(_make_config(enabled_modules=["ssrf"]))

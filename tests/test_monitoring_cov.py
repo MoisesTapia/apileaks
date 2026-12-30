@@ -228,14 +228,18 @@ def test_high_memory_alert():
 
 def test_consecutive_rate_limit_alert_and_reset():
     det = AnomalyDetector()
-    # threshold = 3; first two below threshold, third triggers.
+    # rate_limited_requests is CUMULATIVE; a positive per-interval DELTA means
+    # new rate limiting this interval. threshold = 3: three increasing snapshots
+    # trip it on the third.
     assert det.check_anomalies(_snapshot(rate_limited_requests=1)) == []
-    assert det.check_anomalies(_snapshot(rate_limited_requests=1)) == []
-    alerts = det.check_anomalies(_snapshot(rate_limited_requests=1))
+    assert det.check_anomalies(_snapshot(rate_limited_requests=2)) == []
+    alerts = det.check_anomalies(_snapshot(rate_limited_requests=3))
     assert len(alerts) == 1
     assert alerts[0].category == "rate_limiting"
-    # A snapshot with no rate limiting resets the counter.
-    det.check_anomalies(_snapshot(rate_limited_requests=0))
+    # An interval with NO new rate limiting (cumulative total unchanged) resets
+    # the consecutive counter — the running total staying > 0 must not keep
+    # firing the alert forever.
+    det.check_anomalies(_snapshot(rate_limited_requests=3))
     assert det.consecutive_rate_limits == 0
 
 
@@ -381,7 +385,9 @@ def test_monitoring_loop_single_iteration_with_cleanup(mon_system, monkeypatch):
         "cleanup_old_logs",
         lambda: cleanup_called.append(True),
     )
-    # Force the hourly-cleanup branch: int(time.time()) % 3600 == 0.
+    # Force the elapsed-time cleanup branch: pretend the last cleanup was long
+    # ago (0) and the current clock is >= 3600 seconds later.
+    mon_system._last_log_cleanup = 0.0
     monkeypatch.setattr(monitoring.time, "time", lambda: 3600.0)
 
     # sleep stops the loop after the first iteration.

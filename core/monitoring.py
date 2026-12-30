@@ -277,6 +277,10 @@ class AnomalyDetector:
         self.thresholds = thresholds or AnomalyThresholds()
         self.consecutive_timeouts = 0
         self.consecutive_rate_limits = 0
+        # Last cumulative rate-limited-request count seen, so we can tell whether
+        # THIS interval saw NEW rate limiting (delta > 0) rather than reacting to
+        # the ever-growing cumulative total.
+        self._last_rate_limited_total = 0
         self.alerts: list[Alert] = []
         self.alert_callbacks: list[Callable[[Alert], None]] = []
 
@@ -362,8 +366,13 @@ class AnomalyDetector:
             )
             alerts.append(alert)
 
-        # Check rate limiting anomaly
-        if snapshot.rate_limited_requests > 0:
+        # Check rate limiting anomaly. ``rate_limited_requests`` is a CUMULATIVE
+        # counter, so react to the per-interval delta (new rate limiting this
+        # interval) — not to the running total, which stays > 0 forever after the
+        # first event and would otherwise fire a spurious alert on every interval.
+        new_rate_limited = snapshot.rate_limited_requests - self._last_rate_limited_total
+        self._last_rate_limited_total = snapshot.rate_limited_requests
+        if new_rate_limited > 0:
             self.consecutive_rate_limits += 1
             if self.consecutive_rate_limits >= self.thresholds.max_consecutive_rate_limits:
                 alert = Alert(
@@ -480,6 +489,8 @@ class MonitoringSystem:
         self.monitoring_active = False
         self.monitoring_thread = None
         self.monitoring_interval = 30  # seconds
+        # Wall-clock of the last log cleanup; cleanup runs once ~3600s elapse.
+        self._last_log_cleanup = time.time()
 
         self.logger = get_logger("monitoring_system")
 
@@ -539,9 +550,13 @@ class MonitoringSystem:
                     alerts_count=len(alerts),
                 )
 
-                # Clean up old logs periodically
-                if int(time.time()) % 3600 == 0:  # Every hour
+                # Clean up old logs roughly once an hour. Track elapsed time
+                # instead of a wall-clock modulo: the loop sleeps the monitoring
+                # interval, so `int(time.time()) % 3600 == 0` almost never landed
+                # on an exact second and cleanup effectively never ran.
+                if time.time() - self._last_log_cleanup >= 3600:
                     self.log_rotation.cleanup_old_logs()
+                    self._last_log_cleanup = time.time()
 
             except Exception as e:
                 self.logger.error(f"Error in monitoring loop: {e}", exc_info=True)
