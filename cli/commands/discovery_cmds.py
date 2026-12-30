@@ -26,6 +26,7 @@ from cli.config_builders import (
     create_enhanced_config,
     resolve_max_depth,
 )
+from cli.help_formatting import SectionedCommand
 from cli.output import print_banner
 from cli.parsers import (
     _assert_readable,
@@ -345,7 +346,7 @@ def _resolve_par_candidates(wordlists):
     return merged
 
 
-@click.command()
+@click.command(cls=SectionedCommand)
 @click.option(
     "--target",
     "-t",
@@ -2954,7 +2955,7 @@ def _run_par_multi_target(targets, *, ctx, **kwargs):
     )
 
 
-@click.command()
+@click.command(cls=SectionedCommand)
 @click.option(
     "--target",
     "-t",
@@ -3491,7 +3492,7 @@ def par(
         sys.exit(1)
 
 
-@click.command(name="brute")
+@click.command(name="brute", cls=SectionedCommand)
 @click.option(
     "--target",
     "-t",

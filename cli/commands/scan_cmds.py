@@ -22,6 +22,7 @@ from cli.config_builders import (
     create_enhanced_config,
     resolve_max_depth,
 )
+from cli.help_formatting import SectionedCommand
 from cli.module_options import auth_options, bola_options
 from cli.output import _emit_module_selection_deprecation, _print_owasp_module_listing
 from cli.owasp_descriptors import (
@@ -881,7 +882,7 @@ def _orchestrator_options(func):
     return func
 
 
-@click.command(name="scan")
+@click.command(name="scan", cls=SectionedCommand)
 @_orchestrator_options
 @click.pass_context
 def scan(ctx, **kwargs):
@@ -910,7 +911,7 @@ def scan(ctx, **kwargs):
     )
 
 
-@click.command(name="full", hidden=True)
+@click.command(name="full", hidden=True, cls=SectionedCommand)
 @_orchestrator_options
 @click.pass_context
 def full(ctx, **kwargs):
@@ -1002,7 +1003,7 @@ def _make_module_subcommand(desc: OwaspModuleDescriptor):
         The fully decorated Click command.
     """
     decorators = [
-        click.command(name=desc.key, help=_module_help(desc)),
+        click.command(name=desc.key, help=_module_help(desc), cls=SectionedCommand),
         transversal_options,
     ]
     if desc.specific_options is not None:

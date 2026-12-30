@@ -144,6 +144,13 @@ def cli(ctx, no_banner, verbose, debug, quiet):
     that lets AI agents (Claude, Kiro) run scans via natural language.
 
     \b
+    ── Global flags (apply to every command) ─────────────────────────────────
+      --debug                 DEBUG logging, pretty and coloured (to stderr)
+      -v / -vv                Increase verbosity (INFO / DEBUG)
+      -q, --quiet             Only show errors
+      --no-banner             Suppress the startup banner
+
+    \b
     ── Discovery & Fuzzing ───────────────────────────────────────────────────
       apileaks dir --target URL                   Endpoint/directory fuzzing
       apileaks par --target URL                   Hidden parameter discovery
@@ -179,7 +186,7 @@ def cli(ctx, no_banner, verbose, debug, quiet):
       apileaks jwt attack-test --target URL --token TOKEN   Full attack suite
       apileaks jwt decode TOKEN                  Decode & inspect a JWT
       apileaks jwt encode '{"sub":"1"}' --secret key   Forge a token
-      apileaks jwt --help                        Full JWT toolkit (13 subcommands)
+      apileaks jwt --help                        Full JWT toolkit (17 subcommands)
 
     \b
     ── Cloud API Gateway Audit ──────────────────────────────────────────────
