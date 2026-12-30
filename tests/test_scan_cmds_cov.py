@@ -289,11 +289,9 @@ def _invoke_scan_with_file(file_contents, extra_args, findings=None, raise_on=No
 def test_multi_target_runs_each_host_and_prints_summary():
     """``--target-file`` fans out over every host and prints a summary table.
 
-    NOTE: see ``test_multi_target_clean_host_is_mislabeled_error`` — because
-    ``run_enhanced_apileak`` always calls ``sys.exit(0)`` on a clean run and the
-    multi-target loop treats any ``SystemExit`` as an error, a clean host is
-    recorded as an error. This test only asserts the fan-out and the summary
-    table render for every host.
+    ``run_enhanced_apileak`` calls ``sys.exit(0)`` on a clean run; the
+    multi-target loop treats exit code 0 as success. This test asserts the
+    fan-out and the summary table render for every host.
     """
     result = _invoke_scan_with_file(
         "https://a.example.com\nhttps://b.example.com\n", []
@@ -305,20 +303,21 @@ def test_multi_target_runs_each_host_and_prints_summary():
     assert "b.example.com" in result.output
 
 
-def test_multi_target_clean_host_is_mislabeled_error():
-    """Documents a source bug: a clean host is reported as an error (code 0).
+def test_multi_target_clean_host_counts_as_success():
+    """A clean host (exit 0) is reported as success, not an error.
 
     ``run_enhanced_apileak`` terminates every run with ``sys.exit(code)`` (0 on a
-    clean scan). The multi-target loop in ``_run_scan_multi_target`` catches
-    *any* ``SystemExit`` and records it as ``exited with code <n>``, so even a
-    successful host (exit 0) is counted in the ``Errors`` tally and the
-    ``✓ Scan completed`` branch is effectively unreachable. This test pins the
-    current (buggy) behavior; see the summary in the final report.
+    clean scan). ``_run_scan_multi_target`` now treats a ``SystemExit`` with code
+    0 (or None) as success and only non-zero codes as errors. This pins the fix
+    for the earlier bug where a clean host was mislabeled ``exited with code 0``
+    and counted in the ``Errors`` tally.
     """
     result = _invoke_scan_with_file("https://a.example.com\n", [])
     assert result.exit_code == 0, result.output
-    assert "exited with code 0" in result.output
-    assert "Success: 0" in result.output
+    assert "exited with code 0" not in result.output
+    assert "Scan completed" in result.output
+    assert "Success: 1" in result.output
+    assert "Errors: 0" in result.output
 
 
 def test_multi_target_max_hosts_truncates():

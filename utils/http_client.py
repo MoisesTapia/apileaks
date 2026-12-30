@@ -778,32 +778,35 @@ class HTTPRequestEngine:
                     await asyncio.sleep(backoff_time)
                     continue
 
-                # Update metrics for failed request
+                # Not retrying (retries disabled or attempts exhausted): record
+                # the failure exactly once and return an error response. This is
+                # unconditional on purpose — previously it was gated on
+                # ``attempt == max_attempts - 1`` with no break/continue, so with
+                # retry_on_timeout=False the for-loop kept iterating, re-issuing
+                # the request and inflating total/failed metrics on each attempt.
                 self.metrics.total_requests += 1
                 self.metrics.failed_requests += 1
 
-                # Create error response for last attempt
-                if attempt == self.retry_config.max_attempts - 1:
-                    error_response = Response(
-                        status_code=0,
-                        headers={},
-                        content=b"",
-                        text=str(e),
-                        url=request.url,
-                        elapsed=0.0,
-                        request_method=request.method,
-                    )
+                error_response = Response(
+                    status_code=0,
+                    headers={},
+                    content=b"",
+                    text=str(e),
+                    url=request.url,
+                    elapsed=0.0,
+                    request_method=request.method,
+                )
 
-                    # Log failed request (always shown, regardless of log level)
-                    self._log_colored_request(
-                        request.method,
-                        request.url,
-                        0,
-                        self.status_code_filter,
-                        self.hide_status_codes,
-                    )
+                # Log failed request (always shown, regardless of log level)
+                self._log_colored_request(
+                    request.method,
+                    request.url,
+                    0,
+                    self.status_code_filter,
+                    self.hide_status_codes,
+                )
 
-                    return error_response
+                return error_response
 
         # This should not be reached, but just in case
         raise last_exception or Exception("Request failed after all retries")

@@ -610,6 +610,22 @@ class TestModuleOptionAppliers:
         assert cfg.login_method == "GET"
         assert cfg.extra_ip_headers == ["X-Real-IP"]
 
+    def test_auth_success_status_non_numeric_raises_bad_parameter(self):
+        """A non-numeric --success-status reports a clear usage error.
+
+        Regression: ``int(code.strip())`` raised a bare ValueError (unhandled
+        crash) on non-numeric input. It now raises ``click.BadParameter`` naming
+        the offending value(s).
+        """
+        import click
+
+        cfg = SimpleNamespace()
+        with pytest.raises(click.BadParameter) as exc:
+            mo.apply_auth_options(cfg, {"success_status": "200,abc,xyz"})
+        msg = str(exc.value)
+        assert "abc" in msg
+        assert "xyz" in msg
+
     def test_ssrf_full(self, capsys):
         cfg = SimpleNamespace(additional_internal_targets=["127.0.0.1"])
         mo.apply_ssrf_options(

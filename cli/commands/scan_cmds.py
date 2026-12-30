@@ -246,9 +246,16 @@ def _run_scan_multi_target(
             )
             click.echo(f"  {_GREEN}✓ Scan completed{_RESET}")
         except SystemExit as exc:
-            # _build_and_run calls sys.exit on validation / config errors.
-            error_msg = f"exited with code {exc.code}"
-            click.echo(f"  {_RED}✗ {error_msg}{_RESET}")
+            # _build_and_run may raise SystemExit even on a clean run. A code of
+            # 0 (or None) means success, not failure — only a non-zero code is a
+            # real error. Previously exit 0 was mislabeled "exited with code 0"
+            # and counted against the success tally.
+            code = exc.code
+            if code in (0, None):
+                click.echo(f"  {_GREEN}✓ Scan completed{_RESET}")
+            else:
+                error_msg = f"exited with code {code}"
+                click.echo(f"  {_RED}✗ {error_msg}{_RESET}")
         except Exception as exc:
             error_msg = str(exc)
             click.echo(f"  {_RED}✗ {error_msg}{_RESET}")

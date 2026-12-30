@@ -1051,6 +1051,30 @@ async def test_engine_request_timeout_exhausts_retries():
 
 
 @pytest.mark.asyncio
+async def test_engine_timeout_no_retry_makes_single_attempt():
+    """retry_on_timeout=False must stop after the first failure.
+
+    Regression: the exception handler used to fall through without
+    break/continue when retries were disabled, so the for-loop re-issued the
+    request on every attempt and inflated total/failed metrics. With the fix a
+    timing-out request is attempted exactly once and counted once.
+    """
+    engine = _mk_engine()
+    engine.retry_config = RetryConfig(
+        max_attempts=3, retry_on_timeout=False, backoff_factor=0.0
+    )
+    engine._client_initialized = True
+    with patch.object(engine, "client") as client:
+        client.request = AsyncMock(side_effect=httpx.TimeoutException("to"))
+        resp = await engine.request("GET", "http://example.com/x")
+        assert resp.status_code == 0
+        assert client.request.call_count == 1  # no retries issued
+        assert engine.metrics.total_requests == 1
+        assert engine.metrics.failed_requests == 1
+        assert engine.metrics.retried_requests == 0
+
+
+@pytest.mark.asyncio
 async def test_engine_request_retry_on_status():
     engine = _mk_engine()
     engine.retry_config = RetryConfig(max_attempts=2, retry_on_status=[503], backoff_factor=0.0)

@@ -320,31 +320,13 @@ def jwt_encode_cmd(ctx, payload, header, secret, public_key_file):
 
         # NOTE: token is already built above (either via DER-key path or encode_jwt).
         # Do NOT call encode_jwt again here — that would overwrite the DER-signed
-        # key-confusion token with a plain HMAC-secret token (BUG-002 fix).
-
-        # Encode JWT
-        token = encode_jwt(header_dict, payload_dict, secret)
+        # key-confusion token with a plain HMAC-secret token (BUG-002).
 
         click.echo("\n" + "=" * 60)
         click.echo("JWT Token Generated")
         click.echo("=" * 60)
 
         # Determine alg once; is_none_alg was already set before the if/else above.
-        if is_none_alg:
-            click.echo(
-                click.style(
-                    "\n⚠️  alg:none — no signature generated (trailing dot only)", fg="yellow"
-                )
-            )
-        elif public_key_file:
-            click.echo(
-                click.style(
-                    f"\n🔑 Key confusion: signed with DER bytes of {public_key_file}", fg="yellow"
-                )
-            )
-        else:
-            click.echo(f"\n🔑 Secret Used: {secret_label}")
-        is_none_alg = header_dict.get("alg", "").lower() == "none"
         if is_none_alg:
             click.echo(
                 click.style(

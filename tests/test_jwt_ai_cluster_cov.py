@@ -912,6 +912,34 @@ async def test_dedup_llm_parse_rejects_bad_groups(_reset_dedup_redactor):
 
 
 @pytest.mark.asyncio
+async def test_dedup_llm_duplicate_member_ids_collapse_to_singleton(_reset_dedup_redactor):
+    """A group that repeats the same id must not form a bogus 2-member group.
+
+    Regression: member ids were not de-duplicated within a group, so
+    ``["a", "a"]`` passed the 2+ member check and produced a fake group out of a
+    single finding. After de-duplication ``["a", "a"]`` collapses to ``["a"]``,
+    is rejected as a singleton, and ``a`` is emitted as a lone singleton group.
+    """
+    import json
+
+    dedup_mod._redactor = None
+    f1 = _make_finding(id="a")
+    f2 = _make_finding(id="b")
+    response = json.dumps(
+        {
+            "groups": [
+                {"root_cause_summary": "dup", "member_finding_ids": ["a", "a"]},
+            ]
+        }
+    )
+    dedup = SemanticDeduplicator(provider=_mock_llm_provider(response))
+    groups = await dedup.deduplicate([f1, f2])
+    # No multi-member group survives; both findings are singletons.
+    assert all(len(g.member_finding_ids) == 1 for g in groups)
+    assert sorted(mid for g in groups for mid in g.member_finding_ids) == ["a", "b"]
+
+
+@pytest.mark.asyncio
 async def test_dedup_llm_markdown_fenced_summary_coercion(_reset_dedup_redactor):
     dedup_mod._redactor = None
     f1 = _make_finding(id="a")

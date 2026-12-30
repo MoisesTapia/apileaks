@@ -1165,9 +1165,18 @@ def apply_auth_options(auth_cfg, opts: dict) -> None:
     if opts.get("failure_match"):
         auth_cfg.failure_match = opts["failure_match"]
     if opts.get("success_status"):
-        auth_cfg.success_status_codes = [
-            int(code.strip()) for code in opts["success_status"].split(",") if code.strip()
-        ]
+        raw_codes = [code.strip() for code in opts["success_status"].split(",") if code.strip()]
+        invalid_codes = [code for code in raw_codes if not code.isdigit()]
+        if invalid_codes:
+            # Previously ``int(code.strip())`` raised a bare ValueError (an
+            # unhandled crash) on non-numeric input. Report a clear, actionable
+            # usage error naming the offending value(s) instead.
+            raise click.BadParameter(
+                "expects comma-separated HTTP status codes; got non-numeric "
+                f"value(s): {', '.join(invalid_codes)}",
+                param_hint="--success-status",
+            )
+        auth_cfg.success_status_codes = [int(code) for code in raw_codes]
     if opts.get("login_username_field"):
         auth_cfg.login_username_field = opts["login_username_field"]
     if opts.get("login_password_field"):

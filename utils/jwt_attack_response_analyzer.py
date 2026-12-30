@@ -241,7 +241,7 @@ class JWTAttackResponseAnalyzer:
             )
             is_vulnerable = True
             confidence = 0.9
-            severity = VulnerabilitySeverity.CRITICAL
+            severity = self._escalate_severity(severity, VulnerabilitySeverity.CRITICAL)
 
         # Check for success indicators in response body
         success_matches = self._find_pattern_matches(response.body, self.success_indicators)
@@ -250,7 +250,9 @@ class JWTAttackResponseAnalyzer:
             if baseline.status_code in [401, 403]:
                 is_vulnerable = True
                 confidence = max(confidence, 0.8)
-                severity = VulnerabilitySeverity.HIGH
+                # Escalate, never downgrade: a prior CRITICAL (status-code bypass)
+                # must not be overwritten by this HIGH finding.
+                severity = self._escalate_severity(severity, VulnerabilitySeverity.HIGH)
             else:
                 confidence = max(confidence, 0.4)
 
@@ -262,7 +264,7 @@ class JWTAttackResponseAnalyzer:
             evidence.append("Authentication failure indicators removed from response")
             is_vulnerable = True
             confidence = max(confidence, 0.7)
-            severity = VulnerabilitySeverity.HIGH
+            severity = self._escalate_severity(severity, VulnerabilitySeverity.HIGH)
 
         return {
             "is_vulnerable": is_vulnerable,
@@ -769,7 +771,7 @@ class JWTAttackResponseAnalyzer:
             )
             is_vulnerable = True
             confidence = 0.8
-            severity = VulnerabilitySeverity.HIGH
+            severity = self._escalate_severity(severity, VulnerabilitySeverity.HIGH)
 
         # Check for privilege-related JSON responses
         privilege_json_patterns = [
@@ -794,7 +796,7 @@ class JWTAttackResponseAnalyzer:
             )
             is_vulnerable = True
             confidence = max(confidence, 0.9)
-            severity = VulnerabilitySeverity.CRITICAL
+            severity = self._escalate_severity(severity, VulnerabilitySeverity.CRITICAL)
 
         # Check for navigation/menu changes indicating elevated access
         nav_patterns = [
@@ -813,7 +815,9 @@ class JWTAttackResponseAnalyzer:
             evidence.extend([f"New admin navigation: {nav}" for nav in list(new_navigation)[:2]])
             is_vulnerable = True
             confidence = max(confidence, 0.7)
-            severity = VulnerabilitySeverity.HIGH
+            # Escalate, never downgrade: a prior CRITICAL (privilege-JSON match)
+            # must not be overwritten by this HIGH navigation finding.
+            severity = self._escalate_severity(severity, VulnerabilitySeverity.HIGH)
 
         return {
             "is_vulnerable": is_vulnerable,

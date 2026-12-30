@@ -303,18 +303,44 @@ def test_encode_alg_none():
 
 
 def test_encode_with_public_key_file(tmp_path):
+    import hashlib
+    import hmac
+
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
     pub = tmp_path / "pub.pem"
     pub.write_text(PUB_PEM)
+    header = {"alg": "HS256", "typ": "JWT"}
+    payload = {"sub": "admin"}
     result = _invoke(
         "encode",
-        json.dumps({"sub": "admin"}),
+        json.dumps(payload),
         "--header",
-        json.dumps({"alg": "HS256", "typ": "JWT"}),
+        json.dumps(header),
         "--public-key",
         str(pub),
     )
     assert result.exit_code == 0, result.output
     assert "JWT Token Generated" in result.output
+    assert "Key confusion" in result.output
+
+    # The emitted token must be signed with the public key's DER bytes as the
+    # HMAC secret (RS256→HS256 key confusion), NOT a plain HS256 token signed
+    # with the default --secret. This pins the BUG-002 fix: a stray second
+    # encode_jwt() call used to overwrite the DER-signed token.
+    der_bytes = load_pem_public_key(PUB_PEM.encode()).public_bytes(
+        Encoding.DER, PublicFormat.SubjectPublicKeyInfo
+    )
+    signing_input = f"{_b64(json.dumps(header, separators=(',', ':')).encode())}." + _b64(
+        json.dumps(payload, separators=(",", ":")).encode()
+    )
+    expected_sig = _b64(hmac.new(der_bytes, signing_input.encode(), hashlib.sha256).digest())
+    expected_der_token = f"{signing_input}.{expected_sig}"
+    plain_secret_token = encode_jwt(header, payload, "secret")
+
+    assert expected_der_token in result.output
+    # The plain-secret signature must NOT be what gets emitted.
+    assert plain_secret_token.rsplit(".", 1)[1] not in result.output
 
 
 def test_encode_bad_public_key_file(tmp_path):

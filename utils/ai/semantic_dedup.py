@@ -368,12 +368,17 @@ class SemanticDeduplicator:
                 continue
 
             # Validate: keep only real IDs; skip IDs already claimed by a
-            # prior group (an ID can only appear in one group).
-            member_ids = [
-                str(mid)
-                for mid in raw_member_ids
-                if str(mid) in valid_ids and str(mid) not in claimed_ids
-            ]
+            # prior group (an ID can only appear in one group). De-duplicate
+            # within the group too (order-preserving) — otherwise a repeated id
+            # such as ["a", "a"] would slip past the 2+ member check below and
+            # form a bogus "group" out of a single finding.
+            member_ids = list(
+                dict.fromkeys(
+                    str(mid)
+                    for mid in raw_member_ids
+                    if str(mid) in valid_ids and str(mid) not in claimed_ids
+                )
+            )
 
             # Requirement 6.3: only accept groups with 2+ members. A
             # "group" of 1 is just a singleton and is handled below.

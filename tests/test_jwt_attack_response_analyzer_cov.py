@@ -130,10 +130,10 @@ def test_detect_authentication_bypass_status_and_success():
     attack = _response(status_code=200, body='{"authenticated": true, "token": "abc"}')
     result = analyzer.detect_authentication_bypass(attack)
     assert result["is_vulnerable"] is True
-    # NOTE: when both the status-bypass (CRITICAL) and the success-indicator
-    # (HIGH) branches fire, the success branch overwrites severity with HIGH,
-    # downgrading the earlier CRITICAL. See BUG report in the summary.
-    assert result["severity"] == VulnerabilitySeverity.HIGH
+    # When both the status-bypass (CRITICAL) and success-indicator (HIGH)
+    # branches fire, severity escalates to the max and stays CRITICAL — the
+    # later HIGH branch must not downgrade it.
+    assert result["severity"] == VulnerabilitySeverity.CRITICAL
 
 
 def test_detect_authentication_bypass_success_indicator_without_401_baseline():
@@ -207,9 +207,9 @@ def test_detect_privilege_escalation_indicators_json_and_nav():
         attack, analyzer.baseline_response.response_details
     )
     assert result["is_vulnerable"] is True
-    # NOTE: the trailing navigation branch overwrites severity with HIGH,
-    # downgrading the CRITICAL set by the privilege-JSON branch. See BUG report.
-    assert result["severity"] == VulnerabilitySeverity.HIGH
+    # Severity escalates to the max: the trailing navigation (HIGH) branch must
+    # not downgrade the CRITICAL set by the privilege-JSON branch.
+    assert result["severity"] == VulnerabilitySeverity.CRITICAL
 
 
 # --------------------------------------------------------------------------- #
