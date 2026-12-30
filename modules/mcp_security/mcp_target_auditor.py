@@ -361,10 +361,26 @@ class MCPTargetAuditor:
 
         endpoint = base_url.rstrip("/") + "/tools/list"
         payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            response = await client.post(endpoint, json=payload)
-            response.raise_for_status()
-            data = response.json()
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                response = await client.post(endpoint, json=payload)
+                response.raise_for_status()
+                data = response.json()
+        except httpx.HTTPStatusError as exc:
+            # Convert raw transport/HTTP errors into a clear, actionable message
+            # instead of letting httpx's exception bubble up as a traceback.
+            raise RuntimeError(
+                f"MCP target returned HTTP {exc.response.status_code} for "
+                f"{endpoint!r}; it may not expose a JSON-RPC tools/list endpoint."
+            ) from exc
+        except (httpx.TimeoutException, httpx.TransportError) as exc:
+            raise RuntimeError(
+                f"Could not reach MCP target {endpoint!r}: {exc}"
+            ) from exc
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"MCP target {endpoint!r} did not return valid JSON-RPC: {exc}"
+            ) from exc
 
         raw_tools: list[dict[str, Any]] = (
             data.get("result", {}).get("tools", []) if isinstance(data, dict) else []

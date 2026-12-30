@@ -11,6 +11,8 @@ from uuid import uuid4
 from core.logging import get_logger
 from utils.findings import Finding
 
+_registry_logger = get_logger(__name__)
+
 
 class OWASPModule(ABC):
     """Base class for OWASP testing modules"""
@@ -62,7 +64,11 @@ class OWASPModule(ABC):
             if not text:
                 return None
             return json.loads(text)
-        except Exception:
+        except (ValueError, TypeError, AttributeError, UnicodeDecodeError) as exc:
+            # Narrow (was a bare ``except Exception``): a non-JSON or malformed
+            # body is expected and returns None; log at debug so it is visible
+            # under --debug rather than silently swallowed.
+            _registry_logger.debug("response_body_not_json", error=str(exc))
             return None
 
 

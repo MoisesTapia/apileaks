@@ -321,7 +321,15 @@ class AWSGatewayAuditor(CloudGatewayAuditor):
 
             policy_str = unquote(raw_policy)
             policy = json.loads(policy_str)
-        except Exception:
+        except (ValueError, TypeError) as exc:
+            # A malformed/unexpected resource policy must not crash the audit,
+            # but log it at debug so the skipped wildcard-principal check is
+            # visible under --debug instead of silently returning None.
+            logger.debug(
+                "aws_apigw_resource_policy_parse_failed",
+                api_id=api.get("id"),
+                error=str(exc),
+            )
             return None
 
         for stmt in policy.get("Statement", []):
@@ -747,9 +755,10 @@ class AWSGatewayAuditor(CloudGatewayAuditor):
                             remediation=_REMEDIATION_LAMBDA_ROLE,
                             account_context=self._account_context,
                         )
-        except Exception:
-            # IAM check failures are non-fatal — just skip
-            pass
+        except Exception as exc:
+            # IAM check failures are non-fatal — just skip, but surface the
+            # reason at debug so it is visible under --debug.
+            logger.debug("aws_apigw_lambda_role_check_skipped", error=str(exc))
         return None
 
     # ------------------------------------------------------------------

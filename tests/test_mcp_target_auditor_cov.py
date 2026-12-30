@@ -333,6 +333,25 @@ class TestFetchViaHttp:
             with pytest.raises(RuntimeError):
                 _run(auditor._fetch_via_raw_http("http://target.invalid"))
 
+    def test_raw_http_status_error_converted_to_clear_runtime_error(self):
+        """An HTTP error is surfaced as a clear RuntimeError, not a raw httpx one."""
+        import httpx
+
+        auditor = MCPTargetAuditor("http://target.invalid")
+        status_error = httpx.HTTPStatusError(
+            "500",
+            request=httpx.Request("POST", "http://target.invalid/tools/list"),
+            response=httpx.Response(500),
+        )
+        resp = _FakeResponse(raise_status=status_error)
+        client = _FakeAsyncClient(response=resp)
+        with _patch_httpx_client(client):
+            with pytest.raises(RuntimeError) as exc:
+                _run(auditor._fetch_via_raw_http("http://target.invalid"))
+        msg = str(exc.value)
+        assert "500" in msg
+        assert "tools/list" in msg
+
 
 # ---------------------------------------------------------------------------
 # stdio transport: tool list fetch
