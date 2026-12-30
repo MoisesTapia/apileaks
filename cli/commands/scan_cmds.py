@@ -328,7 +328,7 @@ def _build_and_run(ctx, *, selected_keys, descriptors, opts, config_path=None):
     )
 
     setup_logging(
-        level=opts.get("log_level", "WARNING"),
+        level=runner.effective_log_level(opts.get("log_level")),
         json_logs=opts.get("json_logs", False),
         log_file=opts.get("log_file"),
     )

@@ -94,10 +94,48 @@ from utils.jwt_attack_engine import JWTAttackEngine  # noqa: F401  re-exported (
 # in which the options are written here (top to bottom).
 
 
+def _resolve_global_log_level(debug: bool, verbose: int, quiet: bool) -> str | None:
+    """Map the global verbosity flags to a log level (or ``None`` when unset).
+
+    Precedence: ``--debug`` → DEBUG, ``--quiet`` → ERROR, ``-vv`` → DEBUG,
+    ``-v`` → INFO. ``--debug`` and ``--quiet`` are mutually exclusive. Returns
+    ``None`` when the user passed no verbosity flag, so the default behavior
+    (per-command ``--log-level``, or no logging config) is preserved.
+    """
+    if debug and quiet:
+        raise click.UsageError("--debug and --quiet are mutually exclusive.")
+    if debug:
+        return "DEBUG"
+    if quiet:
+        return "ERROR"
+    if verbose >= 2:
+        return "DEBUG"
+    if verbose == 1:
+        return "INFO"
+    return None
+
+
 @click.group()
 @click.option("--no-banner", is_flag=True, help="Suppress banner output")
+@click.option(
+    "-v",
+    "--verbose",
+    count=True,
+    help="Increase log verbosity (-v = INFO, -vv = DEBUG). Logs go to stderr.",
+)
+@click.option(
+    "--debug",
+    is_flag=True,
+    help="Enable DEBUG logging with pretty, colored output (written to stderr).",
+)
+@click.option(
+    "-q",
+    "--quiet",
+    is_flag=True,
+    help="Only show errors; suppress info/warning logs.",
+)
 @click.pass_context
-def cli(ctx, no_banner):
+def cli(ctx, no_banner, verbose, debug, quiet):
     """APILeaks v2.0.0 — Enterprise API Security Testing Tool
 
     \b
@@ -178,6 +216,18 @@ def cli(ctx, no_banner):
     """
     ctx.ensure_object(dict)
     ctx.obj["no_banner"] = no_banner
+
+    # Resolve and apply a global verbosity flag (--debug / -v / -q). When set, it
+    # is stored on the root context so commands prefer it over their own
+    # --log-level (see cli.runner.effective_log_level), and logging is configured
+    # immediately so even commands that don't call setup_logging themselves
+    # (jwt, request, replay, ...) honor --debug.
+    log_level = _resolve_global_log_level(debug, verbose, quiet)
+    ctx.obj["log_level"] = log_level
+    if log_level is not None:
+        from core.logging import setup_logging
+
+        setup_logging(level=log_level)
 
     # Print banner unless suppressed or showing help
     if not no_banner and ctx.info_name != "help":

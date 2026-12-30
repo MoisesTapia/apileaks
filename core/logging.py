@@ -4,6 +4,7 @@ Provides structured logging with DEBUG, INFO, WARNING, ERROR levels
 """
 
 import logging
+import os
 import sys
 from typing import Any
 
@@ -11,23 +12,50 @@ import structlog
 from structlog.stdlib import LoggerFactory
 
 
+def _console_colors_enabled() -> bool:
+    """Whether colored console logs should be emitted.
+
+    Honors the ``NO_COLOR`` convention (any non-empty value disables color) and
+    only colors a real TTY, so piped/captured output (and CI) stays clean ANSI
+    while an interactive ``--debug`` run is fully colored. ``APILEAKS_FORCE_COLOR``
+    forces color on (useful for demos / colored pipelines).
+    """
+    if os.environ.get("NO_COLOR"):
+        return False
+    if os.environ.get("APILEAKS_FORCE_COLOR"):
+        return True
+    return bool(getattr(sys.stderr, "isatty", lambda: False)())
+
+
 def setup_logging(
     level: str = "INFO", json_logs: bool = False, log_file: str | None = None
 ) -> structlog.stdlib.BoundLogger:
     """
-    Configure structured logging for APILeaks
+    Configure structured logging for APILeaks.
+
+    Human-readable logs are rendered with structlog's console renderer
+    (level-colored: debug=cyan, info=green, warning=yellow, error/critical=red)
+    and written to **stderr**, keeping stdout clean for machine-readable data and
+    shell pipelines. Color is auto-detected (TTY + ``NO_COLOR``). Re-invocation is
+    safe: ``force=True`` resets prior handlers so ``--debug`` can raise verbosity
+    without stacking duplicate output.
 
     Args:
         level: Logging level (DEBUG, INFO, WARNING, ERROR)
-        json_logs: Whether to output JSON formatted logs
-        log_file: Optional log file path
+        json_logs: Emit newline-delimited JSON logs instead of the pretty console
+            format (for ingestion / ``--json-logs``)
+        log_file: Optional log file path (plain, uncolored)
 
     Returns:
         Configured structlog logger
     """
-    # Configure standard library logging
+    numeric_level = getattr(logging, level.upper(), logging.INFO)
+
+    # Standard library logging → stderr (not stdout). force=True clears any
+    # handlers from a prior call so repeated setup (e.g. a global --debug then a
+    # per-command call) does not duplicate lines or leak the old stream.
     logging.basicConfig(
-        format="%(message)s", stream=sys.stdout, level=getattr(logging, level.upper())
+        format="%(message)s", stream=sys.stderr, level=numeric_level, force=True
     )
 
     # Configure processors. The explicit annotation keeps mypy from inferring
@@ -38,7 +66,7 @@ def setup_logging(
         structlog.stdlib.add_logger_name,
         structlog.stdlib.add_log_level,
         structlog.stdlib.PositionalArgumentsFormatter(),
-        structlog.processors.TimeStamper(fmt="iso"),
+        structlog.processors.TimeStamper(fmt="%H:%M:%S"),
         structlog.processors.StackInfoRenderer(),
         structlog.processors.format_exc_info,
     ]
@@ -46,7 +74,7 @@ def setup_logging(
     if json_logs:
         processors.append(structlog.processors.JSONRenderer())
     else:
-        processors.append(structlog.dev.ConsoleRenderer(colors=True))
+        processors.append(structlog.dev.ConsoleRenderer(colors=_console_colors_enabled()))
 
     # Configure structlog
     structlog.configure(
@@ -56,10 +84,11 @@ def setup_logging(
         cache_logger_on_first_use=True,
     )
 
-    # Add file handler if specified
+    # Add file handler if specified (plain text, no ANSI — files should not
+    # carry color escapes).
     if log_file:
         file_handler = logging.FileHandler(log_file)
-        file_handler.setLevel(getattr(logging, level.upper()))
+        file_handler.setLevel(numeric_level)
         logging.getLogger().addHandler(file_handler)
 
     return structlog.get_logger("apileak")

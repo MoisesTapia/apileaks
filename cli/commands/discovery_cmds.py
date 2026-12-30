@@ -2487,7 +2487,9 @@ def _run_dir_core(
 
     validate_user_agent_options(user_agent_random, user_agent_custom, user_agent_file)
     validate_basic_auth_options(basic_auth, jwt)
-    setup_logging(level=log_level, json_logs=json_logs, log_file=log_file)
+    setup_logging(
+        level=runner.effective_log_level(log_level), json_logs=json_logs, log_file=log_file
+    )
     _logger = get_logger("dir")
 
     match_exprs = (
@@ -3226,7 +3228,9 @@ def par(
     validate_header_options(header)
 
     # Setup logging
-    setup_logging(level=log_level, json_logs=json_logs, log_file=log_file)
+    setup_logging(
+        level=runner.effective_log_level(log_level), json_logs=json_logs, log_file=log_file
+    )
     logger = get_logger("par")
 
     logger.info("APILeaks parameter fuzzing starting", version=APILEAK_VERSION, target=target)

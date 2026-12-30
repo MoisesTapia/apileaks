@@ -23,6 +23,25 @@ from core.logging import get_logger
 logger = get_logger(__name__)
 
 
+def effective_log_level(opts_log_level: str | None, default: str = "WARNING") -> str:
+    """Resolve the log level honoring a global ``--debug``/``-v``/``-q`` flag.
+
+    The root ``cli`` group stores a resolved level on the root context
+    (``ctx.obj["log_level"]``) when the user passes a global verbosity flag. That
+    global choice takes precedence over a command's own ``--log-level`` so that
+    ``apileaks --debug scan ...`` stays at DEBUG instead of being reset to the
+    command default. When no global flag is set, the per-command value (or
+    ``default``) is used.
+    """
+    ctx = click.get_current_context(silent=True)
+    if ctx is not None:
+        root_obj = ctx.find_root().obj or {}
+        global_level = root_obj.get("log_level")
+        if global_level:
+            return global_level
+    return opts_log_level or default
+
+
 def _echo_discovery_control_status(core):
     """Surface discovery recursion-control flags in the discovery summary.
 
