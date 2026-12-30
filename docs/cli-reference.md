@@ -1,6 +1,6 @@
 # 📖 APILeaks CLI Reference
 
-Complete command-line interface reference for APILeaks v2.0.0 - Enterprise API security testing tool.
+Complete command-line interface reference for APILeaks v2.0.1 - Enterprise API security testing tool.
 
 ## Table of Contents
 
@@ -38,12 +38,33 @@ Complete command-line interface reference for APILeaks v2.0.0 - Enterprise API s
 
 ## Global Options
 
-These options are available for all commands:
+These options are placed on the root command (before the subcommand) and apply
+to every command:
 
 | Option | Description | Default |
 |--------|-------------|---------|
 | `--no-banner` | Suppress banner output | `false` |
+| `--debug` | Enable DEBUG logging with pretty, colour-coded output (written to stderr) | `false` |
+| `-v`, `--verbose` | Increase log verbosity: `-v` = INFO, `-vv` = DEBUG | off |
+| `-q`, `--quiet` | Only show errors (suppress info/warning logs) | `false` |
 | `--help` | Show help message and exit | - |
+
+Logging goes to **stderr**, so stdout stays clean for machine-readable output
+and pipelines. Colour is auto-detected from the terminal and honours the
+`NO_COLOR` convention (`APILEAKS_FORCE_COLOR=1` forces it on). `--debug` and
+`--quiet` are mutually exclusive. These global flags come **before** the
+subcommand:
+
+```bash
+apileaks --debug scan --target https://api.example.com
+apileaks -q owasp bola --target https://api.example.com
+```
+
+> **Sectioned help.** For option-heavy commands (`dir`, `par`, `brute`, `scan`,
+> and each `owasp <module>`), `--help` groups options into labelled sections
+> (Target & scope, Authentication, Request headers & body, Proxy & TLS, Rate
+> limiting & resilience, Safe mode, Output & reporting, CI/CD gate, Logging) so
+> the long option list is easier to scan.
 
 ## Commands Overview
 
@@ -1202,7 +1223,8 @@ Same as directory fuzzing - see above.
 | `--enable-payload-encoding` | Enable payload encoding/obfuscation | `false` | `--enable-payload-encoding` |
 | `--enable-waf-evasion` | Enable WAF detection and evasion | `false` | `--enable-waf-evasion` |
 | `--enable-subdomain-discovery` | Enable subdomain discovery | `false` | `--enable-subdomain-discovery` |
-| `--enable-cors-analysis` | Enable CORS analysis | `false` | `--enable-cors-analysis` |
+| `--enable-cors-analysis` | Enable CORS analysis (also enables security-headers testing) | `false` | `--enable-cors-analysis` |
+| `--enable-security-headers` | Enable security-headers analysis on its own, independent of `--enable-cors-analysis` | `false` | `--enable-security-headers` |
 
 ### Discovery Control Options
 

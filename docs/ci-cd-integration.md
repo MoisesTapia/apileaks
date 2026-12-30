@@ -575,7 +575,7 @@ CMD ["--help"]
 version: '3.8'
 
 services:
-  apileak:
+  apileaks:
     build: .
     environment:
       - API_ENDPOINT=${API_ENDPOINT}
@@ -614,8 +614,8 @@ services:
 set -e
 
 # Configuration
-IMAGE_NAME="apileak:latest"
-CONTAINER_NAME="apileak-scan-$(date +%s)"
+IMAGE_NAME="apileaks:latest"
+CONTAINER_NAME="apileaks-scan-$(date +%s)"
 
 # Build image
 echo "🏗️ Building APILeaks Docker image..."
@@ -674,7 +674,7 @@ export APILEAK_VERIFY_SSL="true"
 
 # Advanced configuration
 export APILEAK_MAX_DEPTH="3"
-export APILEAK_USER_AGENT="APILeaks-CI/2.0.0"
+export APILEAK_USER_AGENT="APILeaks-CI/2.0.1"
 ```
 
 ### Per-Environment Variables

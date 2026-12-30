@@ -496,11 +496,20 @@ python apileaks.py scan \
 
 | Code | Meaning |
 |------|---------|
-| `0` | No findings at or above the `--fail-on` threshold |
-| `1` | High severity findings found (default gate: `high`) |
+| `0` | Clean — no findings at or above the `--fail-on` threshold |
+| `1` | High-severity findings found (default gate: `high`) |
 | `2` | Critical findings found |
+| `3` | Scan execution error — the scan itself failed to run (e.g. bad config, connection failure) |
 
-These exit codes are deterministic and documented for CI/CD consumption. The gate is only evaluated when `--ci-mode` is set; outside CI mode the exit code is always `0` on a clean run.
+These exit codes are deterministic and documented for CI/CD consumption. Codes
+`1`/`2` mean the scan ran successfully and found vulnerabilities; code `3` means
+the scan failed to complete and should be treated as an error, not a result. In
+`--ci-mode` the severity gate drives `0`/`1`/`2`; outside CI mode a clean run
+exits `0` while high/critical findings still surface as `1`/`2`.
+
+> **Multi-target.** With `--target-file`, the per-host summary counts a host that
+> merely found vulnerabilities (exit `1`/`2`) as **completed** — only a genuine
+> execution error (exit `3`) is reported as an error for that host.
 
 ---
 

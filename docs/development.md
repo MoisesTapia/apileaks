@@ -146,13 +146,13 @@ make docker-build
 make docker-test
 
 # Run interactive shell in container
-docker run -it --rm apileak:latest /bin/bash
+docker run -it --rm apileaks:latest /bin/bash
 
 # Mount local code for development
 docker run -it --rm \
   -v $(pwd):/app \
   -w /app \
-  apileak:latest /bin/bash
+  apileaks:latest /bin/bash
 ```
 
 ## Project Structure
@@ -501,7 +501,7 @@ def expensive_computation(input_data):
 # Follow semantic versioning (MAJOR.MINOR.PATCH)
 
 # Create release branch
-git checkout -b release/v2.0.0
+git checkout -b release/v2.0.1
 
 # Update CHANGELOG.md
 # Update documentation
@@ -558,7 +558,7 @@ pip install -r requirements-dev.txt
 #### Docker Issues
 ```bash
 # Rebuild image
-docker build --no-cache -f docker/Dockerfile -t apileak:latest .
+docker build --no-cache -f docker/Dockerfile -t apileaks:latest .
 
 # Check container logs
 docker logs container_id

@@ -6,6 +6,21 @@ APILeaks provides advanced HTTP output visualization with colored status indicat
 
 APILeaks displays all HTTP requests with colored status indicators for instant visual feedback during scanning operations. This feature is enabled by default for all scan types and provides immediate visual feedback on request success/failure patterns.
 
+## Debug & diagnostic logging
+
+The colored HTTP request log above always prints to **stdout**. Separately, the
+global `--debug` flag (and `-v`/`-vv`) turns on pretty, level-coloured
+structured logging on **stderr** — useful for diagnosing a scan without
+polluting the machine-readable stdout stream:
+
+```bash
+apileaks --debug scan --target https://api.example.com
+```
+
+Colour for both is auto-detected from the terminal and honours `NO_COLOR`
+(set `APILEAKS_FORCE_COLOR=1` to force colour when piping). See the
+[CLI Reference → Global Options](cli-reference.md#global-options).
+
 ## Status Code Colors
 
 APILeaks uses a consistent color scheme to represent different HTTP response categories:
@@ -226,7 +241,7 @@ When using status code filtering, APILeaks displays the active filter in the sca
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --wordlist wordlists/endpoints.txt \
   --user-agent-file wordlists/user_agents.txt \
@@ -239,7 +254,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest par \
+  apileaks:latest par \
   --target https://api.example.com/api \
   --wordlist wordlists/parameters.txt \
   --user-agent-custom "Docker Security Scanner" \
@@ -252,7 +267,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --config config/api_config.yaml \
   --target https://api.example.com \
   --user-agent-random \

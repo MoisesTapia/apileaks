@@ -64,10 +64,15 @@ Sends OPTIONS preflight requests with crafted `Origin` headers to probe the API'
 
 - The response allows `Origin: *` (wildcard origin)
 - The response allows credentials (`Access-Control-Allow-Credentials: true`) alongside a wildcard or overly permissive origin
+- **The response reflects an arbitrary (attacker) `Origin` back in `Access-Control-Allow-Origin` while allowing credentials** — reported as the dedicated CRITICAL finding `CORS_REFLECTED_ORIGIN_WITH_CREDENTIALS`. This is the genuinely exploitable misconfiguration: browsers reject `*` + credentials, but a reflected explicit origin + credentials lets a malicious site read authenticated cross-origin responses.
 - The response allows dangerous methods (DELETE, PUT on wildcard origins)
 - The overall CORS security risk is rated MEDIUM or above
 
 The module delegates all CORS analysis to the existing `CORSAnalyzer` component.
+
+> **Security-headers analysis** is enabled together with CORS via
+> `--enable-cors-analysis`, or **independently** via `--enable-security-headers`
+> (useful when you want header checks without the CORS probes).
 
 ---
 

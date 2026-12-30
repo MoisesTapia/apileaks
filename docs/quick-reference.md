@@ -1,5 +1,19 @@
 # 🚀 APILeaks - Quick Reference
 
+## Global Flags (any command)
+
+Placed **before** the subcommand; they apply to every command:
+
+```bash
+apileaks --debug scan --target URL     # DEBUG, pretty coloured logs (stderr)
+apileaks -v owasp bola --target URL    # -v = INFO, -vv = DEBUG
+apileaks -q scan --target URL          # errors only
+apileaks --no-banner ...               # suppress the startup banner
+```
+
+Logs go to stderr (stdout stays clean for pipes); colour auto-detects the
+terminal and honours `NO_COLOR`. `--debug` and `--quiet` are mutually exclusive.
+
 ## Basic Commands
 
 `scan` is the primary command: it runs discovery + **all** OWASP modules by default and drives the CI gate. To run a single module in isolation, use `owasp <key>` (see below).
@@ -141,6 +155,7 @@ python apileaks.py scan
 - `0` - No critical/high vulnerabilities
 - `1` - High vulnerabilities found
 - `2` - Critical vulnerabilities found
+- `3` - Scan execution error (the scan failed to run — treat as an error, not a result)
 
 ### Severity Levels
 - **CRITICAL** - Immediate fix required
@@ -155,8 +170,11 @@ python apileaks.py scan
 python apileaks.py scan --target URL --rate-limit 1
 ```
 
-### Timeouts
+### Debugging / verbose logs
 ```bash
+# Global --debug (pretty, coloured DEBUG logs to stderr) — simplest option
+python apileaks.py --debug scan --target URL
+# or the per-command log level (still supported)
 python apileaks.py scan --target URL --log-level DEBUG
 ```
 

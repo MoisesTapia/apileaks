@@ -27,10 +27,10 @@ APILeaks ships two Dockerfiles:
 
 | File | Image Tag | Contents | Extras |
 |------|-----------|----------|--------|
-| `Dockerfile` | `apileak:latest` | Core scanner, OWASP modules, JWT, discovery | None (`requirements.txt` only) |
-| `Dockerfile.mcp` | `apileak-mcp:latest` | Everything above **+** MCP server, CLI, AI providers | `mcp` + optional `ai` |
+| `Dockerfile` | `apileaks:latest` | Core scanner, OWASP modules, JWT, discovery | None (`requirements.txt` only) |
+| `Dockerfile.mcp` | `apileaks-mcp:latest` | Everything above **+** MCP server, CLI, AI providers | `mcp` + optional `ai` |
 
-Use `apileak-mcp` whenever you need to run `apileaks mcp-server` or `apileaks mcp-audit`.
+Use `apileaks-mcp` whenever you need to run `apileaks mcp-server` or `apileaks mcp-audit`.
 
 ---
 
@@ -38,24 +38,24 @@ Use `apileak-mcp` whenever you need to run `apileaks mcp-server` or `apileaks mc
 
 ```bash
 # From the repository root
-docker build -f docker/Dockerfile.mcp -t apileak-mcp:latest .
+docker build -f docker/Dockerfile.mcp -t apileaks-mcp:latest .
 
 # Tag with version
 docker build -f docker/Dockerfile.mcp \
-  -t apileak-mcp:0.3.0 \
-  -t apileak-mcp:latest .
+  -t apileaks-mcp:2.0.1 \
+  -t apileaks-mcp:latest .
 
 # Multi-platform build (for distribution)
 docker buildx build \
   --platform linux/amd64,linux/arm64 \
   -f docker/Dockerfile.mcp \
-  -t apileak-mcp:latest \
+  -t apileaks-mcp:latest \
   --push .
 ```
 
 Verify the build:
 ```bash
-docker run --rm apileak-mcp:latest python apileaks.py mcp-server --help
+docker run --rm apileaks-mcp:latest python apileaks.py mcp-server --help
 ```
 
 ---
@@ -78,7 +78,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
         "--rm",
         "--interactive",
         "--network", "host",
-        "apileak-mcp:latest",
+        "apileaks-mcp:latest",
         "mcp-server",
         "--transport", "stdio"
       ]
@@ -101,7 +101,7 @@ In `.kiro/settings/mcp.json`:
       "args": [
         "run", "--rm", "-i",
         "--network", "host",
-        "apileak-mcp:latest",
+        "apileaks-mcp:latest",
         "mcp-server", "--transport", "stdio"
       ]
     }
@@ -121,7 +121,7 @@ Mount a local directory to keep the audit log between container runs:
     "run", "--rm", "-i",
     "--network", "host",
     "-v", "/var/log/apileaks:/app/logs",
-    "apileak-mcp:latest",
+    "apileaks-mcp:latest",
     "mcp-server", "--transport", "stdio",
     "--audit-log", "/app/logs/mcp-audit.jsonl"
   ]
@@ -138,16 +138,16 @@ export APILEAKS_MCP_AUTH_TOKEN=$(python -c "import secrets; print(secrets.token_
 
 # 2. Run the server
 docker run -d \
-  --name apileak-mcp-server \
+  --name apileaks-mcp-server \
   -p 8080:8080 \
   -e APILEAKS_MCP_AUTH_TOKEN="$APILEAKS_MCP_AUTH_TOKEN" \
   -e MCP_AUDIT_LOG=/app/logs/mcp-audit.jsonl \
   -v $(pwd)/logs:/app/logs \
   -v $(pwd)/reports:/app/reports \
-  apileak-mcp:latest
+  apileaks-mcp:latest
 
 # 3. Check logs
-docker logs -f apileak-mcp-server
+docker logs -f apileaks-mcp-server
 
 # 4. Verify
 curl -N \
@@ -158,8 +158,8 @@ curl -N \
 ### Stop and clean up
 
 ```bash
-docker stop apileak-mcp-server
-docker rm apileak-mcp-server
+docker stop apileaks-mcp-server
+docker rm apileaks-mcp-server
 ```
 
 ---
@@ -220,7 +220,7 @@ OPENAI_API_KEY=
 docker compose --profile mcp up -d --build
 
 # Follow logs
-docker compose logs -f apileak-mcp
+docker compose logs -f apileaks-mcp
 
 # Check health
 docker compose ps
@@ -229,7 +229,7 @@ docker compose ps
 Expected output when healthy:
 ```
 NAME                    IMAGE               STATUS
-apileak-mcp-server      apileak-mcp:latest  Up (healthy)
+apileaks-mcp-server      apileaks-mcp:latest  Up (healthy)
 ```
 
 ### Connect your AI client
@@ -242,7 +242,7 @@ Authorization: Bearer <your-APILEAKS_MCP_AUTH_TOKEN>
 ### Run the security self-audit
 
 ```bash
-# Starts apileak-mcp if not running, then audits it
+# Starts apileaks-mcp if not running, then audits it
 docker compose --profile mcp-audit up --abort-on-container-exit
 ```
 
@@ -264,7 +264,7 @@ docker compose --profile mcp down
 
 ## Environment Variables Reference
 
-All environment variables accepted by `apileak-mcp:latest`:
+All environment variables accepted by `apileaks-mcp:latest`:
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
@@ -303,7 +303,7 @@ docker run -d \
   -v ./reports:/app/reports \
   -v ./config:/app/config:ro \
   -e APILEAKS_MCP_AUTH_TOKEN=secret \
-  apileak-mcp:latest
+  apileaks-mcp:latest
 ```
 
 ---
@@ -318,7 +318,7 @@ openssl req -x509 -newkey rsa:4096 \
   -keyout certs/key.pem \
   -out certs/cert.pem \
   -days 365 -nodes \
-  -subj "/CN=apileak-mcp"
+  -subj "/CN=apileaks-mcp"
 
 docker run -d \
   -p 8443:8443 \
@@ -327,7 +327,7 @@ docker run -d \
   -e MCP_PORT=8443 \
   -e MCP_TLS_CERT=/app/certs/cert.pem \
   -e MCP_TLS_KEY=/app/certs/key.pem \
-  apileak-mcp:latest
+  apileaks-mcp:latest
 ```
 
 In `docker-compose.yml`:
@@ -350,7 +350,7 @@ See the full reference configuration in [`DEPLOYMENT.md`](../DEPLOYMENT.md). Qui
 ### nginx
 
 ```nginx
-# /etc/nginx/sites-available/apileak-mcp
+# /etc/nginx/sites-available/apileaks-mcp
 server {
     listen 443 ssl http2;
     server_name mcp.yourdomain.com;
@@ -394,14 +394,14 @@ mcp.yourdomain.com {
 
 ```yaml
 # docker-compose.yml
-apileak-mcp:
+apileaks-mcp:
   ...
   labels:
     - "traefik.enable=true"
-    - "traefik.http.routers.apileak-mcp.rule=Host(`mcp.yourdomain.com`)"
-    - "traefik.http.routers.apileak-mcp.entrypoints=websecure"
-    - "traefik.http.routers.apileak-mcp.tls.certresolver=letsencrypt"
-    - "traefik.http.services.apileak-mcp.loadbalancer.server.port=8080"
+    - "traefik.http.routers.apileaks-mcp.rule=Host(`mcp.yourdomain.com`)"
+    - "traefik.http.routers.apileaks-mcp.entrypoints=websecure"
+    - "traefik.http.routers.apileaks-mcp.tls.certresolver=letsencrypt"
+    - "traefik.http.services.apileaks-mcp.loadbalancer.server.port=8080"
     - "traefik.http.middlewares.apileak-strip.stripprefix.prefixes=/"
 ```
 
@@ -414,7 +414,7 @@ apileak-mcp:
 ```bash
 docker run --rm \
   --network host \
-  apileak-mcp:latest \
+  apileaks-mcp:latest \
   mcp-audit \
   --target http://localhost:8080 \
   --output json \
@@ -446,7 +446,7 @@ docker compose --profile mcp down
 
 ## Security Hardening
 
-The `apileak-mcp` image already applies several security hardening measures:
+The `apileaks-mcp` image already applies several security hardening measures:
 
 | Measure | Implementation |
 |---------|----------------|
@@ -466,7 +466,7 @@ docker run -d \
   --cap-drop=ALL \
   -p 8080:8080 \
   -e APILEAKS_MCP_AUTH_TOKEN=secret \
-  apileak-mcp:latest
+  apileaks-mcp:latest
 ```
 
 ---
@@ -488,15 +488,15 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build MCP image
-        run: docker build -f docker/Dockerfile.mcp -t apileak-mcp:ci .
+        run: docker build -f docker/Dockerfile.mcp -t apileaks-mcp:ci .
 
       - name: Start MCP server
         run: |
           docker run -d \
-            --name apileak-mcp-ci \
+            --name apileaks-mcp-ci \
             -p 8080:8080 \
             -e APILEAKS_MCP_AUTH_TOKEN=ci-test-token \
-            apileak-mcp:ci
+            apileaks-mcp:ci
 
           # Wait for healthy
           for i in $(seq 1 30); do
@@ -510,7 +510,7 @@ jobs:
       - name: Run mcp-audit
         run: |
           docker run --rm --network host \
-            apileak-mcp:ci \
+            apileaks-mcp:ci \
             mcp-audit \
             --target http://localhost:8080 \
             --output json \
@@ -524,7 +524,7 @@ jobs:
         if: always()
 
       - name: Stop server
-        run: docker stop apileak-mcp-ci && docker rm apileak-mcp-ci
+        run: docker stop apileaks-mcp-ci && docker rm apileaks-mcp-ci
         if: always()
 ```
 

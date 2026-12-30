@@ -1,6 +1,6 @@
 # APILeaks MCP Server — Complete Guide
 
-APILeaks v2.0.0 exposes its full API security-testing capability as **MCP tools** that any AI agent (Claude Desktop, Kiro, custom LLM workflows) can invoke via natural language. This guide covers everything from installation to production deployment.
+APILeaks v2.0.1 exposes its full API security-testing capability as **MCP tools** that any AI agent (Claude Desktop, Kiro, custom LLM workflows) can invoke via natural language. This guide covers everything from installation to production deployment.
 
 ---
 
@@ -160,7 +160,7 @@ apileaks mcp-server \
   --mcp-auth-token "$APILEAKS_MCP_AUTH_TOKEN"
 
 # With native TLS (self-signed cert example)
-openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes -subj "/CN=apileak-mcp"
+openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes -subj "/CN=apileaks-mcp"
 
 apileaks mcp-server \
   --transport http \
@@ -214,7 +214,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
       "args": [
         "run", "--rm", "-i",
         "--network", "host",
-        "apileak-mcp:latest",
+        "apileaks-mcp:latest",
         "mcp-server", "--transport", "stdio"
       ],
       "description": "APILeaks MCP Server (Docker)"

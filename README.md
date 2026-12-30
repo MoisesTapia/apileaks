@@ -1,7 +1,7 @@
 <div align="center">
   <img src="images/apileaks_logo.png" alt="APILeaks Logo" width="420"/>
 
-  <h1>APILeaks v2.0.0</h1>
+  <h1>APILeaks v2.0.1</h1>
 
   <p><strong>Enterprise API security testing — full OWASP API Security Top 10 (2023) coverage,
   a JWT attack suite, cloud gateway auditing, and an MCP server that lets AI agents run scans
@@ -40,7 +40,7 @@ apileaks --help                                  # all commands
 | `apileaks scan` | Orchestrated scan — discovery + all (or selected) OWASP modules |
 | `apileaks owasp <module>` | Run a single OWASP module in isolation |
 | `apileaks dir` / `par` / `brute` | Endpoint fuzzing / parameter discovery / API-spec brute-force |
-| `apileaks jwt <subcommand>` | JWT attack & utility toolkit (18 subcommands) |
+| `apileaks jwt <subcommand>` | JWT attack & utility toolkit (17 subcommands) |
 | `apileaks req` | Send a single HTTP request (coloured dump, proxy, secret scan) |
 | `apileaks cloud-audit` | Cloud API gateway audit (AWS / GCP / Azure) |
 | `apileaks mcp-server` / `mcp-audit` | Run the MCP server / audit a third-party MCP server |

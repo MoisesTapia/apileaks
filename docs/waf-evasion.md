@@ -224,7 +224,7 @@ python apileaks.py scan \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --wordlist wordlists/endpoints.txt \
   --user-agent-file wordlists/user_agents.txt \
@@ -235,7 +235,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest par \
+  apileaks:latest par \
   --target https://api.example.com/api \
   --wordlist wordlists/parameters.txt \
   --user-agent-custom "Docker Security Scanner" \
@@ -246,7 +246,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --config config/api_config.yaml \
   --target https://api.example.com \
   --user-agent-random \

@@ -377,8 +377,12 @@ python apileaks.py scan \
 #   0 = no findings at or above --fail-on threshold
 #   1 = high severity findings found
 #   2 = critical findings found
+#   3 = scan execution error (the scan failed to run)
 EXIT=$?
-if [ $EXIT -eq 2 ]; then
+if [ $EXIT -eq 3 ]; then
+    echo "💥 Scan failed to run (execution error). Investigate before trusting results."
+    exit 1
+elif [ $EXIT -eq 2 ]; then
     echo "❌ Critical vulnerabilities found! Failing CI/CD pipeline."
     exit 1
 elif [ $EXIT -eq 1 ]; then
@@ -585,6 +589,7 @@ python apileaks.py scan \
 # 0 = no findings at or above --fail-on threshold
 # 1 = high severity findings found (default gate)
 # 2 = critical findings found
+# 3 = scan execution error (the scan failed to run)
 ```
 
 ### 5. **Reporting**
@@ -630,4 +635,4 @@ All ten OWASP API Security Top 10 2023 modules are fully implemented and registe
 
 ---
 
-*This documentation covers APILeaks version 0.3.0. For updates, check the [project releases](https://github.com/apileak/owasp-enhancement/releases).*
+*This documentation covers APILeaks version 2.0.1. For updates, check the [project releases](https://github.com/MoisesTapia/apileaks/releases).*

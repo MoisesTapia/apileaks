@@ -456,8 +456,9 @@ tail reports/scan.json
 # 2. Check if scan completed correctly
 grep -i "error\|exception" apileak.log
 
-# 3. Re-run the scan
-python apileaks.py scan --target https://api.example.com --log-level DEBUG
+# 3. Re-run the scan with verbose, colour-coded logs (global --debug is the
+#    simplest way; --log-level DEBUG on the command still works too)
+python apileaks.py --debug scan --target https://api.example.com
 ```
 
 ---

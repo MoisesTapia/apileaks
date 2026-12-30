@@ -15,18 +15,18 @@ Docker support in APILeaks enables:
 
 ```bash
 # Pull the latest APILeaks image (when available)
-docker pull apileak:latest
+docker pull apileaks:latest
 
 # Or build locally
-docker build -f docker/Dockerfile -t apileak:latest .
+docker build -f docker/Dockerfile -t apileaks:latest .
 
 # Run basic help
-docker run --rm apileak:latest --help
+docker run --rm apileaks:latest --help
 
 # Run directory fuzzing
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --wordlist wordlists/endpoints.txt \
   --output docker-scan
@@ -66,7 +66,7 @@ The Docker image supports configuration through environment variables:
 # Basic directory fuzzing
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --wordlist wordlists/endpoints.txt \
   --output api-endpoints
@@ -74,7 +74,7 @@ docker run --rm \
 # With custom rate limiting and user agent
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --rate-limit 20 \
   --user-agent-custom "Security Scanner" \
@@ -87,7 +87,7 @@ docker run --rm \
 # Parameter fuzzing with JWT authentication
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest par \
+  apileaks:latest par \
   --target https://api.example.com/users/123 \
   --jwt "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..." \
   --wordlist wordlists/parameters.txt \
@@ -101,7 +101,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --modules "bola,auth,property,function_auth,resource,ssrf" \
   --jwt "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..." \
@@ -111,7 +111,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --config config/production_api.yaml
 ```
 
@@ -121,7 +121,7 @@ docker run --rm \
 # Framework detection and version fuzzing
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --detect-framework \
   --fuzz-versions \
@@ -132,7 +132,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
   -v $(pwd)/wordlists:/app/wordlists \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --user-agent-random \
   --enable-waf-evasion \
@@ -150,9 +150,9 @@ Create a `docker-compose.yml`:
 version: '3.8'
 
 services:
-  apileak:
+  apileaks:
     build: .
-    image: apileak:latest
+    image: apileaks:latest
     environment:
       - APILEAK_LOG_LEVEL=INFO
       - APILEAK_RATE_LIMIT=10
@@ -211,7 +211,7 @@ docker compose -f docker/docker-compose.yml run --rm apileak scan \
   run: |
     docker run --rm \
       -v $(pwd)/reports:/app/reports \
-      apileak:latest scan \
+      apileaks:latest scan \
       --target ${{ vars.API_TARGET_URL }} \
       --jwt ${{ secrets.API_JWT_TOKEN }} \
       --output github-scan-${{ github.run_id }} \
@@ -227,11 +227,11 @@ security-scan:
   services:
     - docker:dind
   script:
-    - docker build -f docker/Dockerfile -t apileak:latest .
+    - docker build -f docker/Dockerfile -t apileaks:latest .
     - |
       docker run --rm \
         -v $(pwd)/reports:/app/reports \
-        apileak:latest scan \
+        apileaks:latest scan \
         --target $API_TARGET_URL \
         --jwt $API_JWT_TOKEN \
         --output gitlab-scan-$CI_PIPELINE_ID \
@@ -246,10 +246,10 @@ stage('Security Scan') {
     steps {
         script {
             sh '''
-                docker build -f docker/Dockerfile -t apileak:latest .
+                docker build -f docker/Dockerfile -t apileaks:latest .
                 docker run --rm \
                   -v $(pwd)/reports:/app/reports \
-                  apileak:latest scan \
+                  apileaks:latest scan \
                   --target ${API_TARGET_URL} \
                   --jwt ${API_JWT_TOKEN} \
                   --output jenkins-scan-${BUILD_ID} \
@@ -285,7 +285,7 @@ docker run --rm \
   -v $(pwd)/reports:/app/reports:rw \
   -v $(pwd)/logs:/app/logs:rw \
   -v $(pwd)/wordlists:/app/wordlists:ro \
-  apileak:latest scan \
+  apileaks:latest scan \
   --config config/my-api.yaml \
   --output complete-scan
 ```
@@ -300,7 +300,7 @@ docker run --rm \
   --memory=512m \
   --cpus=0.5 \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --output resource-limited-scan
 ```
@@ -309,8 +309,8 @@ docker run --rm \
 
 ```yaml
 services:
-  apileak:
-    image: apileak:latest
+  apileaks:
+    image: apileaks:latest
     deploy:
       resources:
         limits:
@@ -325,7 +325,7 @@ services:
 
 ### Non-Root Execution
 
-The Docker image runs as a non-root user (`apileak:1000`) for security:
+The Docker image runs as a non-root user (`apileaks:1000`) for security:
 
 ```dockerfile
 # Image runs as user 'apileak' with UID 1000
@@ -340,7 +340,7 @@ docker network create apileak-network
 docker run --rm \
   --network apileak-network \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://internal-api.company.com \
   --output internal-scan
 ```
@@ -353,8 +353,8 @@ echo "eyJ0eXAiOiJKV1Q..." | docker secret create jwt-token -
 
 # Use in compose
 services:
-  apileak:
-    image: apileak:latest
+  apileaks:
+    image: apileaks:latest
     secrets:
       - jwt-token
     environment:
@@ -375,7 +375,7 @@ sudo chown -R 1000:1000 reports/
 docker run --rm \
   --user $(id -u):$(id -g) \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir --target https://api.example.com
+  apileaks:latest dir --target https://api.example.com
 ```
 
 #### Out of Memory Errors
@@ -385,7 +385,7 @@ docker run --rm \
 docker run --rm \
   --memory=2g \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan --target https://api.example.com
+  apileaks:latest scan --target https://api.example.com
 ```
 
 #### SSL Certificate Issues
@@ -395,7 +395,7 @@ docker run --rm \
 docker run --rm \
   -e APILEAK_VERIFY_SSL=false \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir --target https://self-signed-api.com
+  apileaks:latest dir --target https://self-signed-api.com
 ```
 
 ### Debug Mode
@@ -406,7 +406,7 @@ docker run --rm \
   -e APILEAK_LOG_LEVEL=DEBUG \
   -v $(pwd)/reports:/app/reports \
   -v $(pwd)/logs:/app/logs \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --log-level DEBUG \
   --log-file logs/debug.log
@@ -421,14 +421,14 @@ docker run --rm \
   --health-interval=30s \
   --health-timeout=10s \
   --health-retries=3 \
-  apileak:latest dir --target https://api.example.com
+  apileaks:latest dir --target https://api.example.com
 ```
 
 ## Best Practices
 
 ### Production Usage
 
-1. **Use specific tags**: `apileaks:v2.0.0` instead of `latest`
+1. **Use specific tags**: `apileaks:v2.0.1` instead of `latest`
 2. **Set resource limits**: Prevent resource exhaustion
 3. **Use read-only volumes**: For configuration and wordlists
 4. **Enable health checks**: Monitor container health
@@ -447,7 +447,7 @@ docker run -it --rm \
   -v $(pwd):/app \
   -v $(pwd)/reports:/app/reports \
   --entrypoint /bin/sh \
-  apileak:latest
+  apileaks:latest
 ```
 
 ### CI/CD Best Practices
@@ -472,7 +472,7 @@ spec:
     spec:
       containers:
       - name: apileak
-        image: apileak:latest
+        image: apileaks:latest
         args: ["scan", "--target", "https://api.example.com", "--ci-mode"]
         env:
         - name: APILEAK_JWT_TOKEN
@@ -503,7 +503,7 @@ spec:
   "containerDefinitions": [
     {
       "name": "apileak",
-      "image": "apileak:latest",
+      "image": "apileaks:latest",
       "command": ["scan", "--target", "https://api.example.com", "--ci-mode"],
       "environment": [
         {
@@ -534,10 +534,10 @@ This comprehensive Docker usage guide ensures that APILeaks can be effectively d
 ### Pull and Run
 ```bash
 # Pull the latest APILeaks image
-docker pull apileak:latest
+docker pull apileaks:latest
 
 # Run a basic scan
-docker run --rm apileak:latest dir --target https://api.example.com --help
+docker run --rm apileaks:latest dir --target https://api.example.com --help
 ```
 
 ### Build from Source
@@ -547,10 +547,10 @@ git clone https://github.com/MoisesTapia/apileaks.git
 cd apileaks
 
 # Build Docker image
-docker build -f docker/Dockerfile -t apileak:latest .
+docker build -f docker/Dockerfile -t apileaks:latest .
 
 # Verify build
-docker run --rm apileak:latest --help
+docker run --rm apileaks:latest --help
 ```
 
 ## Basic Usage Examples
@@ -560,7 +560,7 @@ docker run --rm apileak:latest --help
 # Basic directory fuzzing
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --output docker_dir_scan
 
@@ -568,7 +568,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --wordlist wordlists/endpoints.txt \
   --output custom_wordlist_scan
@@ -579,7 +579,7 @@ docker run --rm \
 # Basic parameter fuzzing
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest par \
+  apileaks:latest par \
   --target https://api.example.com \
   --output docker_param_scan
 
@@ -587,7 +587,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest par \
+  apileaks:latest par \
   --target https://api.example.com \
   --wordlist wordlists/parameters.txt \
   --jwt "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
@@ -599,7 +599,7 @@ docker run --rm \
 # Basic full scan
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --output docker_full_scan
 
@@ -607,7 +607,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --config config/api_config.yaml \
   --target https://api.example.com \
   --output config_based_scan
@@ -623,7 +623,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --wordlist wordlists/endpoints.txt \
   --user-agent-random \
@@ -634,7 +634,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest par \
+  apileaks:latest par \
   --target https://api.example.com \
   --wordlist wordlists/parameters.txt \
   --user-agent-random \
@@ -648,7 +648,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --wordlist wordlists/endpoints.txt \
   --user-agent-custom "Docker Security Scanner v1.0" \
@@ -658,7 +658,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest par \
+  apileaks:latest par \
   --target https://api.example.com/api \
   --wordlist wordlists/parameters.txt \
   --user-agent-custom "Docker Security Scanner" \
@@ -672,7 +672,7 @@ docker run --rm \
 docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --wordlist wordlists/endpoints.txt \
   --user-agent-file wordlists/user_agents.txt \
@@ -684,7 +684,7 @@ docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --config config/api_config.yaml \
   --target https://api.example.com \
   --user-agent-file wordlists/user_agents.txt \
@@ -697,7 +697,7 @@ docker run --rm \
 # OWASP BOLA testing (single module in isolation)
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest owasp bola \
+  apileaks:latest owasp bola \
   --target https://api.example.com \
   --jwt "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
   --user-agent-random \
@@ -706,7 +706,7 @@ docker run --rm \
 # Multiple OWASP modules
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --modules bola,auth,property \
   --jwt "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
@@ -716,7 +716,7 @@ docker run --rm \
 # All available OWASP modules (default when --modules is omitted)
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --jwt "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
   --user-agent-random \
@@ -729,7 +729,7 @@ docker run --rm \
 # Framework detection
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --detect-framework \
   --framework-confidence 0.8 \
@@ -739,7 +739,7 @@ docker run --rm \
 # Version fuzzing
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --fuzz-versions \
   --version-patterns "/v1,/v2,/api/v1,/api/v2" \
@@ -749,7 +749,7 @@ docker run --rm \
 # Combined framework detection and version fuzzing
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --detect-framework \
   --fuzz-versions \
@@ -766,7 +766,7 @@ docker run --rm \
 version: '3.8'
 
 services:
-  apileak:
+  apileaks:
     build: .
     volumes:
       - ./reports:/app/reports
@@ -888,14 +888,14 @@ jobs:
     - uses: actions/checkout@v4
     
     - name: Build APILeaks Docker Image
-      run: docker build -f docker/Dockerfile -t apileak:ci .
+      run: docker build -f docker/Dockerfile -t apileaks:ci .
     
     - name: Run Directory Fuzzing
       run: |
         docker run --rm \
           -v ${{ github.workspace }}/reports:/app/reports \
           -v ${{ github.workspace }}/wordlists:/app/wordlists \
-          apileak:ci dir \
+          apileaks:ci dir \
           --target ${{ secrets.API_TARGET }} \
           --wordlist wordlists/endpoints.txt \
           --user-agent-random \
@@ -907,7 +907,7 @@ jobs:
         docker run --rm \
           -v ${{ github.workspace }}/reports:/app/reports \
           -v ${{ github.workspace }}/wordlists:/app/wordlists \
-          apileak:ci par \
+          apileaks:ci par \
           --target ${{ secrets.API_TARGET }} \
           --wordlist wordlists/parameters.txt \
           --user-agent-custom "GitHub Actions Docker Scanner" \
@@ -918,7 +918,7 @@ jobs:
       run: |
         docker run --rm \
           -v ${{ github.workspace }}/reports:/app/reports \
-          apileak:ci scan \
+          apileaks:ci scan \
           --target ${{ secrets.API_TARGET }} \
           --modules bola,auth,property \
           --user-agent-random \
@@ -941,7 +941,7 @@ stages:
   - security-test
 
 variables:
-  DOCKER_IMAGE: apileak:$CI_COMMIT_SHA
+  DOCKER_IMAGE: apileaks:$CI_COMMIT_SHA
 
 build:
   stage: build
@@ -1011,7 +1011,7 @@ pipeline {
     agent any
     
     environment {
-        DOCKER_IMAGE = "apileak:${env.BUILD_NUMBER}"
+        DOCKER_IMAGE = "apileaks:${env.BUILD_NUMBER}"
         API_TARGET = credentials('api-target-url')
     }
     
@@ -1109,7 +1109,7 @@ docker run --rm \
   -e JWT_TOKEN \
   -e APILEAK_RATE_LIMIT \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target $API_TARGET \
   --jwt $JWT_TOKEN \
   --user-agent-random \
@@ -1138,7 +1138,7 @@ docker run --rm \
   -v $(pwd)/wordlists:/app/wordlists \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/user_agents:/app/user_agents \
-  apileak:latest scan \
+  apileaks:latest scan \
   --config config/comprehensive.yaml \
   --target https://api.example.com \
   --user-agent-file user_agents/custom_agents.txt \
@@ -1153,7 +1153,7 @@ docker run --rm \
 docker run --rm \
   --memory="1g" \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --output memory_limited_scan
 
@@ -1161,7 +1161,7 @@ docker run --rm \
 docker run --rm \
   --cpus="2.0" \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --output cpu_limited_scan
 
@@ -1170,7 +1170,7 @@ docker run --rm \
   --memory="2g" \
   --cpus="1.5" \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --modules bola,auth,property \
   --output resource_limited_scan
@@ -1190,7 +1190,7 @@ sudo chown -R $(id -u):$(id -g) wordlists/
 docker run --rm \
   --user $(id -u):$(id -g) \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --output user_mapped_scan
 ```
@@ -1201,7 +1201,7 @@ docker run --rm \
 docker run --rm \
   --network host \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target http://localhost:8080 \
   --output host_network_scan
 
@@ -1210,7 +1210,7 @@ docker network create apileak-network
 docker run --rm \
   --network apileak-network \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --output custom_network_scan
 ```
@@ -1220,7 +1220,7 @@ docker run --rm \
 # Run with debug logging
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest dir \
+  apileaks:latest dir \
   --target https://api.example.com \
   --log-level DEBUG \
   --log-file /app/reports/debug.log \
@@ -1229,7 +1229,7 @@ docker run --rm \
 # Interactive debugging
 docker run -it --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest /bin/bash
+  apileaks:latest /bin/bash
 ```
 
 ## Best Practices
@@ -1239,7 +1239,7 @@ docker run -it --rm \
 # Always mount reports directory
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest [command] \
+  apileaks:latest [command] \
   --output scan_results
 ```
 
@@ -1248,7 +1248,7 @@ docker run --rm \
 # Use specific version tags instead of latest
 docker run --rm \
   -v $(pwd)/reports:/app/reports \
-  apileaks:v2.0.0 dir \
+  apileaks:v2.0.1 dir \
   --target https://api.example.com
 ```
 
@@ -1259,7 +1259,7 @@ docker run --rm \
   --memory="1g" \
   --cpus="1.0" \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com
 ```
 
@@ -1269,7 +1269,7 @@ docker run --rm \
 docker run --rm \
   -e JWT_TOKEN \
   -v $(pwd)/reports:/app/reports \
-  apileak:latest scan \
+  apileaks:latest scan \
   --target https://api.example.com \
   --jwt $JWT_TOKEN
 ```

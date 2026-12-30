@@ -393,7 +393,9 @@ python apileaks.py jwt decode eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c
 ```
 
 The output includes header analysis (algorithm, type), payload claims (`sub`, `exp`, `iat`, …),
-signature information, and a `📄 JSON Output` block for programmatic use.
+signature information, and a `📄 JSON Output` block for programmatic use. Time
+claims (`exp`, `iat`, `nbf`) are rendered as human-readable **UTC** timestamps
+next to their raw epoch value.
 
 ---
 

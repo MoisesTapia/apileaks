@@ -348,6 +348,7 @@ Info: 0
 
 #### 🔴 **CRITICAL**
 - `CORS_WILDCARD_WITH_CREDENTIALS`: CORS with wildcard (*) and credentials enabled
+- `CORS_REFLECTED_ORIGIN_WITH_CREDENTIALS`: the server reflects an arbitrary (attacker) `Origin` back in `Access-Control-Allow-Origin` while allowing credentials — the genuinely exploitable case (browsers block `*` + credentials, but a reflected explicit origin + credentials enables credentialed cross-origin reads)
 
 #### 🟠 **HIGH**
 - `CORS_WILDCARD_ORIGIN`: CORS with wildcard origin
