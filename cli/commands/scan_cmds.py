@@ -247,13 +247,19 @@ def _run_scan_multi_target(
             )
             click.echo(f"  {_GREEN}✓ Scan completed{_RESET}")
         except SystemExit as exc:
-            # _build_and_run may raise SystemExit even on a clean run. A code of
-            # 0 (or None) means success, not failure — only a non-zero code is a
-            # real error. Previously exit 0 was mislabeled "exited with code 0"
-            # and counted against the success tally.
+            # run_enhanced_apileak always terminates via sys.exit. Codes 0/1/2
+            # all mean the scan RAN: 0 = clean, 1 = high findings, 2 = critical
+            # findings (non-CI), or the severity-gate result (CI). Only a code of
+            # 3 (execution error, from _build_and_run) or any other non-zero is a
+            # genuine failure. Previously every non-zero code — including a host
+            # that simply found vulnerabilities — was mislabeled ERROR and counted
+            # against the success tally.
             code = exc.code
             if code in (0, None):
                 click.echo(f"  {_GREEN}✓ Scan completed{_RESET}")
+            elif code in (1, 2):
+                severity = "critical" if code == 2 else "high"
+                click.echo(f"  {_GREEN}✓ Scan completed ({severity}+ findings){_RESET}")
             else:
                 error_msg = f"exited with code {code}"
                 click.echo(f"  {_RED}✗ {error_msg}{_RESET}")
@@ -472,6 +478,8 @@ def _build_and_run(ctx, *, selected_keys, descriptors, opts, config_path=None):
                 or opts.get("enable_advanced", False),
                 "enable_cors_analysis": opts.get("enable_cors_analysis", False)
                 or opts.get("enable_advanced", False),
+                "enable_security_headers": opts.get("enable_security_headers", False)
+                or opts.get("enable_advanced", False),
             }
             if opts.get("version_patterns"):
                 advanced_config["version_patterns"] = [
@@ -679,7 +687,12 @@ def _build_and_run(ctx, *, selected_keys, descriptors, opts, config_path=None):
     except Exception as e:
         logger.error("Scan failed", error=str(e))
         click.echo(f"Error: {e}", err=True)
-        sys.exit(1)
+        # Exit 3 = scan EXECUTION error, distinct from the findings-based codes
+        # 1 (high) / 2 (critical) that run_enhanced_apileak uses on a successful
+        # run. This mirrors the CI-mode "scan failure = 3" convention and lets
+        # the multi-target summary tell a real failure apart from a host that
+        # merely found vulnerabilities.
+        sys.exit(3)
 
 
 def _emit_deprecation_notice(deprecated, replacement):
@@ -802,7 +815,13 @@ _ORCHESTRATOR_EXTRA_OPTIONS = [
     click.option(
         "--enable-cors-analysis",
         is_flag=True,
-        help="Enable CORS policy analysis and security headers testing",
+        help="Enable CORS policy analysis (also enables security-headers testing)",
+    ),
+    click.option(
+        "--enable-security-headers",
+        is_flag=True,
+        help="Enable security-headers analysis on its own (independent of "
+        "--enable-cors-analysis)",
     ),
     click.option(
         "--openapi",

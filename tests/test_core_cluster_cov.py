@@ -1526,6 +1526,30 @@ def test_create_enhanced_config_bola_and_module_configs():
     assert owasp["auth_testing"]["aggressive"] is True
 
 
+def test_security_headers_independent_of_cors_flag():
+    """security_headers can be enabled on its own AND still by the CORS flag.
+
+    Pins the decoupling fix: security_headers used to read enable_cors_analysis
+    only (no independent control). It now reads its own enable_security_headers
+    key OR enable_cors_analysis (preserving the documented coupling).
+    """
+    adv = config_builders.create_enhanced_config
+
+    # Independent: only security-headers requested.
+    only_sh = adv("https://t", advanced_config={"enable_security_headers": True})
+    assert only_sh["advanced_discovery"]["security_headers"] is True
+    assert only_sh["advanced_discovery"]["cors_analysis"] is False
+
+    # Documented coupling preserved: CORS flag still enables security headers.
+    cors = adv("https://t", advanced_config={"enable_cors_analysis": True})
+    assert cors["advanced_discovery"]["cors_analysis"] is True
+    assert cors["advanced_discovery"]["security_headers"] is True
+
+    # Neither → both off.
+    neither = adv("https://t", advanced_config={})
+    assert neither["advanced_discovery"]["security_headers"] is False
+
+
 def test_create_default_config_delegates():
     cfg = config_builders.create_default_config(
         "https://t",

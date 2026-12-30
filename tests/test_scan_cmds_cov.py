@@ -340,9 +340,29 @@ def test_multi_target_error_host_recorded_in_summary():
     )
     assert result.exit_code == 0, result.output
     assert "ERROR" in result.output
-    # The raising host surfaces as "exited with code 1" (the generic handler in
-    # _build_and_run maps the RuntimeError to sys.exit(1)).
-    assert "exited with code 1" in result.output
+    # A genuine execution error surfaces as "exited with code 3" — _build_and_run
+    # maps the RuntimeError to sys.exit(3), distinct from the findings-based
+    # codes 1/2 that mean a successful run that found vulnerabilities.
+    assert "exited with code 3" in result.output
+
+
+def test_multi_target_host_with_findings_counts_as_success():
+    """A host that finds critical vulns (non-CI exit 2) counts as completed.
+
+    Regression: in non-CI mode run_enhanced_apileak exits 1 (high) / 2 (critical)
+    on a successful run that found issues. The multi-target summary used to treat
+    those non-zero codes as ERROR, inverting the table for the most important
+    hosts. They are now reported as completed-with-findings.
+    """
+    result = _invoke_scan_with_file(
+        "https://a.example.com\n",
+        [],
+        findings=[_make_finding(Severity.CRITICAL)],
+    )
+    assert result.exit_code == 0, result.output
+    assert "Scan completed (critical+ findings)" in result.output
+    assert "Success: 1" in result.output
+    assert "Errors: 0" in result.output
 
 
 def test_target_file_empty_aborts():

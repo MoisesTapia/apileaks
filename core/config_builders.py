@@ -196,7 +196,14 @@ def create_enhanced_config(
         "cors_analysis": advanced_config.get("enable_cors_analysis", False)
         if advanced_config
         else False,
-        "security_headers": advanced_config.get("enable_cors_analysis", False)
+        # Security-headers analysis can be enabled on its own via
+        # ``enable_security_headers`` OR implicitly by ``enable_cors_analysis``
+        # (the --enable-cors-analysis flag is documented to enable both). This
+        # keeps the documented coupling while allowing independent control.
+        "security_headers": (
+            advanced_config.get("enable_security_headers", False)
+            or advanced_config.get("enable_cors_analysis", False)
+        )
         if advanced_config
         else False,
         "waf_detection": {
