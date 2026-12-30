@@ -26,6 +26,7 @@ from urllib.parse import urlparse
 
 import click
 
+from cli import console
 from core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -291,26 +292,23 @@ async def replay_request(
 # Output formatting
 # ---------------------------------------------------------------------------
 
-_RESET = "\033[0m"
-_BOLD = "\033[1m"
-_CYAN = "\033[96m"
-_GREEN = "\033[92m"
-_YELLOW = "\033[93m"
-_RED = "\033[91m"
-_GRAY = "\033[90m"
-_MAGENTA = "\033[95m"
+# ANSI colour constants (single source of truth: cli.console)
+_RESET = console.RESET
+_BOLD = console.BOLD
+_CYAN = console.CYAN
+_GREEN = console.GREEN
+_YELLOW = console.YELLOW
+_RED = console.RED
+_GRAY = console.GRAY
+_MAGENTA = console.MAGENTA
 
 
 def _status_color(code: int) -> str:
-    if 200 <= code < 300:
-        return _GREEN
-    if 300 <= code < 400:
-        return _YELLOW
-    if 400 <= code < 500:
-        return _GRAY
-    if 500 <= code < 600:
-        return _RED
-    return _RESET
+    # Codes below 200 (incl. 0 / 1xx) reset to default, matching the historical
+    # behavior; the shared palette helper colors the 2xx-5xx classes.
+    if code < 200:
+        return _RESET
+    return console.status_color(code)
 
 
 def _print_replay_dump(

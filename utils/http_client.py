@@ -15,6 +15,7 @@ from typing import Any
 import click
 import httpx
 
+from cli import console
 from core import __version__
 from core.config import AuthContext, AuthType, RateLimitConfig
 from core.logging import get_logger
@@ -873,33 +874,12 @@ class HTTPRequestEngine:
         if hide_status_codes and status_code in hide_status_codes:
             return
 
-        # ANSI color codes
-        GREEN = "\033[92m"
-        YELLOW = "\033[93m"
-        GRAY = "\033[90m"
-        RED = "\033[91m"
-        RESET = "\033[0m"
-
-        # Determine color and symbol based on status code
+        # Color + symbol from the shared palette (single source of truth).
+        RESET = console.RESET
+        color = console.status_color(status_code)
+        symbol = console.status_symbol(status_code)
         if status_code == 0:
-            color = RED
-            symbol = "[x]"
             status_message = "CONNECTION ERROR"
-        elif 200 <= status_code < 300:
-            color = GREEN
-            symbol = "[+]"
-        elif 300 <= status_code < 400:
-            color = YELLOW
-            symbol = "[-]"
-        elif 400 <= status_code < 500:
-            color = GRAY
-            symbol = "[*]"
-        elif 500 <= status_code < 600:
-            color = RED
-            symbol = "[x]"
-        else:
-            color = GRAY
-            symbol = "[?]"
 
         # Format the HTTP status message (only if not connection error)
         if status_code != 0:

@@ -23,24 +23,25 @@ from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 import click
 
+from cli import console
 from cli.parsers import parse_header_options, validate_header_options
 from core.logging import get_logger
 
 logger = get_logger(__name__)
 
 # ---------------------------------------------------------------------------
-# ANSI colour constants
+# ANSI colour constants (single source of truth: cli.console)
 # ---------------------------------------------------------------------------
-_RESET = "\033[0m"
-_BOLD = "\033[1m"
-_CYAN = "\033[96m"
-_GREEN = "\033[92m"
-_YELLOW = "\033[93m"
-_RED = "\033[91m"
-_GRAY = "\033[90m"
-_MAGENTA = "\033[95m"
-_BLUE = "\033[94m"
-_WHITE = "\033[97m"
+_RESET = console.RESET
+_BOLD = console.BOLD
+_CYAN = console.CYAN
+_GREEN = console.GREEN
+_YELLOW = console.YELLOW
+_RED = console.RED
+_GRAY = console.GRAY
+_MAGENTA = console.MAGENTA
+_BLUE = console.BLUE
+_WHITE = console.WHITE
 
 # ---------------------------------------------------------------------------
 # Default keywords to highlight in response bodies (security-relevant fields)
@@ -203,15 +204,12 @@ _XSS_ENCODED_MARKERS: list[str] = ["&lt;", "&gt;", "&#60;", "&#62;", "&#x3c;", "
 
 
 def _status_color(code: int) -> str:
-    if 200 <= code < 300:
-        return _GREEN
-    if 300 <= code < 400:
-        return _YELLOW
-    if 400 <= code < 500:
-        return _GRAY
-    if 500 <= code < 600:
-        return _RED
-    return _RESET
+    # Codes below 200 (incl. 0 / 1xx) reset to default, matching the historical
+    # behavior of this dump; the shared palette helper colors the 2xx-5xx
+    # classes identically.
+    if code < 200:
+        return _RESET
+    return console.status_color(code)
 
 
 def _parse_fields(fields: tuple[str, ...]) -> dict[str, Any]:

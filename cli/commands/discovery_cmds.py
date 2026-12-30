@@ -20,7 +20,7 @@ from typing import Any
 
 import click
 
-from cli import runner
+from cli import console, runner
 from cli.config_builders import (
     create_default_config,
     create_enhanced_config,
@@ -2788,12 +2788,12 @@ def _run_dir_multi_target(*, targets, ctx, **kwargs):
     import threading
     from urllib.parse import urlparse as _urlparse
 
-    _RESET = "\033[0m"
-    _BOLD = "\033[1m"
-    _GREEN = "\033[92m"
-    _RED = "\033[91m"
-    _CYAN = "\033[96m"
-    _YELLOW = "\033[93m"
+    _RESET = console.RESET
+    _BOLD = console.BOLD
+    _GREEN = console.GREEN
+    _RED = console.RED
+    _CYAN = console.CYAN
+    _YELLOW = console.YELLOW
 
     parallel_hosts = kwargs.pop("parallel_hosts", 1) or 1
     total = len(targets)
@@ -2885,11 +2885,11 @@ def _run_par_multi_target(targets, *, ctx, **kwargs):
     """Fuzz parameters across multiple targets sequentially and print a summary."""
     from urllib.parse import urlparse as _urlparse
 
-    _RESET = "\033[0m"
-    _BOLD = "\033[1m"
-    _GREEN = "\033[92m"
-    _RED = "\033[91m"
-    _CYAN = "\033[96m"
+    _RESET = console.RESET
+    _BOLD = console.BOLD
+    _GREEN = console.GREEN
+    _RED = console.RED
+    _CYAN = console.CYAN
 
     total = len(targets)
     click.echo(

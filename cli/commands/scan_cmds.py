@@ -15,7 +15,7 @@ import sys
 
 import click
 
-from cli import runner
+from cli import console, runner
 from cli.config_builders import (
     _collect_module_configs,
     _load_spec_schema,
@@ -205,11 +205,11 @@ def _run_scan_multi_target(
         config_path:    Optional config file path (forwarded unchanged).
         **opts_overrides: All Click option values for the scan/full command.
     """
-    _RESET = "\033[0m"
-    _BOLD = "\033[1m"
-    _GREEN = "\033[92m"
-    _RED = "\033[91m"
-    _CYAN = "\033[96m"
+    _RESET = console.RESET
+    _BOLD = console.BOLD
+    _GREEN = console.GREEN
+    _RED = console.RED
+    _CYAN = console.CYAN
 
     total = len(targets)
     click.echo(f"\n{_BOLD}{_CYAN}Multi-target OWASP scan: {total} host(s){_RESET}\n{'─' * 60}")
