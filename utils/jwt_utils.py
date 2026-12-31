@@ -1180,9 +1180,9 @@ def print_jwt_info(decoded_jwt: dict[str, Any]) -> None:
                 # Render the claim in real UTC to match the "UTC" label — the
                 # old fromtimestamp() used the host's local time while still
                 # printing "UTC", misleading operators on non-UTC machines.
-                readable_date = datetime.datetime.fromtimestamp(
-                    value, tz=datetime.UTC
-                ).strftime("%Y-%m-%d %H:%M:%S UTC")
+                readable_date = datetime.datetime.fromtimestamp(value, tz=datetime.UTC).strftime(
+                    "%Y-%m-%d %H:%M:%S UTC"
+                )
                 click.echo(
                     "  " + click.style(f"{key}: {value} ({readable_date})", fg=JWT_PAYLOAD_COLOR)
                 )

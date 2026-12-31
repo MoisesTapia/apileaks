@@ -833,8 +833,7 @@ _ORCHESTRATOR_EXTRA_OPTIONS = [
     click.option(
         "--enable-security-headers",
         is_flag=True,
-        help="Enable security-headers analysis on its own (independent of "
-        "--enable-cors-analysis)",
+        help="Enable security-headers analysis on its own (independent of --enable-cors-analysis)",
     ),
     click.option(
         "--openapi",

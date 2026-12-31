@@ -510,6 +510,46 @@ class TestConfirmationGate:
             gate.check(spec, token)  # replay rejected
         assert exc.value.error_code == "CONFIRMATION_ALREADY_USED"
 
+    def test_distinct_nonces_not_cross_consumed(self):
+        """Two tokens for the same tool/operator with identical timestamps are
+        still single-use independently because each carries a unique nonce."""
+        gate = DestructiveConfirmationGate(allow_destructive=True, token_ttl_seconds=300.0)
+        spec = _destructive_spec()
+        ts = datetime.utcnow()
+        first = ConfirmationToken(tool_name=spec.name, confirmed_by="op", timestamp=ts)
+        second = ConfirmationToken(tool_name=spec.name, confirmed_by="op", timestamp=ts)
+        assert first.nonce != second.nonce
+        gate.check(spec, first)
+        gate.check(spec, second)  # distinct nonce -> accepted, not a replay
+
+    def test_caller_identity_mismatch_rejected(self):
+        """A token bound to one caller cannot be redeemed by a different one."""
+        gate = DestructiveConfirmationGate(allow_destructive=True, token_ttl_seconds=300.0)
+        spec = _destructive_spec()
+        token = ConfirmationToken(
+            tool_name=spec.name, confirmed_by="op", caller_identity="stdio:111"
+        )
+        with pytest.raises(MCPToolError) as exc:
+            gate.check(spec, token, caller_identity="stdio:999")
+        assert exc.value.error_code == "CONFIRMATION_IDENTITY_MISMATCH"
+
+    def test_caller_identity_match_accepted(self):
+        """A bound token redeemed by its intended caller passes."""
+        gate = DestructiveConfirmationGate(allow_destructive=True, token_ttl_seconds=300.0)
+        spec = _destructive_spec()
+        token = ConfirmationToken(
+            tool_name=spec.name, confirmed_by="op", caller_identity="stdio:111"
+        )
+        gate.check(spec, token, caller_identity="stdio:111")  # no raise
+
+    def test_unbound_token_ignores_caller_identity(self):
+        """A token without a caller_identity binding is accepted regardless of
+        the presenting caller (backward compatible)."""
+        gate = DestructiveConfirmationGate(allow_destructive=True, token_ttl_seconds=300.0)
+        spec = _destructive_spec()
+        token = ConfirmationToken(tool_name=spec.name, confirmed_by="op")
+        gate.check(spec, token, caller_identity="stdio:anything")  # no raise
+
 
 # ===========================================================================
 # audit_log.py

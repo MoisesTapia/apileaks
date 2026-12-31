@@ -1138,9 +1138,7 @@ class APILeakCore:
                     continue
                 module_config = getattr(self.config.owasp_testing, config_field)
                 extra_kwargs = {"spec_schema": spec_schema} if engine_key in spec_aware else {}
-                module = module_cls(
-                    module_config, http_client, auth_contexts, **extra_kwargs
-                )
+                module = module_cls(module_config, http_client, auth_contexts, **extra_kwargs)
                 self.register_owasp_module(engine_key, module)
 
             # Initialize Advanced Discovery Engine if enabled

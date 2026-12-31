@@ -49,4 +49,6 @@ def version_cmd(do_check: bool, timeout: float) -> None:
     if notice:
         click.echo(notice)
     else:
-        click.echo(f"You are up to date (installed v{info.current}, latest release v{info.latest}).")
+        click.echo(
+            f"You are up to date (installed v{info.current}, latest release v{info.latest})."
+        )

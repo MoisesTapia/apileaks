@@ -203,17 +203,22 @@ py-modules = ["apileaks"]
 [tool.setuptools.packages.find]
 # Incluye los paquetes Python (cli, core, modules, utils, mcp_server)
 where = ["."]
-include = ["apileaks*", "cli*", "core*", "modules*", "utils*", "mcp_server*"]
+include = [
+    "apileaks*", "cli*", "core*", "modules*", "utils*", "mcp_server*",
+    "wordlists*", "templates*", "config*",
+]
 exclude = ["tests*", "venv*", ".hypothesis*"]
 
 [tool.setuptools.package-data]
-# Archivos de datos que se incluyen dentro del paquete instalado
-"*" = [
-    "wordlists/*.txt",
-    "config/*.yaml",
-    "config/*.yml",
-    "templates/*",
-]
+# Data bundled inside the installed wheel, keyed per data package so the globs
+# resolve relative to each package directory. The previous '*' key keyed every
+# package and matched nothing (the data dirs are not inside cli/core/...), so
+# the files never shipped and `pip install` produced a broken install. The data
+# packages carry an __init__.py and are loaded via importlib.resources
+# (utils/resources.py).
+"wordlists" = ["*.txt"]
+"templates" = ["*.html", "*.xml", "payloads/*"]
+"config" = ["*.yaml", "*.yml", "examples/*"]
 
 # ── Coverage ────────────────────────────────────────────────────────────────
 # Measured on demand (not wired into the default pytest run to keep it fast):

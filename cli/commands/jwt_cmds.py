@@ -2105,7 +2105,7 @@ def jwt_tamper(
             # --set '"sub"=victim' form sets the `sub` claim instead of a bogus
             # '"sub"' key. Plain names (role) are returned unchanged.
             key = raw.strip()
-            if len(key) >= 2 and key[0] == key[-1] and key[0] in ("\"", "'"):
+            if len(key) >= 2 and key[0] == key[-1] and key[0] in ('"', "'"):
                 key = key[1:-1]
             return key
 

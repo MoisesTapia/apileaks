@@ -19,6 +19,7 @@ from core.config_base import AuthType
 if TYPE_CHECKING:
     from core.config_owasp import ActorProfile
 
+
 @dataclass
 class AuthContext:
     """Authentication context"""

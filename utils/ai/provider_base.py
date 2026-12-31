@@ -212,7 +212,7 @@ class ThinkStreamParser:
                 before = self._buf[:idx]
                 if before:
                     events.append(StreamEvent("answer", before))
-                self._buf = self._buf[idx + len(self._OPEN):]
+                self._buf = self._buf[idx + len(self._OPEN) :]
                 self._in_think = True
             else:
                 idx = self._buf.find(self._CLOSE)
@@ -224,7 +224,7 @@ class ThinkStreamParser:
                 thought = self._buf[:idx]
                 if thought:
                     events.append(StreamEvent("thinking", thought))
-                self._buf = self._buf[idx + len(self._CLOSE):]
+                self._buf = self._buf[idx + len(self._CLOSE) :]
                 self._in_think = False
         return events
 

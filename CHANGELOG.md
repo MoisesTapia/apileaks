@@ -4,6 +4,35 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Installable wheel with bundled data (packaging fix).** Wordlists, report
+  templates, and config examples are now shipped inside the wheel via
+  `MANIFEST.in` and per-package `package-data`, so `pip install apileaks`
+  resolves them from the installed location. A new resolver
+  (`utils/resources.py`) prefers a project-local `wordlists/`, `templates/`, or
+  `config/` directory and falls back to the packaged copy. Prerequisite for the
+  planned PyPI/Homebrew distribution.
+
+### Security
+- **A02 — Hardened the MCP destructive-action confirmation gate.**
+  `ConfirmationToken` now carries a random single-use `nonce` and an optional
+  `caller_identity` binding. The gate rejects a token replayed under a different
+  nonce-less key (`CONFIRMATION_ALREADY_USED`), a bound token redeemed by a
+  different caller (`CONFIRMATION_IDENTITY_MISMATCH`), on top of the existing
+  TTL expiry (`CONFIRMATION_EXPIRED`). `tool_registry` threads the caller
+  identity into the gate.
+- **A01 — Added a regression test** proving attacker-controlled finding fields
+  reflected into the HTML report are HTML-escaped (Jinja autoescape), never
+  emitted as live markup.
+
+### Changed
+- CI (`code-quality.yml`) now runs on `push`/`pull_request` to `main` (in
+  addition to the weekly cron), the mypy job covers `mcp_server`, and the type
+  check installs the `mcp`/`ai`/`aws` extras for accurate resolution.
+- `SECURITY.md` supported-versions table updated to the 2.x line.
+
 ## [2.2.0] — 2026-09-30
 
 ### Added

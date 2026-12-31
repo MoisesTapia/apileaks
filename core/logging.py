@@ -62,9 +62,7 @@ def setup_logging(
     # Standard library logging → stderr (not stdout). force=True clears any
     # handlers from a prior call so repeated setup (e.g. a global --debug then a
     # per-command call) does not duplicate lines or leak the old stream.
-    logging.basicConfig(
-        format="%(message)s", stream=sys.stderr, level=numeric_level, force=True
-    )
+    logging.basicConfig(format="%(message)s", stream=sys.stderr, level=numeric_level, force=True)
 
     # Configure processors. The explicit annotation keeps mypy from inferring
     # list[object] from the heterogeneous processor callables, which is

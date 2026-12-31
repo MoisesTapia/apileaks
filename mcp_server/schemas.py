@@ -25,6 +25,7 @@ confirmation_gate:
 
 from __future__ import annotations
 
+import secrets
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -221,3 +222,19 @@ class ConfirmationToken:
 
     timestamp: datetime = field(default_factory=datetime.utcnow)
     """UTC timestamp when the confirmation was granted."""
+
+    nonce: str = field(default_factory=lambda: secrets.token_hex(16))
+    """
+    Unique random nonce identifying this confirmation.  The confirmation gate
+    tracks consumed nonces so a captured token cannot be replayed for a second
+    invocation, independent of its timestamp (audit A02).
+    """
+
+    caller_identity: str | None = None
+    """
+    Optional binding to the identity of the caller the token was issued for.
+    When set, the gate rejects the token (``CONFIRMATION_IDENTITY_MISMATCH``)
+    if a *different* caller presents it, preventing a token granted for one
+    operator from being used by another (audit A02).  When ``None`` the token
+    is not bound to any particular caller.
+    """

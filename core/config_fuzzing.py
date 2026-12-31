@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from utils.discovery_scope import PathScope, RecursionScope, StorageStatusSelection
     from utils.spec_import import SpecSchema
 
+
 @dataclass
 class EndpointFuzzingConfig:
     """Endpoint fuzzing configuration"""

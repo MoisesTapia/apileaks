@@ -270,6 +270,7 @@ def _run_ai_analysis(
     except Exception as exc:  # noqa: BLE001 - best-effort, never fail the request
         click.echo(f"\n{_YELLOW}⚠  AI analysis failed: {exc}{_RESET}", err=True)
 
+
 # ---------------------------------------------------------------------------
 # Default keywords to highlight in response bodies (security-relevant fields)
 # Colour: bold magenta -- not configurable by the user, just the keyword list.
@@ -1386,9 +1387,7 @@ SUPPORTED_PLUGINS = {"sqlinjection", "xss"}
     "--ai-provider",
     "ai_provider",
     default=None,
-    type=click.Choice(
-        ["anthropic", "openai", "bedrock", "gemini", "ollama"], case_sensitive=False
-    ),
+    type=click.Choice(["anthropic", "openai", "bedrock", "gemini", "ollama"], case_sensitive=False),
     help="LLM provider for --ai-analyze (or set APILEAK_AI_PROVIDER). 'ollama' runs locally.",
 )
 @click.option(
@@ -1494,9 +1493,7 @@ def request_cmd(
         if imported.raw_body:
             raw_body = imported.raw_body
         imported_headers = {
-            k: v
-            for k, v in imported.headers.items()
-            if k.lower() not in {"host", "content-length"}
+            k: v for k, v in imported.headers.items() if k.lower() not in {"host", "content-length"}
         }
         if not quiet:
             click.echo(

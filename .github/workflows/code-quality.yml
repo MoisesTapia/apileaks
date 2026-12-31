@@ -1,6 +1,10 @@
 name: Code Quality — Ruff
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: "0 7 * * 5"   # Weekly on Fridays at 07:00 UTC
   workflow_dispatch:
@@ -50,13 +54,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install mypy
-        run: pip install mypy>=1.5.0
+      - name: Install mypy and typed deps
+        # mcp_server imports the `mcp` package and modules import the ai/aws
+        # extras, so install them for accurate type resolution.
+        run: |
+          pip install "mypy>=1.5.0"
+          pip install -e ".[dev,mcp,ai,aws]"
 
       - name: Mypy — Type check
         run: |
           python -m mypy --config-file pyproject.toml \
-            apileaks.py cli core modules utils
+            apileaks.py cli core modules utils mcp_server
 
   pytest:
     name: Pytest

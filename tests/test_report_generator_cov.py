@@ -363,6 +363,23 @@ class TestGenerateHtmlReport:
         html = ReportGenerator().generate_html_report(results)
         assert "<html" in html.lower()
 
+    def test_html_escapes_xss_in_finding_fields(self):
+        """Regression (audit A01): attacker-controlled finding fields reflected
+        into the HTML report must be HTML-escaped by Jinja autoescape, never
+        emitted as live markup."""
+        xss = "<script>alert('xss')</script>"
+        finding = make_finding(
+            endpoint=f"/api/{xss}",
+            payload=xss,
+            response_snippet=xss,
+        )
+        results = make_results([finding], use_collector=False, endpoints=[])
+        html = ReportGenerator().generate_html_report(results)
+        # The raw, executable form must never appear verbatim in the output.
+        assert "<script>alert('xss')</script>" not in html
+        # The escaped form proves the value was rendered as inert text.
+        assert "&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;" in html
+
 
 # ---------------------------------------------------------------------------
 # Helpers: risk / top vulns / recommendations

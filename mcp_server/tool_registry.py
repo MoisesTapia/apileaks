@@ -269,7 +269,7 @@ class MCPToolRegistry:
             #    DestructiveConfirmationGate (process-level opt-in + per-invocation
             #    ConfirmationToken).  The gate raises before the handler is called
             #    so no part of the operation is executed without confirmation.
-            self._confirmation_gate.check(spec, confirmation)
+            self._confirmation_gate.check(spec, confirmation, caller_identity=caller_identity)
 
             # 5. Dispatch to handler with timeout.
             logger.debug("mcp_tool_invoking", tool_name=tool_name)

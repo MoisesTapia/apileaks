@@ -382,9 +382,7 @@ class MCPTargetAuditor:
                 f"{endpoint!r}; it may not expose a JSON-RPC tools/list endpoint."
             ) from exc
         except (httpx.TimeoutException, httpx.TransportError) as exc:
-            raise RuntimeError(
-                f"Could not reach MCP target {endpoint!r}: {exc}"
-            ) from exc
+            raise RuntimeError(f"Could not reach MCP target {endpoint!r}: {exc}") from exc
         except json.JSONDecodeError as exc:
             raise RuntimeError(
                 f"MCP target {endpoint!r} did not return valid JSON-RPC: {exc}"

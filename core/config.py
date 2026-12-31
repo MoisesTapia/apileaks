@@ -662,8 +662,10 @@ class ConfigurationManager:
         if self.config.fuzzing.headers.enabled:
             wordlists.append(self.config.fuzzing.headers.wordlist)
 
+        from utils.resources import resolve_wordlist_path
+
         for wordlist in wordlists:
-            if wordlist and not Path(wordlist).exists():
+            if wordlist and not Path(resolve_wordlist_path(wordlist)).exists():
                 errors.append(f"Wordlist file not found: {wordlist}")
 
         # Validate auth contexts

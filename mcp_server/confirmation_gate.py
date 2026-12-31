@@ -77,10 +77,17 @@ class DestructiveConfirmationGate:
         self.allow_destructive = allow_destructive
         self.token_ttl_seconds = token_ttl_seconds
         # Single-use tracking: once a token authorises an invocation it cannot
-        # be replayed. Keyed by (tool_name, confirmed_by, timestamp).
-        self._consumed: set[tuple[str, str, str]] = set()
+        # be replayed. Keyed by the token's unique nonce (with a backward-compat
+        # fallback to (tool_name, confirmed_by, timestamp) for tokens that
+        # predate the nonce field).
+        self._consumed: set[str] = set()
 
-    def check(self, tool_spec: MCPToolSpec, confirmation: ConfirmationToken | None) -> None:
+    def check(
+        self,
+        tool_spec: MCPToolSpec,
+        confirmation: ConfirmationToken | None,
+        caller_identity: str | None = None,
+    ) -> None:
         """Enforce the two-tier destructive guard for *tool_spec*.
 
         If *tool_spec* is not destructive this method returns immediately
@@ -101,14 +108,33 @@ class DestructiveConfirmationGate:
            process-level flag does *not* supply the per-invocation confirmation
            (Requirements 4.1, 4.2 / Property 1).
 
+        After the token matches, three replay/misuse protections are applied:
+
+        * **Freshness (TTL)**: a token older than ``token_ttl_seconds`` is
+          rejected (``CONFIRMATION_EXPIRED``).
+        * **Caller binding**: when the token carries a ``caller_identity`` it
+          must equal the ``caller_identity`` presenting it, otherwise the token
+          is rejected (``CONFIRMATION_IDENTITY_MISMATCH``).  This stops a token
+          granted for one operator from being replayed by another.
+        * **Single-use (nonce)**: each token authorises exactly one invocation;
+          a reused nonce is rejected (``CONFIRMATION_ALREADY_USED``).
+
         Args:
             tool_spec: The spec of the tool about to be executed.
             confirmation: Per-invocation token provided by the caller,
                 or ``None`` if absent.
+            caller_identity: Identity of the caller presenting the token, used
+                to enforce the token's ``caller_identity`` binding.  ``None``
+                (default) skips the binding check for unbound tokens but still
+                fails a bound token presented without an identity.
 
         Raises:
             MCPToolError: (``DESTRUCTIVE_NOT_ENABLED``) When the server was
-                not started in destructive mode (Tier 1 failure).
+                not started in destructive mode (Tier 1 failure);
+                (``CONFIRMATION_EXPIRED``) when the token is older than the
+                TTL; (``CONFIRMATION_IDENTITY_MISMATCH``) when a bound token is
+                presented by a different caller; (``CONFIRMATION_ALREADY_USED``)
+                when the token's nonce has already authorised an invocation.
             ConfirmationRequiredError: When the tool is destructive and the
                 per-invocation token is missing or mismatched (Tier 2 failure).
         """
@@ -143,12 +169,29 @@ class DestructiveConfirmationGate:
                 error_code="CONFIRMATION_EXPIRED",
             )
 
+        # Caller binding: when the token was issued for a specific caller it may
+        # only be redeemed by that same caller. This prevents a token granted to
+        # one operator from being replayed by a different one (audit A02).
+        bound_identity = getattr(confirmation, "caller_identity", None)
+        if bound_identity is not None and bound_identity != caller_identity:
+            raise MCPToolError(
+                f"ConfirmationToken for '{tool_spec.name}' was issued for a "
+                "different caller than the one presenting it. Each destructive "
+                "invocation must be confirmed by the caller that performs it.",
+                error_code="CONFIRMATION_IDENTITY_MISMATCH",
+            )
+
         # Single-use: a token may authorise exactly one invocation. Reusing it
-        # (replay) is rejected (audit A02).
-        token_id = (
-            confirmation.tool_name,
-            confirmation.confirmed_by,
-            confirmation.timestamp.isoformat(),
+        # (replay) is rejected (audit A02). Keyed by the unique nonce; fall back
+        # to the legacy (tool_name, confirmed_by, timestamp) tuple for tokens
+        # that predate the nonce field.
+        nonce = getattr(confirmation, "nonce", None)
+        token_id = nonce or ":".join(
+            (
+                confirmation.tool_name,
+                confirmation.confirmed_by,
+                confirmation.timestamp.isoformat(),
+            )
         )
         if token_id in self._consumed:
             raise MCPToolError(

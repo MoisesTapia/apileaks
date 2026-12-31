@@ -210,9 +210,7 @@ def cloud_audit_cmd(
             "skipped (nothing audited for GCP).",
             err=True,
         )
-    if "azure" in resolved_providers and (
-        not azure_subscription_ids or not azure_resource_groups
-    ):
+    if "azure" in resolved_providers and (not azure_subscription_ids or not azure_resource_groups):
         click.echo(
             "[cloud-audit] WARNING: --provider azure was requested but "
             "--azure-subscription-id and/or --azure-resource-group are missing; "

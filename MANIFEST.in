@@ -1,0 +1,20 @@
+# Source-distribution manifest. Ensures the packaged data and project metadata
+# are present in the sdist (the wheel ships the data via [tool.setuptools.package-data]).
+include LICENSE
+include NOTICE
+include README.md
+include CHANGELOG.md
+include pyproject.toml
+
+# Packaged data (default wordlists, report templates, example configs)
+graft wordlists
+graft templates
+graft config
+
+# Prune caches and artifacts
+global-exclude *.pyc
+global-exclude __pycache__
+prune tests
+prune venv
+prune .hypothesis
+prune site

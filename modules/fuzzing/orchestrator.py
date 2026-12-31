@@ -29,6 +29,7 @@ from core.config import FuzzingConfig, SecretScanConfig, Severity
 from core.logging import get_logger
 from utils.findings import Finding
 from utils.http_client import HTTPRequestEngine, Response
+from utils.resources import resolve_wordlist_path
 from utils.secret_scanner import SecretFinding, scan_for_secrets
 from utils.spec_import import normalize_candidate_path
 from utils.url_normalize import normalize_url
@@ -606,6 +607,7 @@ class EndpointFuzzer:
             )
 
         try:
+            wordlist_path = resolve_wordlist_path(wordlist_path)
             wordlist_file = Path(wordlist_path)
             if not wordlist_file.exists():
                 self.logger.error("Wordlist file not found", path=wordlist_path)
@@ -2236,11 +2238,7 @@ class ParameterFuzzer:
             # query — the full boundary value matrix (including the repeated-key
             # HPP array value) would otherwise run for every wordlist entry,
             # producing an unbounded request explosion with zero findings.
-            if (
-                self.config.parameters.boundary_testing
-                and diff is not None
-                and diff.triggered
-            ):
+            if self.config.parameters.boundary_testing and diff is not None and diff.triggered:
                 boundary_findings = await self._boundary_test_parameter(
                     endpoint, param_name, "query", baseline_response
                 )
@@ -2850,6 +2848,7 @@ class ParameterFuzzer:
     async def _load_wordlist(self, wordlist_path: str) -> list[str]:
         """Load wordlist from file"""
         try:
+            wordlist_path = resolve_wordlist_path(wordlist_path)
             wordlist_file = Path(wordlist_path)
             if not wordlist_file.exists():
                 self.logger.error("Wordlist file not found", path=wordlist_path)
@@ -3157,6 +3156,7 @@ class HeaderFuzzer:
     async def _load_wordlist(self, wordlist_path: str) -> list[str]:
         """Load wordlist from file"""
         try:
+            wordlist_path = resolve_wordlist_path(wordlist_path)
             wordlist_file = Path(wordlist_path)
             if not wordlist_file.exists():
                 self.logger.error("Wordlist file not found", path=wordlist_path)
