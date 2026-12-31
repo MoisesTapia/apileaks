@@ -26,6 +26,10 @@ All notable changes to APILeaks are documented here. The format follows
 - **A01 — Added a regression test** proving attacker-controlled finding fields
   reflected into the HTML report are HTML-escaped (Jinja autoescape), never
   emitted as live markup.
+- **Bumped the pinned `mcp` dependency 1.28.1 → 1.30.0** to clear five
+  disclosed CVEs (CVE-2026-59951 / -115563 / -116684 / -116685 / -116686) and
+  regenerated the hash-pinned `requirements-mcp.txt` so `pip-audit` passes
+  clean.
 
 ### Changed
 - CI (`code-quality.yml`) now runs on `push`/`pull_request` to `main` (in

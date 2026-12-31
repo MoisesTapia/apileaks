@@ -392,7 +392,7 @@ def _public_key_variants(material: str | bytes) -> list[tuple[str, bytes]]:
     # Try loading as OpenSSH public key format (ssh-rsa, ssh-ed25519, etc.)
     if public_key is None:
         try:
-            public_key = serialization.load_ssh_public_key(raw_stripped)
+            public_key = serialization.load_ssh_public_key(raw_stripped)  # type: ignore[assignment]  # loader returns a broad key union (incl. PQC keys in newer cryptography); narrowed by use (audit #16)
         except (ValueError, TypeError, UnsupportedAlgorithm):
             # Not a valid OpenSSH public key — fall through to other formats.
             pass

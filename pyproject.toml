@@ -82,7 +82,7 @@ azure = [
 # por agentes de IA (Claude, Kiro, etc.).
 # Instalar con: `pip install apileaks[mcp]`
 mcp = [
-    "mcp==1.28.1",
+    "mcp==1.30.0",
     "jsonschema>=4.0.0",
 ]
 # Asistencia de IA: triage/deduplicación de hallazgos con LLMs.
