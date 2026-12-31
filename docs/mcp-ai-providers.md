@@ -1,6 +1,6 @@
 # APILeaks MCP Server — AI Provider Configuration
 
-APILeaks v2.1.1 includes an optional AI assistance layer (`apileaks[ai]`) that uses a large language model to triage scan findings, generate contextualised remediation advice, and semantically deduplicate overlapping findings from different OWASP modules.
+APILeaks v2.2.0 includes an optional AI assistance layer (`apileaks[ai]`) that uses a large language model to triage scan findings, generate contextualised remediation advice, and semantically deduplicate overlapping findings from different OWASP modules.
 
 This guide covers setup and configuration for all three supported providers: **Anthropic**, **OpenAI**, and **Amazon Bedrock**.
 

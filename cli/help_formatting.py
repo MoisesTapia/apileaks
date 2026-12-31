@@ -96,6 +96,7 @@ OPTION_SECTIONS: dict[str, str] = {
     "--output-format": "Output & reporting",
     "--output-file": "Output & reporting",
     "--quiet-output": "Output & reporting",
+    "--pdf": "Output & reporting",
     # --- CI/CD gate ---
     "--ci-mode": "CI/CD gate",
     "--fail-on": "CI/CD gate",

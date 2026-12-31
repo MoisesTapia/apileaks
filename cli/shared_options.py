@@ -221,6 +221,11 @@ TRANSVERSAL_OPTIONS = [
         help="Generate a SARIF 2.1.0 report (for code scanning / CI integration)",
     ),
     click.option(
+        "--pdf",
+        is_flag=True,
+        help="Generate a professional PDF report (requires 'pip install apileaks[pdf]')",
+    ),
+    click.option(
         "--baseline",
         type=click.Path(),
         help="Path to a baseline JSON report. Findings matching the baseline by (category, endpoint, method) are treated as known; only new findings drive the CI severity gate. A missing path treats every finding as new.",

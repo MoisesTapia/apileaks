@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apileaks"
-version = "2.1.1"
+version = "2.2.0"
 description = "Enterprise-grade API fuzzing and OWASP testing tool"
 readme = "README.md"
 license = "Apache-2.0"
@@ -93,6 +93,17 @@ mcp = [
 ai = [
     "anthropic>=0.25.0",
     "openai>=1.0.0",
+]
+# Professional PDF reports (apileaks scan --pdf).
+# Instalar con: `pip install apileaks[pdf]`
+pdf = [
+    "reportlab>=4.0.0",
+]
+# Google Gemini provider for AI analysis (req --ai-analyze --ai-provider gemini).
+# El provider local (Ollama) no necesita SDK: usa httpx (core).
+# Instalar con: `pip install apileaks[gemini]`
+gemini = [
+    "google-genai>=1.0.0",
 ]
 dev = [
     "pytest>=7.4.0",

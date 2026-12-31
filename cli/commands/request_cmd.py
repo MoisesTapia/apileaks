@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -34,6 +35,12 @@ import click
 from cli import console
 from cli.parsers import parse_header_options, validate_header_options
 from core.logging import get_logger
+from utils.import_sources import (
+    BurpXmlImporter,
+    HarImporter,
+    ImportedRequest,
+    ImportSourceError,
+)
 
 logger = get_logger(__name__)
 
@@ -50,6 +57,218 @@ _GRAY = console.GRAY
 _MAGENTA = console.MAGENTA
 _BLUE = console.BLUE
 _WHITE = console.WHITE
+
+
+# ---------------------------------------------------------------------------
+# Request import (Burp Suite XML / HAR) and sqlmap export helpers
+# ---------------------------------------------------------------------------
+def _load_imported_request(path: str, *, is_har: bool, index: int) -> ImportedRequest:
+    """Parse a Burp XML or HAR file and return the request at ``index`` (0-based)."""
+    try:
+        importer = HarImporter(path) if is_har else BurpXmlImporter(path)
+        requests = importer.parse()
+    except ImportSourceError as exc:
+        raise click.ClickException(str(exc)) from exc
+    if not requests:
+        raise click.ClickException(f"No requests found in import file: {path}")
+    if index < 0 or index >= len(requests):
+        raise click.ClickException(
+            f"--request-index {index} is out of range: the file has {len(requests)} "
+            f"request(s) (valid: 0-{len(requests) - 1})."
+        )
+    return requests[index]
+
+
+def _reconstruct_url_from_import(imported: ImportedRequest, scheme: str) -> str:
+    """Rebuild an absolute URL from an imported request's path + Host header."""
+    path = imported.path or "/"
+    if path.startswith(("http://", "https://")):
+        return path
+    host = next((v for k, v in imported.headers.items() if k.lower() == "host"), None)
+    if not host:
+        raise click.ClickException(
+            "Imported request has no Host header; cannot reconstruct the URL. "
+            "Pass the URL explicitly instead."
+        )
+    if not path.startswith("/"):
+        path = "/" + path
+    return f"{scheme}://{host}{path}"
+
+
+def _resolve_export_body(
+    json_body: dict[str, Any] | None,
+    form_data: dict[str, str] | None,
+    raw_body: str | None,
+) -> tuple[str, str | None]:
+    """Return (body_string, content_type_or_None) for the sqlmap request file."""
+    if json_body is not None:
+        return json.dumps(json_body), "application/json"
+    if form_data:
+        return urlencode(form_data), "application/x-www-form-urlencoded"
+    if raw_body:
+        return raw_body, None
+    return "", None
+
+
+def _write_sqlmap_request_file(
+    *,
+    path: str,
+    method: str,
+    url: str,
+    headers: dict[str, str],
+    json_body: dict[str, Any] | None,
+    form_data: dict[str, str] | None,
+    raw_body: str | None,
+) -> None:
+    """Write the request as a raw HTTP message for ``sqlmap -r FILE``."""
+    parts = urlparse(url)
+    host = parts.netloc
+    target = parts.path or "/"
+    if parts.query:
+        target += "?" + parts.query
+
+    body_str, body_ct = _resolve_export_body(json_body, form_data, raw_body)
+
+    out_headers = dict(headers)
+    if body_ct:
+        out_headers.setdefault("Content-Type", body_ct)
+
+    lines = [f"{method} {target} HTTP/1.1", f"Host: {host}"]
+    for name, value in out_headers.items():
+        if name.lower() in {"host", "content-length"}:
+            continue
+        lines.append(f"{name}: {value}")
+    if body_str:
+        lines.append(f"Content-Length: {len(body_str.encode('utf-8'))}")
+
+    blob = "\r\n".join(lines) + "\r\n\r\n" + body_str
+    # newline="" preserves the literal CRLF line endings (sqlmap -r format).
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(blob)
+
+
+def _print_sqlmap_command(path: str, quiet: bool) -> None:
+    """Print the ready-to-run sqlmap command for the exported request file."""
+    cmd = f"sqlmap -r {path} --batch --level=2 --risk=2"
+    if quiet:
+        click.echo(cmd)
+        return
+    click.echo(f"{_GREEN}[sqlmap] request saved -> {path}{_RESET}", err=True)
+    click.echo(f"{_CYAN}[sqlmap] run:{_RESET} {cmd}", err=True)
+    click.echo(
+        f"{_GRAY}         add '-p PARAM' to target a field, or mark an injection "
+        f"point with '*' in the file.{_RESET}",
+        err=True,
+    )
+
+
+# ---------------------------------------------------------------------------
+# AI analysis helpers (req --ai-analyze)
+# ---------------------------------------------------------------------------
+_AI_REDACT_HEADERS = frozenset(
+    {"authorization", "cookie", "set-cookie", "x-api-key", "proxy-authorization"}
+)
+
+
+def _redact_headers(headers: dict[str, str] | None) -> dict[str, str]:
+    """Redact credential-bearing headers before sending to an LLM."""
+    out: dict[str, str] = {}
+    for key, value in (headers or {}).items():
+        out[key] = "<redacted>" if key.lower() in _AI_REDACT_HEADERS else value
+    return out
+
+
+def _build_ai_analysis_prompt(result: dict[str, Any], params: dict[str, str]) -> str:
+    """Build the security-analysis prompt from a request/response result dict."""
+    req_headers = _redact_headers(result.get("request_headers"))
+    resp_headers = dict(result.get("response_headers") or {})
+    body = result.get("response_body") or ""
+    if len(body) > 6000:
+        body = body[:6000] + "\n…(truncated)"
+    return (
+        "You are an API security analyst. Analyze the following HTTP request and "
+        "response for security issues (broken object/function-level authorization, "
+        "injection, secret/PII exposure, SSRF, security misconfiguration, verbose "
+        "errors, info leaks). Be concise and specific: cite the exact field, header "
+        "or status code that supports each finding and give a one-line remediation. "
+        "If nothing notable stands out, say so briefly.\n\n"
+        f"REQUEST:\n{result.get('method')} {result.get('url')}\n"
+        f"Headers: {json.dumps(req_headers)}\n"
+        f"Query params: {json.dumps(params or {})}\n"
+        f"Body: {result.get('request_body')}\n\n"
+        f"RESPONSE:\nStatus: {result.get('status_code')}\n"
+        f"Headers: {json.dumps(resp_headers)}\n"
+        f"Body:\n{body}\n"
+    )
+
+
+async def _stream_ai_analysis(provider: Any, prompt: str, *, timeout: float) -> None:
+    """Consume a provider's event stream and render thinking/answer live."""
+    thinking_header = False
+    answer_header = False
+    async for event in provider.stream_complete(prompt, max_tokens=1024, timeout=timeout):
+        if event.kind == "thinking":
+            if not thinking_header:
+                click.echo(f"\n{_GRAY}🧠 thinking …{_RESET}", err=True)
+                thinking_header = True
+            click.echo(f"{_GRAY}{event.text}{_RESET}", nl=False, err=True)
+        else:
+            if not answer_header:
+                click.echo(f"\n{_CYAN}🔎 AI security analysis{_RESET}")
+                answer_header = True
+            click.echo(event.text, nl=False)
+    click.echo("")
+
+
+def _run_ai_analysis(
+    *,
+    result: dict[str, Any],
+    params: dict[str, str],
+    provider_name: str | None,
+    model: str | None,
+    timeout: float,
+    quiet: bool,
+) -> None:
+    """Build the configured LLM provider and stream a security analysis.
+
+    Best-effort: a missing extra, unknown provider, or runtime failure prints a
+    warning and returns — it never raises out of the ``req`` command.
+    """
+    prov = provider_name or os.environ.get("APILEAK_AI_PROVIDER")
+    mdl = model or os.environ.get("APILEAK_AI_MODEL")
+    if not prov:
+        click.echo(
+            f"{_YELLOW}⚠  --ai-analyze needs a provider. Use --ai-provider or set "
+            f"APILEAK_AI_PROVIDER (anthropic|openai|bedrock|gemini|ollama).{_RESET}",
+            err=True,
+        )
+        return
+
+    try:
+        from utils.ai import AIConfig, build_llm_provider
+    except ImportError as exc:
+        click.echo(f"{_YELLOW}⚠  AI layer unavailable: {exc}{_RESET}", err=True)
+        return
+
+    eff_timeout = max(timeout, 60.0)
+    try:
+        provider = build_llm_provider(
+            AIConfig(provider=prov, model=mdl, timeout_seconds=eff_timeout)
+        )
+    except (ImportError, ValueError) as exc:
+        click.echo(f"{_YELLOW}⚠  Cannot build AI provider {prov!r}: {exc}{_RESET}", err=True)
+        return
+    if provider is None:
+        return
+
+    prompt = _build_ai_analysis_prompt(result, params)
+    if not quiet:
+        suffix = f" / {mdl}" if mdl else ""
+        click.echo(f"{_GRAY}[ai] analyzing with {prov}{suffix} …{_RESET}", err=True)
+    try:
+        asyncio.run(_stream_ai_analysis(provider, prompt, timeout=eff_timeout))
+    except Exception as exc:  # noqa: BLE001 - best-effort, never fail the request
+        click.echo(f"\n{_YELLOW}⚠  AI analysis failed: {exc}{_RESET}", err=True)
 
 # ---------------------------------------------------------------------------
 # Default keywords to highlight in response bodies (security-relevant fields)
@@ -963,8 +1182,8 @@ SUPPORTED_PLUGINS = {"sqlinjection", "xss"}
 
 
 @click.command("request")
-@click.argument("method")
-@click.argument("url")
+@click.argument("method", required=False)
+@click.argument("url", required=False)
 @click.argument("fields", nargs=-1, metavar="[KEY=VALUE ...]")
 # ── Body ──────────────────────────────────────────────────────────────────
 @click.option(
@@ -1105,11 +1324,85 @@ SUPPORTED_PLUGINS = {"sqlinjection", "xss"}
         "Example: --plugin sqlinjection --parameters token --payload-file sqli.txt"
     ),
 )
+# ── Import / export ─────────────────────────────────────────────────────────
+@click.option(
+    "--from-burp",
+    "from_burp",
+    default=None,
+    type=click.Path(exists=True, dir_okay=False, readable=True),
+    metavar="FILE",
+    help=(
+        "Import and replay a request from a Burp Suite XML export\n"
+        "(Proxy -> HTTP history -> Save items). METHOD and URL become optional."
+    ),
+)
+@click.option(
+    "--from-har",
+    "from_har",
+    default=None,
+    type=click.Path(exists=True, dir_okay=False, readable=True),
+    metavar="FILE",
+    help="Import and replay a request from a HAR file (Burp/Caido/Hetty/Chrome DevTools).",
+)
+@click.option(
+    "--request-index",
+    "request_index",
+    type=int,
+    default=0,
+    show_default=True,
+    metavar="N",
+    help="Which request to use from a --from-burp / --from-har file (0-based).",
+)
+@click.option(
+    "--scheme",
+    type=click.Choice(["http", "https"], case_sensitive=False),
+    default="https",
+    show_default=True,
+    help="URL scheme used when reconstructing the URL of an imported request.",
+)
+@click.option(
+    "--export-sqlmap",
+    "export_sqlmap",
+    default=None,
+    type=click.Path(dir_okay=False, writable=True),
+    metavar="FILE",
+    help=(
+        "Write the request as a sqlmap '-r' request file and print the ready\n"
+        "sqlmap command. Composes with --from-burp / --from-har."
+    ),
+)
+# ── AI analysis ─────────────────────────────────────────────────────────────
+@click.option(
+    "--ai-analyze",
+    "ai_analyze",
+    is_flag=True,
+    default=False,
+    help=(
+        "Send the request/response to an LLM for a security analysis and stream\n"
+        "the model's thinking + answer live to the console."
+    ),
+)
+@click.option(
+    "--ai-provider",
+    "ai_provider",
+    default=None,
+    type=click.Choice(
+        ["anthropic", "openai", "bedrock", "gemini", "ollama"], case_sensitive=False
+    ),
+    help="LLM provider for --ai-analyze (or set APILEAK_AI_PROVIDER). 'ollama' runs locally.",
+)
+@click.option(
+    "--ai-model",
+    "ai_model",
+    default=None,
+    metavar="MODEL",
+    help="Model id for --ai-analyze (or set APILEAK_AI_MODEL). Defaults per provider.",
+)
 @click.pass_context
 def request_cmd(
     ctx,
-    method: str,
-    url: str,
+    method: str | None,
+    url: str | None,
     fields: tuple[str, ...],
     json_str: str | None,
     form_pairs: tuple[str, ...],
@@ -1130,11 +1423,30 @@ def request_cmd(
     plugin_name: str | None,
     plugin_params: str | None,
     payload_file: str | None,
+    from_burp: str | None,
+    from_har: str | None,
+    request_index: int,
+    scheme: str,
+    export_sqlmap: str | None,
+    ai_analyze: bool,
+    ai_provider: str | None,
+    ai_model: str | None,
 ) -> None:
     """Send a single HTTP request and display a coloured request/response dump.
 
     METHOD is the HTTP verb. URL is the full target URL.
     KEY=VALUE pairs build a JSON body (httpie-style).
+
+    \b
+    Import a request from Burp Suite / HAR, then replay (or export) it:
+      apileaks req --from-burp items.xml
+      apileaks req --from-har history.har --request-index 2 --scheme http
+      apileaks req --from-burp items.xml --export-sqlmap req.txt
+
+    \b
+    Export to sqlmap (-r request file + ready command):
+      apileaks req POST https://api.example.com/search --json '{"q":"x"}' \\
+        --export-sqlmap /tmp/req.txt
 
     \b
     Examples:
@@ -1164,6 +1476,43 @@ def request_cmd(
       apileaks req GET https://api.example.com/config
       apileaks req GET https://api.example.com/config --highlight flag --highlight admin_key
     """
+    # ── Import a request from Burp Suite / HAR (optional) ─────────────────
+    imported_headers: dict[str, str] = {}
+    if from_burp and from_har:
+        raise click.UsageError("Use only one of --from-burp or --from-har.")
+    if from_burp or from_har:
+        if any([json_str, fields, form_pairs, raw_body]):
+            raise click.UsageError(
+                "Body options (--json / --form / --raw / KEY=VALUE) cannot be combined "
+                "with --from-burp / --from-har; the body comes from the imported request."
+            )
+        imported = _load_imported_request(
+            from_har or from_burp, is_har=bool(from_har), index=request_index
+        )
+        method = imported.method
+        url = _reconstruct_url_from_import(imported, scheme)
+        if imported.raw_body:
+            raw_body = imported.raw_body
+        imported_headers = {
+            k: v
+            for k, v in imported.headers.items()
+            if k.lower() not in {"host", "content-length"}
+        }
+        if not quiet:
+            click.echo(
+                f"{_GRAY}[import] {method} {url}  "
+                f"({len(imported.headers)} headers, "
+                f"{'with body' if imported.raw_body else 'no body'}){_RESET}",
+                err=True,
+            )
+
+    # ── Require METHOD and URL (unless supplied by an import above) ───────
+    if not method or not url:
+        raise click.UsageError(
+            "Missing METHOD and/or URL. Provide them, or import a request with "
+            "--from-burp FILE / --from-har FILE."
+        )
+
     # ── Plugin validation ─────────────────────────────────────────────────
     if plugin_name and not plugin_params:
         raise click.UsageError(
@@ -1188,6 +1537,9 @@ def request_cmd(
     # ── Parse request components ──────────────────────────────────────────
     validate_header_options(raw_headers)
     extra_headers: dict[str, str] = parse_header_options(raw_headers)
+    # Imported headers form the base; explicit -H / --jwt override them.
+    if imported_headers:
+        extra_headers = {**imported_headers, **extra_headers}
     if jwt_token:
         extra_headers["Authorization"] = f"Bearer {jwt_token}"
 
@@ -1221,6 +1573,19 @@ def request_cmd(
 
     # ── Keyword highlighting set ──────────────────────────────────────────
     highlight_kws = DEFAULT_HIGHLIGHT_KEYWORDS | frozenset(w.lower() for w in extra_highlights)
+
+    # ── Export to sqlmap (optional) ───────────────────────────────────────
+    if export_sqlmap:
+        _write_sqlmap_request_file(
+            path=export_sqlmap,
+            method=method,
+            url=url,
+            headers=extra_headers,
+            json_body=json_body,
+            form_data=form_data,
+            raw_body=raw_body,
+        )
+        _print_sqlmap_command(export_sqlmap, quiet)
 
     # ── Execute main request ──────────────────────────────────────────────
     try:
@@ -1305,6 +1670,17 @@ def request_cmd(
     # ── Save session ──────────────────────────────────────────────────────
     if save_session:
         _save_to_session(result, save_session)
+
+    # ── AI analysis (optional) ────────────────────────────────────────────
+    if ai_analyze:
+        _run_ai_analysis(
+            result=result,
+            params=params,
+            provider_name=ai_provider,
+            model=ai_model,
+            timeout=timeout,
+            quiet=quiet,
+        )
 
     # ── Plugins ───────────────────────────────────────────────────────────
     if plugin_name and plugin_name.lower() == "sqlinjection":

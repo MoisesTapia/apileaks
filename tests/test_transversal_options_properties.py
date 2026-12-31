@@ -57,6 +57,7 @@ EXPECTED_PARAM_NAMES = [
     "ci_mode",
     "fail_on",
     "sarif",
+    "pdf",
     "baseline",
     "user_agent_random",
     "user_agent_custom",

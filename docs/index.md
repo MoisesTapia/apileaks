@@ -2,7 +2,7 @@
 title: APILeaks — Enterprise API Security Testing
 ---
 
-# APILeaks v2.1.1
+# APILeaks v2.2.0
 
 <div align="center">
   <img src="assets/logo.png" alt="APILeaks Logo" width="400" style="margin: 20px auto; display: block;"/>
@@ -177,10 +177,78 @@ Destructive tools (those that modify state) require a `ConfirmationToken` — th
 | `apileaks dir` | Directory/endpoint fuzzing |
 | `apileaks par` | Hidden parameter discovery |
 | `apileaks jwt <subcommand>` | JWT attack and utility toolkit |
+| `apileaks req` | Single HTTP request — import from Burp/HAR, export to sqlmap, AI analysis |
 | `apileaks mcp-server` | Start the MCP server (stdio or HTTP) |
 | `apileaks mcp-audit` | Audit a third-party MCP server for security issues |
 | `apileaks cloud-audit` | Cloud API gateway security audit |
 | `apileaks replay <report>` | Re-issue requests from a prior scan report |
+
+---
+
+## Request import/export & AI analysis (v2.2.0)
+
+`apileaks req` is the native single-request client. It interoperates with the rest
+of your toolchain: import a captured request, export it to sqlmap, or have an LLM
+analyze the request/response live.
+
+### Import a request from Burp Suite / HAR
+
+Replay a request captured in Burp Suite (Proxy → HTTP history → *Save items*) or any
+HAR export (Burp Logger, Caido, Hetty, Chrome DevTools). `METHOD` and `URL` become
+optional — they come from the imported request:
+
+```bash
+# Replay the request from a Burp Suite XML export
+apileaks req --from-burp items.xml
+
+# Pick a specific request from the file and force the scheme
+apileaks req --from-har history.har --request-index 2 --scheme http
+
+# Your own -H / --jwt override the imported headers
+apileaks req --from-burp items.xml -H "X-Trace: 1" --jwt "$TOKEN"
+```
+
+### Export a request to sqlmap
+
+Turn any request into a ready-to-run `sqlmap -r` file and print the command — it even
+composes with the Burp import so you can go Burp → sqlmap in one line:
+
+```bash
+# Build a sqlmap request file from an inline request
+apileaks req POST https://api.example.com/search --json '{"q":"x"}' \
+  --export-sqlmap /tmp/req.txt
+# [sqlmap] request saved -> /tmp/req.txt
+# [sqlmap] run: sqlmap -r /tmp/req.txt --batch --level=2 --risk=2
+
+# Burp -> sqlmap in a single command
+apileaks req --from-burp items.xml --scheme http --export-sqlmap /tmp/req.txt
+```
+
+### AI analysis with live "thinking" stream
+
+Send the request/response (credential headers auto-redacted) to an LLM for a security
+analysis and watch the model think live in the console. Providers: **Anthropic**,
+**OpenAI**, **Amazon Bedrock**, **Google Gemini**, and **Ollama** (local, private, no
+API key). Credentials come from environment variables, never from config.
+
+```bash
+# Local, private model via Ollama (no API key)
+apileaks req GET https://api.example.com/users/42 \
+  --ai-analyze --ai-provider ollama --ai-model llama3.2
+
+# Google Gemini (needs GEMINI_API_KEY)
+export GEMINI_API_KEY=...
+apileaks req GET https://api.example.com/users/42 --ai-analyze --ai-provider gemini
+```
+
+Install the optional extras as needed: `pip install 'apileaks[ai]'` (Anthropic/OpenAI),
+`pip install 'apileaks[gemini]'` (Gemini); Ollama needs no extra.
+
+### Professional PDF report
+
+```bash
+apileaks scan --target https://api.example.com --pdf      # needs: pip install 'apileaks[pdf]'
+```
 
 ---
 

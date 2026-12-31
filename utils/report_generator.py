@@ -1019,6 +1019,238 @@ For support and documentation: https://github.com/apileak/apileak
 
         return txt_content
 
+    def _extract_findings(self, results: Any) -> tuple[list[Any], dict[str, Any]]:
+        """Return (findings_list, owasp_coverage) from a results object.
+
+        Mirrors the extraction used by the JSON/TXT generators so every format
+        sees the same prioritized finding set.
+        """
+        owasp_coverage: dict[str, Any] = {"categories": {}, "coverage_percentage": 0}
+        if getattr(results, "findings_collector", None):
+            return (
+                results.findings_collector.get_prioritized_findings(),
+                results.findings_collector.get_owasp_coverage(),
+            )
+        if getattr(results, "findings", None):
+            return list(results.findings), owasp_coverage
+        return [], owasp_coverage
+
+    def generate_pdf_report(self, results: Any) -> bytes:
+        """Generate a professional, print-ready PDF report (returns raw bytes).
+
+        Requires the optional ``reportlab`` dependency (``pip install
+        'apileaks[pdf]'``). Layout: cover page with a risk banner, an executive
+        summary (severity breakdown + OWASP coverage), a findings overview table,
+        and a detailed section per finding (endpoint, evidence, recommendation).
+        """
+        from html import escape as _esc
+        from io import BytesIO
+
+        try:
+            from reportlab.lib import colors
+            from reportlab.lib.enums import TA_CENTER
+            from reportlab.lib.pagesizes import A4
+            from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+            from reportlab.lib.units import mm
+            from reportlab.platypus import (
+                HRFlowable,
+                PageBreak,
+                Paragraph,
+                SimpleDocTemplate,
+                Spacer,
+                Table,
+                TableStyle,
+            )
+        except ImportError as exc:  # pragma: no cover - exercised via a skip in tests
+            raise RuntimeError(
+                "PDF report generation requires 'reportlab'. "
+                "Install it with: pip install 'apileaks[pdf]'"
+            ) from exc
+
+        self.logger.info("Generating professional PDF report")
+
+        findings_list, owasp_coverage = self._extract_findings(results)
+        stats = results.statistics
+        risk = self._calculate_risk_assessment(stats)
+
+        sev_palette = {
+            "CRITICAL": colors.HexColor("#7f1d1d"),
+            "HIGH": colors.HexColor("#b91c1c"),
+            "MEDIUM": colors.HexColor("#b45309"),
+            "LOW": colors.HexColor("#1d4ed8"),
+            "INFO": colors.HexColor("#334155"),
+        }
+        brand = colors.HexColor("#0f172a")
+        accent = colors.HexColor("#2563eb")
+
+        styles = getSampleStyleSheet()
+        styles.add(ParagraphStyle("Cover", parent=styles["Title"], fontSize=26, leading=30,
+                                  textColor=brand, alignment=TA_CENTER, spaceAfter=6))
+        styles.add(ParagraphStyle("CoverSub", parent=styles["Normal"], fontSize=12,
+                                  textColor=colors.HexColor("#475569"), alignment=TA_CENTER))
+        styles.add(ParagraphStyle("H2", parent=styles["Heading2"], textColor=brand,
+                                  fontSize=15, spaceBefore=14, spaceAfter=6))
+        styles.add(ParagraphStyle("FindTitle", parent=styles["Heading3"], textColor=brand,
+                                  fontSize=12, spaceBefore=12, spaceAfter=2))
+        styles.add(ParagraphStyle("Body", parent=styles["Normal"], fontSize=9.5, leading=13))
+        styles.add(ParagraphStyle("Label", parent=styles["Normal"], fontSize=8,
+                                  textColor=colors.HexColor("#64748b")))
+
+        def _p(text: str, style: str = "Body") -> Paragraph:
+            return Paragraph(_esc(str(text)) if text is not None else "", styles[style])
+
+        story: list[Any] = []
+
+        # ── Cover ─────────────────────────────────────────────────────────
+        story.append(Spacer(1, 55 * mm))
+        story.append(Paragraph("APILeaks", styles["Cover"]))
+        story.append(Paragraph("API Security Assessment Report", styles["CoverSub"]))
+        story.append(Spacer(1, 10 * mm))
+        risk_color = {
+            "CRITICAL": sev_palette["CRITICAL"], "HIGH": sev_palette["HIGH"],
+            "MEDIUM": sev_palette["MEDIUM"], "LOW": sev_palette["LOW"],
+            "MINIMAL": sev_palette["INFO"], "INFO": sev_palette["INFO"],
+        }.get(str(risk).upper(), accent)
+        banner = Table([[Paragraph(f"<b>Overall risk: {_esc(str(risk)).upper()}</b>",
+                                   ParagraphStyle("rb", parent=styles["Normal"], fontSize=13,
+                                                  textColor=colors.white, alignment=TA_CENTER))]],
+                       colWidths=[120 * mm])
+        banner.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), risk_color),
+            ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ]))
+        story.append(banner)
+        story.append(Spacer(1, 12 * mm))
+        meta_rows = [
+            ["Target", str(getattr(results, "target_url", "-"))],
+            ["Scan ID", str(getattr(results, "scan_id", "-"))],
+            ["Generated", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+            ["Total findings", str(stats.findings_count)],
+        ]
+        meta = Table([[_p(k, "Label"), _p(v)] for k, v in meta_rows], colWidths=[40 * mm, 100 * mm])
+        meta.setStyle(TableStyle([
+            ("LINEBELOW", (0, 0), (-1, -1), 0.3, colors.HexColor("#e2e8f0")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]))
+        tbl_wrap = Table([[meta]], colWidths=[140 * mm])
+        tbl_wrap.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER")]))
+        story.append(tbl_wrap)
+        story.append(PageBreak())
+
+        # ── Executive summary ─────────────────────────────────────────────
+        story.append(Paragraph("Executive Summary", styles["H2"]))
+        story.append(HRFlowable(width="100%", thickness=1, color=accent, spaceAfter=8))
+        sev_data = [["Severity", "Count"]]
+        for label, value in (
+            ("Critical", stats.critical_findings), ("High", stats.high_findings),
+            ("Medium", stats.medium_findings), ("Low", stats.low_findings),
+            ("Info", stats.info_findings),
+        ):
+            sev_data.append([label, str(value)])
+        sev_table = Table(sev_data, colWidths=[60 * mm, 30 * mm])
+        sev_style = [
+            ("BACKGROUND", (0, 0), (-1, 0), brand),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTSIZE", (0, 0), (-1, -1), 9.5),
+            ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#e2e8f0")),
+            ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]
+        for i, (label, _k) in enumerate(
+            [("CRITICAL", 0), ("HIGH", 0), ("MEDIUM", 0), ("LOW", 0), ("INFO", 0)], start=1
+        ):
+            sev_style.append(("TEXTCOLOR", (0, i), (0, i), sev_palette[label]))
+        sev_table.setStyle(TableStyle(sev_style))
+        story.append(sev_table)
+        story.append(Spacer(1, 6 * mm))
+        cov_pct = owasp_coverage.get("coverage_percentage", 0)
+        story.append(_p(
+            f"OWASP API Security Top 10 coverage: <b>{cov_pct}%</b>. "
+            f"Total requests issued: <b>{getattr(stats, 'total_requests', 0):,}</b>. "
+            f"Endpoints discovered: <b>{getattr(stats, 'endpoints_discovered', 0)}</b>."
+        ))
+        recs = self._generate_summary_recommendations(findings_list)
+        if recs:
+            story.append(Spacer(1, 4 * mm))
+            story.append(Paragraph("Priority recommendations", styles["FindTitle"]))
+            for rec in list(recs)[:5]:
+                story.append(_p(f"• {rec}"))
+
+        # ── Findings overview table ───────────────────────────────────────
+        story.append(Paragraph("Findings Overview", styles["H2"]))
+        story.append(HRFlowable(width="100%", thickness=1, color=accent, spaceAfter=8))
+        if not findings_list:
+            story.append(_p("No findings were reported for this scan."))
+        else:
+            header = ["#", "Severity", "OWASP", "Method", "Endpoint"]
+            rows = [header]
+            for idx, f in enumerate(findings_list, start=1):
+                rows.append([
+                    str(idx), f.severity.value.upper(),
+                    str(f.owasp_category or "-"), str(f.method),
+                    Paragraph(_esc(str(f.endpoint)), styles["Body"]),
+                ])
+            ov = Table(rows, colWidths=[10 * mm, 22 * mm, 20 * mm, 18 * mm, 100 * mm], repeatRows=1)
+            ov_style = [
+                ("BACKGROUND", (0, 0), (-1, 0), brand),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#e2e8f0")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+            ]
+            for i, f in enumerate(findings_list, start=1):
+                ov_style.append(
+                    ("TEXTCOLOR", (1, i), (1, i), sev_palette.get(f.severity.value.upper(), brand))
+                )
+            ov.setStyle(TableStyle(ov_style))
+            story.append(ov)
+
+            # ── Detailed findings ─────────────────────────────────────────
+            story.append(PageBreak())
+            story.append(Paragraph("Detailed Findings", styles["H2"]))
+            story.append(HRFlowable(width="100%", thickness=1, color=accent, spaceAfter=4))
+            for idx, f in enumerate(findings_list, start=1):
+                sev = f.severity.value.upper()
+                story.append(Paragraph(
+                    f"{idx}. [{_esc(sev)}] {_esc(str(f.category))}", styles["FindTitle"]
+                ))
+                story.append(_p(
+                    f"<b>OWASP:</b> {_esc(str(f.owasp_category or '-'))}  "
+                    f"<b>Method:</b> {_esc(str(f.method))}  "
+                    f"<b>Status:</b> {_esc(str(getattr(f, 'status_code', '-')))}"
+                ))
+                story.append(_p(f"<b>Endpoint:</b> {_esc(str(f.endpoint))}"))
+                if getattr(f, "payload", None):
+                    story.append(_p(f"<b>Payload:</b> {_esc(str(f.payload))}"))
+                if f.evidence:
+                    story.append(_p(f"<b>Evidence:</b> {_esc(str(f.evidence))[:1500]}"))
+                if f.recommendation:
+                    story.append(_p(f"<b>Recommendation:</b> {_esc(str(f.recommendation))[:1500]}"))
+                story.append(HRFlowable(width="100%", thickness=0.3,
+                                        color=colors.HexColor("#e2e8f0"), spaceBefore=6, spaceAfter=2))
+
+        def _decorate(canvas, doc_):  # page header/footer with page numbers
+            canvas.saveState()
+            canvas.setFont("Helvetica", 7.5)
+            canvas.setFillColor(colors.HexColor("#94a3b8"))
+            canvas.drawString(18 * mm, 10 * mm, "APILeaks — Confidential")
+            canvas.drawRightString(
+                A4[0] - 18 * mm, 10 * mm, f"Page {doc_.page}"
+            )
+            canvas.restoreState()
+
+        buf = BytesIO()
+        doc = SimpleDocTemplate(
+            buf, pagesize=A4,
+            leftMargin=18 * mm, rightMargin=18 * mm, topMargin=18 * mm, bottomMargin=18 * mm,
+            title="APILeaks API Security Assessment", author="APILeaks",
+        )
+        doc.build(story, onFirstPage=_decorate, onLaterPages=_decorate)
+        return buf.getvalue()
+
     def save_reports(
         self,
         results: Any,
@@ -1087,6 +1319,11 @@ For support and documentation: https://github.com/apileak/apileak
                 "description": "SARIF 2.1.0 report for code scanning / CI integration",
                 "mime_type": "application/sarif+json",
             },
+            "pdf": {
+                "generator": self.generate_pdf_report,
+                "description": "Professional print-ready PDF report",
+                "mime_type": "application/pdf",
+            },
         }
 
         # Honor configured formats when provided. When `formats` is None,
@@ -1133,8 +1370,13 @@ For support and documentation: https://github.com/apileak/apileak
                 content = format_info["generator"](results)
                 format_duration = (datetime.now() - format_start).total_seconds()
 
+                # Binary formats (e.g. PDF) return bytes and are written in
+                # binary mode; text formats return str and are validated/written
+                # as UTF-8 text.
+                is_binary = isinstance(content, bytes | bytearray)
+
                 # Validate content
-                if not content or len(content.strip()) == 0:
+                if not content or (not is_binary and len(content.strip()) == 0):
                     self.logger.warning("Empty content generated", format=format_name)
                     continue
 
@@ -1146,10 +1388,15 @@ For support and documentation: https://github.com/apileak/apileak
 
                 filepath = output_path / filename
 
-                # Write file with proper encoding
-                encoding = "utf-8"
-                with open(filepath, "w", encoding=encoding, newline="") as f:
-                    f.write(content)
+                # Write file with the appropriate mode/encoding
+                if is_binary:
+                    encoding = "binary"
+                    with open(filepath, "wb") as fbin:
+                        fbin.write(content)
+                else:
+                    encoding = "utf-8"
+                    with open(filepath, "w", encoding=encoding, newline="") as f:
+                        f.write(content)
 
                 # Verify file was written correctly
                 file_size = filepath.stat().st_size

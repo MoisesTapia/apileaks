@@ -136,7 +136,7 @@ class TestBuildLLMProviderNone:
 
 
 class TestBuildLLMProviderUnknown:
-    @pytest.mark.parametrize("bad_provider", ["gpt4all", "cohere", "ollama", "", "NONE"])
+    @pytest.mark.parametrize("bad_provider", ["gpt4all", "cohere", "mistral", "", "NONE"])
     def test_raises_value_error_for_unknown_provider(self, bad_provider: str):
         config = AIConfig(provider=bad_provider)
         with pytest.raises(ValueError, match="Unknown LLM provider"):

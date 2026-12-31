@@ -144,7 +144,7 @@ def _resolve_global_log_level(debug: bool, verbose: int, quiet: bool) -> str | N
 )
 @click.pass_context
 def cli(ctx, no_banner, verbose, debug, quiet):
-    """APILeaks v2.1.1 — Enterprise API Security Testing Tool
+    """APILeaks v2.2.0 — Enterprise API Security Testing Tool
 
     \b
     Full OWASP API Security Top 10 2023 coverage, JWT attack suite,
@@ -209,6 +209,10 @@ def cli(ctx, no_banner, verbose, debug, quiet):
       apileaks req POST URL key=value             httpie-style key=value body
       apileaks req PATCH URL --proxy http://127.0.0.1:8080  Through Burp/Caido/Hetty
       apileaks req GET  URL --scan-response       Scan response for leaked secrets
+      apileaks req --from-burp items.xml          Import & replay a Burp Suite request
+      apileaks req --from-har history.har         Import & replay a request from a HAR
+      apileaks req POST URL --json '{}' --export-sqlmap req.txt   Export to sqlmap (-r)
+      apileaks req GET  URL --ai-analyze --ai-provider ollama     Live AI security analysis
       apileaks req GET  URL --quiet | jq .token   Pipe response body
       apileaks req --help                         Full option reference
 

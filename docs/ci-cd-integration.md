@@ -674,7 +674,7 @@ export APILEAK_VERIFY_SSL="true"
 
 # Advanced configuration
 export APILEAK_MAX_DEPTH="3"
-export APILEAK_USER_AGENT="APILeaks-CI/2.1.1"
+export APILEAK_USER_AGENT="APILeaks-CI/2.2.0"
 ```
 
 ### Per-Environment Variables

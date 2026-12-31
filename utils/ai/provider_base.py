@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -144,10 +144,98 @@ class AIConfig:
             giving up on an AI function (Requirement 10.3).
     """
 
-    provider: str | None = None  # "anthropic" | "openai" | "bedrock" | None
+    provider: str | None = None  # "anthropic" | "openai" | "bedrock" | "gemini" | "ollama" | None
     model: str | None = None
     timeout_seconds: float = 30.0
     max_retries: int = 3
+
+
+# ---------------------------------------------------------------------------
+# Streaming primitives
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class StreamEvent:
+    """A single event in a streamed model response.
+
+    Attributes:
+        kind: ``"thinking"`` for reasoning/chain-of-thought text (shown dimmed
+            in the console) or ``"answer"`` for the model's actual response.
+        text: The incremental text for this event.
+    """
+
+    kind: str  # "thinking" | "answer"
+    text: str
+
+
+class ThinkStreamParser:
+    """Split a stream of raw text chunks into thinking vs answer events.
+
+    Reasoning models (e.g. Ollama ``deepseek-r1``, some Anthropic/Gemini thinking
+    variants) wrap their chain-of-thought in ``<think>...</think>`` tags. This
+    stateful parser handles tags split across chunk boundaries and classifies
+    text accordingly so the console renderer can dim the "thinking" portion.
+    """
+
+    _OPEN = "<think>"
+    _CLOSE = "</think>"
+
+    def __init__(self) -> None:
+        self._in_think = False
+        self._buf = ""
+
+    @staticmethod
+    def _emit_keeping_tag_tail(buf: str, tag: str) -> tuple[str, str]:
+        """Return (emittable, leftover) keeping a trailing partial-``tag`` prefix.
+
+        Prevents emitting text that might be the start of ``tag`` spanning the
+        next chunk (e.g. a trailing ``"<thi"``).
+        """
+        for keep in range(len(tag) - 1, 0, -1):
+            if buf.endswith(tag[:keep]):
+                return buf[:-keep], buf[-keep:]
+        return buf, ""
+
+    def feed(self, text: str) -> list[StreamEvent]:
+        """Feed a raw text chunk; return the classified events it produced."""
+        events: list[StreamEvent] = []
+        self._buf += text
+        while True:
+            if not self._in_think:
+                idx = self._buf.find(self._OPEN)
+                if idx == -1:
+                    emit, self._buf = self._emit_keeping_tag_tail(self._buf, self._OPEN)
+                    if emit:
+                        events.append(StreamEvent("answer", emit))
+                    break
+                before = self._buf[:idx]
+                if before:
+                    events.append(StreamEvent("answer", before))
+                self._buf = self._buf[idx + len(self._OPEN):]
+                self._in_think = True
+            else:
+                idx = self._buf.find(self._CLOSE)
+                if idx == -1:
+                    emit, self._buf = self._emit_keeping_tag_tail(self._buf, self._CLOSE)
+                    if emit:
+                        events.append(StreamEvent("thinking", emit))
+                    break
+                thought = self._buf[:idx]
+                if thought:
+                    events.append(StreamEvent("thinking", thought))
+                self._buf = self._buf[idx + len(self._CLOSE):]
+                self._in_think = False
+        return events
+
+    def flush(self) -> list[StreamEvent]:
+        """Emit any buffered remainder at end of stream."""
+        if not self._buf:
+            return []
+        kind = "thinking" if self._in_think else "answer"
+        event = StreamEvent(kind, self._buf)
+        self._buf = ""
+        return [event]
 
 
 # ---------------------------------------------------------------------------
@@ -201,6 +289,45 @@ class LLMProvider(ABC):
     def provider_name(self) -> str:
         """Human-readable provider name, e.g. ``"anthropic"``."""
         return type(self).__name__
+
+    async def _raw_stream(
+        self,
+        prompt: str,
+        *,
+        max_tokens: int,
+        timeout: float,
+    ) -> AsyncIterator[str]:
+        """Yield raw text chunks as the provider generates them.
+
+        Default (non-streaming) implementation: fall back to :meth:`complete`
+        and yield the whole result as a single chunk. Providers that support
+        token streaming override this to yield incremental chunks.
+        """
+        yield await self.complete(prompt, max_tokens=max_tokens, timeout=timeout)
+
+    async def stream_complete(
+        self,
+        prompt: str,
+        *,
+        max_tokens: int,
+        timeout: float,
+    ) -> AsyncIterator[StreamEvent]:
+        """Stream the completion as classified :class:`StreamEvent` objects.
+
+        Wraps :meth:`_raw_stream` through :class:`ThinkStreamParser` so that any
+        ``<think>...</think>`` reasoning is surfaced as ``"thinking"`` events and
+        the rest as ``"answer"`` events — uniformly across every provider.
+
+        Callers MUST redact secrets from *prompt* before calling (Requirement 5.5).
+        """
+        parser = ThinkStreamParser()
+        async for chunk in self._raw_stream(prompt, max_tokens=max_tokens, timeout=timeout):
+            if not chunk:
+                continue
+            for event in parser.feed(chunk):
+                yield event
+        for event in parser.flush():
+            yield event
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"{type(self).__name__}()"
@@ -258,7 +385,17 @@ def build_llm_provider(config: AIConfig) -> LLMProvider | None:
 
         return BedrockProvider(config)
 
-    supported = ("anthropic", "openai", "bedrock")
+    if provider_key == "gemini":
+        from utils.ai.gemini_provider import GeminiProvider  # noqa: PLC0415
+
+        return GeminiProvider(config)
+
+    if provider_key == "ollama":
+        from utils.ai.ollama_provider import OllamaProvider  # noqa: PLC0415
+
+        return OllamaProvider(config)
+
+    supported = ("anthropic", "openai", "bedrock", "gemini", "ollama")
     raise ValueError(
         f"Unknown LLM provider {config.provider!r}. Supported values: {', '.join(supported)}"
     )

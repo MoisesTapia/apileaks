@@ -11,7 +11,7 @@ APILeaks Core Module
 Enterprise-grade API fuzzing and OWASP testing engine
 """
 
-__version__ = "2.1.1"
+__version__ = "2.2.0"
 __author__ = "APILeaks Team"
 __license__ = "Apache-2.0"
 __copyright__ = "Copyright 2024-2026 Moises Tapia"

@@ -501,7 +501,7 @@ def expensive_computation(input_data):
 # Follow semantic versioning (MAJOR.MINOR.PATCH)
 
 # Create release branch
-git checkout -b release/v2.1.1
+git checkout -b release/v2.2.0
 
 # Update CHANGELOG.md
 # Update documentation

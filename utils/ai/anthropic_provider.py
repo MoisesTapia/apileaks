@@ -239,5 +239,27 @@ class AnthropicProvider(LLMProvider):
             max_retries=self._config.max_retries,
         )
 
+    async def _raw_stream(self, prompt, *, max_tokens, timeout):
+        """Stream completion chunks from the Anthropic Messages API."""
+        client = self._get_client()
+        with translate_sdk_errors(
+            provider="Anthropic",
+            api_key_env=_API_KEY_ENV_VAR,
+            timeout=timeout,
+            rate_limit_error=_AnthropicRateLimitError,
+            timeout_error=_AnthropicTimeoutError,
+            connection_error=_AnthropicConnectionError,
+            auth_error=_AnthropicAuthError,
+            api_error=_anthropic_sdk.APIError,  # type: ignore[union-attr]
+        ):
+            async with client.messages.stream(
+                model=self._model,
+                max_tokens=max_tokens,
+                messages=[{"role": "user", "content": prompt}],
+            ) as stream:
+                async for text in stream.text_stream:
+                    if text:
+                        yield text
+
     def __repr__(self) -> str:
         return f"AnthropicProvider(model={self._model!r})"

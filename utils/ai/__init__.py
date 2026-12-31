@@ -32,6 +32,8 @@ from utils.ai.provider_base import (
     LLMProviderUnavailableError,
     LLMRateLimitError,
     LLMResponseParseError,
+    StreamEvent,
+    ThinkStreamParser,
     build_llm_provider,
 )
 from utils.ai.retry import retry_with_backoff
@@ -44,6 +46,8 @@ __all__ = [
     "LLMProviderUnavailableError",
     "LLMRateLimitError",
     "LLMResponseParseError",
+    "StreamEvent",
+    "ThinkStreamParser",
     "build_llm_provider",
     "retry_with_backoff",
     "FindingTriageAssistant",
@@ -54,6 +58,8 @@ __all__ = [
     "AnthropicProvider",
     "OpenAIProvider",
     "BedrockProvider",
+    "GeminiProvider",
+    "OllamaProvider",
 ]
 
 
@@ -72,4 +78,12 @@ def __getattr__(name: str) -> object:
         from utils.ai.bedrock_provider import BedrockProvider
 
         return BedrockProvider
+    if name == "GeminiProvider":
+        from utils.ai.gemini_provider import GeminiProvider
+
+        return GeminiProvider
+    if name == "OllamaProvider":
+        from utils.ai.ollama_provider import OllamaProvider
+
+        return OllamaProvider
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

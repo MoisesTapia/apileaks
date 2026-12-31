@@ -237,5 +237,33 @@ class OpenAIProvider(LLMProvider):
             max_retries=self._config.max_retries,
         )
 
+    async def _raw_stream(self, prompt, *, max_tokens, timeout):
+        """Stream completion chunks from the OpenAI Chat Completions API."""
+        client = self._get_client()
+        with translate_sdk_errors(
+            provider="OpenAI",
+            api_key_env=_API_KEY_ENV_VAR,
+            timeout=timeout,
+            rate_limit_error=_OpenAIRateLimitError,
+            timeout_error=_OpenAITimeoutError,
+            connection_error=_OpenAIConnectionError,
+            auth_error=_OpenAIAuthError,
+            api_error=_openai_sdk.APIError,  # type: ignore[union-attr]
+        ):
+            stream = await client.chat.completions.create(
+                model=self._model,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=max_tokens,
+                stream=True,
+            )
+            async for chunk in stream:
+                choices = getattr(chunk, "choices", None)
+                if not choices:
+                    continue
+                delta = getattr(choices[0], "delta", None)
+                content = getattr(delta, "content", None) if delta else None
+                if content:
+                    yield content
+
     def __repr__(self) -> str:
         return f"OpenAIProvider(model={self._model!r})"

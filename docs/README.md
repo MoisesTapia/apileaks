@@ -39,7 +39,7 @@ Welcome to the APILeaks documentation! This directory contains comprehensive doc
 - **[HTTP Parameter Pollution](owasp/parameter-pollution.md)** - Discovered-endpoint and Burp/Caido capture-replay duplicate-parameter testing (beyond the Top 10)
 - **[Spec-Driven Testing](owasp/spec-driven-testing.md)** - OpenAPI/Swagger contract-enforcement audit (beyond the Top 10)
 
-### MCP Server — AI Integration (v2.1.1)
+### MCP Server — AI Integration (v2.2.0)
 - **[MCP Server Guide](mcp-server.md)** - Complete guide: install, connect Claude/Kiro, run scans via AI
 - **[Docker Deployment](mcp-docker.md)** - Run the MCP server in Docker and docker-compose
 - **[AI Providers](mcp-ai-providers.md)** - Configure Anthropic, OpenAI, or Amazon Bedrock for AI triage

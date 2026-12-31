@@ -1,7 +1,7 @@
 <div align="center">
   <img src="images/apileaks_logo.png" alt="APILeaks Logo" width="420"/>
 
-  <h1>APILeaks v2.1.1</h1>
+  <h1>APILeaks v2.2.0</h1>
 
   <p><strong>Enterprise API security testing — full OWASP API Security Top 10 (2023) coverage,
   a JWT attack suite, cloud gateway auditing, and an MCP server that lets AI agents run scans
@@ -41,7 +41,7 @@ apileaks --help                                  # all commands
 | `apileaks owasp <module>` | Run a single OWASP module in isolation |
 | `apileaks dir` / `par` / `brute` | Endpoint fuzzing / parameter discovery / API-spec brute-force |
 | `apileaks jwt <subcommand>` | JWT attack & utility toolkit (17 subcommands) |
-| `apileaks req` | Send a single HTTP request (coloured dump, proxy, secret scan) |
+| `apileaks req` | Single HTTP request — coloured dump, proxy, secret scan, **Burp/HAR import, sqlmap export, AI analysis** |
 | `apileaks cloud-audit` | Cloud API gateway audit (AWS / GCP / Azure) |
 | `apileaks mcp-server` / `mcp-audit` | Run the MCP server / audit a third-party MCP server |
 | `apileaks replay` / `wordlist` / `version` | Replay a scan / manage wordlists / check for updates |
@@ -59,7 +59,11 @@ Full command reference: [CLI Reference](https://moisestapia.github.io/apileaks/c
   OWASP MCP Top 10 controls. See the [MCP Server Guide](https://moisestapia.github.io/apileaks/mcp-server/).
 - **AI-assisted triage/dedup** (`apileaks[ai]`) — `--ai-triage` / `--ai-dedup` via Anthropic, OpenAI, or
   Bedrock; degrades gracefully when unavailable. See [AI Providers](https://moisestapia.github.io/apileaks/mcp-ai-providers/).
+- **Request import/export & AI analysis** (v2.2.0) — `req --from-burp` / `--from-har` replay captured
+  requests, `req --export-sqlmap` hands a request off to sqlmap, and `req --ai-analyze` streams a live LLM
+  security analysis (Anthropic, OpenAI, Bedrock, **Gemini**, and local **Ollama**).
 - **Cloud gateway audit** — AWS API Gateway, GCP API Gateway, Azure API Management (read-only).
+- **Reporting** — JSON / HTML / TXT / SARIF and a **professional PDF** report (`scan --pdf`, `apileaks[pdf]`).
 - **CI/CD-ready** — `--ci-mode --fail-on high --sarif` for code-scanning gates.
 
 ## MCP server (AI agents) in 30 seconds
@@ -93,7 +97,9 @@ proxy, and CI/CD details.
 | Extra | Use for |
 |-------|---------|
 | `apileaks[mcp]` | `mcp-server`, `mcp-audit` |
-| `apileaks[ai]` (`+aws` for Bedrock) | `--ai-triage`, `--ai-dedup` |
+| `apileaks[ai]` (`+aws` for Bedrock) | `--ai-triage`, `--ai-dedup`, `req --ai-analyze` (Anthropic/OpenAI) |
+| `apileaks[gemini]` | `req --ai-analyze --ai-provider gemini` (Ollama needs no extra) |
+| `apileaks[pdf]` | `scan --pdf` professional PDF report |
 | `apileaks[gcp]` / `apileaks[azure]` | GCP / Azure cloud audit |
 | `apileaks[dev]` | development (pytest, hypothesis, ruff, mypy) |
 

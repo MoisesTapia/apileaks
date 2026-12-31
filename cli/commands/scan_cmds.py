@@ -137,6 +137,11 @@ def _apply_transversal_overrides(cfg, opts, parsed_auth_contexts):
         if "sarif" not in cfg.reporting.formats:
             cfg.reporting.formats.append("sarif")
 
+    # --- PDF report format ---
+    if opts.get("pdf") and hasattr(cfg, "reporting"):
+        if "pdf" not in cfg.reporting.formats:
+            cfg.reporting.formats.append("pdf")
+
     # --- HTTP request-log hide filter (--hide-status / --hide-errors) ---
     # Suppresses matching status codes from the colored HTTP request log without
     # affecting findings. --hide-errors is a shortcut for 4xx+5xx. Both merge

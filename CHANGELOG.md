@@ -4,6 +4,38 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] — 2026-09-30
+
+### Added
+- **Export a request to sqlmap.** `apileaks req --export-sqlmap FILE` writes the
+  request as a raw `sqlmap -r` request file (correct CRLF, Host/Content-Type/
+  Content-Length) and prints the ready command
+  (`sqlmap -r FILE --batch --level=2 --risk=2`).
+- **Import a request from Burp Suite / HAR.** `apileaks req --from-burp FILE` and
+  `--from-har FILE` replay a captured request (Burp Proxy XML export, or a HAR from
+  Burp Logger / Caido / Hetty / Chrome DevTools). `METHOD`/`URL` become optional and
+  are taken from the imported request; `--request-index N` and `--scheme http|https`
+  tune the import; explicit `-H`/`--jwt` override imported headers. Composes with
+  `--export-sqlmap` (Burp → sqlmap in one command).
+- **AI analysis of a request/response with live streaming.** `apileaks req
+  --ai-analyze` sends the request and response (credential headers redacted) to an LLM
+  for a security analysis and streams the model's thinking and answer to the console
+  in real time. Reasoning models that emit `<think>…</think>` have their thinking
+  surfaced (dimmed) separately from the answer.
+- **Two new LLM providers:** **Google Gemini** (`[gemini]` extra, `GEMINI_API_KEY`) and
+  **Ollama** (local/offline, no SDK and no API key — uses the built-in HTTP client).
+  Token streaming was also added to the OpenAI and Anthropic providers.
+- **Professional PDF report.** `apileaks scan --pdf` produces a print-ready PDF (cover
+  with risk banner, executive summary, findings overview table, and detailed per-finding
+  sections). Requires the `[pdf]` extra (reportlab).
+
+### Changed
+- New optional dependency groups: `[pdf]` (reportlab) and `[gemini]` (google-genai).
+  The `report` format map now supports binary outputs (PDF) alongside the text formats.
+
+All existing CLI contracts are unchanged. Gate: ruff + mypy clean, full test suite
+passing (5700+ tests), ~96% coverage.
+
 ## [2.1.1] — 2026-09-30
 
 ### Added
