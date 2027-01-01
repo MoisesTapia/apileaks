@@ -1,7 +1,7 @@
 <div align="center">
   <img src="images/apileaks_logo.png" alt="APILeaks Logo" width="420"/>
 
-  <h1>APILeaks v2.2.0</h1>
+  <h1>APILeaks v2.3.0</h1>
 
   <p><strong>Enterprise API security testing — full OWASP API Security Top 10 (2023) coverage,
   a JWT attack suite, cloud gateway auditing, and an MCP server that lets AI agents run scans
@@ -59,6 +59,9 @@ Full command reference: [CLI Reference](https://moisestapia.github.io/apileaks/c
   OWASP MCP Top 10 controls. See the [MCP Server Guide](https://moisestapia.github.io/apileaks/mcp-server/).
 - **AI-assisted triage/dedup** (`apileaks[ai]`) — `--ai-triage` / `--ai-dedup` via Anthropic, OpenAI, or
   Bedrock; degrades gracefully when unavailable. See [AI Providers](https://moisestapia.github.io/apileaks/mcp-ai-providers/).
+- **OAST confirmed blind SSRF** (v2.3.0) — `owasp ssrf --oast` registers an Interactsh collaborator, injects
+  a unique subdomain per injection point, and reports `SSRF_BLIND_CONFIRMED` on real out-of-band DNS/HTTP
+  callbacks. Public `oast.pro` by default; self-hosted via `--oast-server`. See the [SSRF guide](https://moisestapia.github.io/apileaks/owasp/ssrf-testing/).
 - **Request import/export & AI analysis** (v2.2.0) — `req --from-burp` / `--from-har` replay captured
   requests, `req --export-sqlmap` hands a request off to sqlmap, and `req --ai-analyze` streams a live LLM
   security analysis (Anthropic, OpenAI, Bedrock, **Gemini**, and local **Ollama**).

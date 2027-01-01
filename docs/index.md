@@ -2,7 +2,7 @@
 title: APILeaks — Enterprise API Security Testing
 ---
 
-# APILeaks v2.2.0
+# APILeaks v2.3.0
 
 <div align="center">
   <img src="assets/logo.png" alt="APILeaks Logo" width="400" style="margin: 20px auto; display: block;"/>
@@ -182,6 +182,26 @@ Destructive tools (those that modify state) require a `ConfirmationToken` — th
 | `apileaks mcp-audit` | Audit a third-party MCP server for security issues |
 | `apileaks cloud-audit` | Cloud API gateway security audit |
 | `apileaks replay <report>` | Re-issue requests from a prior scan report |
+
+---
+
+## OAST — confirmed blind SSRF (v2.3.0)
+
+`owasp ssrf --oast` turns blind-SSRF *guessing* into *confirmation*. It registers an
+[Interactsh](https://github.com/projectdiscovery/interactsh) collaborator, injects a unique
+subdomain into every SSRF injection point, and polls for real out-of-band DNS/HTTP callbacks —
+reporting `SSRF_BLIND_CONFIRMED` (Critical) correlated to the exact parameter that triggered it.
+
+```bash
+# Zero-setup: public collaborator (oast.pro)
+apileaks owasp ssrf --target https://api.example.com --oast
+
+# Self-hosted Interactsh server (private engagements)
+apileaks owasp ssrf --target https://api.example.com \
+  --oast --oast-server oast.mycorp.internal --oast-token "$INTERACTSH_TOKEN"
+```
+
+See the [SSRF guide](owasp/ssrf-testing.md#automatic-oast-confirmation---oast) for the full flow.
 
 ---
 
