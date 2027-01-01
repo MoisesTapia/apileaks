@@ -201,7 +201,7 @@ apileaks owasp ssrf --target https://api.example.com \
   --oast --oast-server oast.mycorp.internal --oast-token "$INTERACTSH_TOKEN"
 ```
 
-See the [SSRF guide](owasp/ssrf-testing.md#automatic-oast-confirmation---oast) for the full flow.
+See the [SSRF guide](owasp/ssrf-testing.md#automatic-oast-confirmation-oast) for the full flow.
 
 ---
 

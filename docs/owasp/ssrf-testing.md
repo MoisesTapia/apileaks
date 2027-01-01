@@ -14,7 +14,7 @@ The module runs in isolation as `apileaks owasp ssrf --target URL` (the recommen
   - [Enable the module (`--modules ssrf`)](#enable-the-module---modules-ssrf)
   - [Safe Mode (`--safe-mode`)](#safe-mode---safe-mode)
   - [OOB callback URL (`--ssrf-callback-url`)](#oob-callback-url---ssrf-callback-url)
-  - [Automatic OAST confirmation (`--oast`)](#automatic-oast-confirmation---oast)
+  - [Automatic OAST confirmation (`--oast`)](#automatic-oast-confirmation-oast)
   - [Additional internal targets (`--ssrf-internal-targets`)](#additional-internal-targets---ssrf-internal-targets)
   - [Additional URL schemes (`--ssrf-schemes`)](#additional-url-schemes---ssrf-schemes)
   - [Port scanning (`--ssrf-scan-ports`)](#port-scanning---ssrf-scan-ports)
