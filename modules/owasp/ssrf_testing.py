@@ -585,7 +585,14 @@ class SSRFTestingModule(OWASPModule):
         for header in SSRF_PRONE_HEADERS:
             await _inject("header", header)
         if method.upper() in {"POST", "PUT", "PATCH"} and not self.config.safe_mode:
-            for field_name in JSON_BODY_FIELDS:
+            # Built-in body fields plus any operator-supplied --ssrf-body-field
+            # names (deduplicated, order preserved) so blind endpoints whose
+            # field is non-standard (e.g. callback_url, page_url) are reachable.
+            body_fields = list(JSON_BODY_FIELDS)
+            for extra in getattr(self.config, "extra_body_fields", []) or []:
+                if extra not in body_fields:
+                    body_fields.append(extra)
+            for field_name in body_fields:
                 await _inject("body", field_name)
 
     async def _test_endpoint(

@@ -42,10 +42,10 @@ def _server_encrypt_poll(public_key, interactions: list[dict]) -> dict:
     data = []
     for interaction in interactions:
         plaintext = json.dumps(interaction).encode("utf-8")
-        iv = os.urandom(16)
-        encryptor = Cipher(algorithms.AES(aes_key), modes.CFB(iv)).encryptor()
+        nonce = os.urandom(16)
+        encryptor = Cipher(algorithms.AES(aes_key), modes.CTR(nonce)).encryptor()
         ciphertext = encryptor.update(plaintext) + encryptor.finalize()
-        data.append(base64.b64encode(iv + ciphertext).decode("ascii"))
+        data.append(base64.b64encode(nonce + ciphertext).decode("ascii"))
     encrypted_key = public_key.encrypt(
         aes_key,
         padding.OAEP(

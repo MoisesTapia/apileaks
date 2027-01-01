@@ -19,8 +19,8 @@ Implements the client half of the Interactsh protocol
    domain. Each subdomain is remembered together with an opaque caller tag.
 3. **poll** — GET ``/poll``; the server returns interactions AES-encrypted with
    a key that is itself RSA-encrypted to our public key. We RSA-decrypt the AES
-   key (OAEP/SHA-256) and AES-CFB-decrypt each interaction, then correlate it to
-   the payload whose subdomain it matches.
+   key (OAEP/SHA-256) and AES-256-CTR-decrypt each interaction, then correlate
+   it to the payload whose subdomain it matches.
 4. **deregister** — POST ``/deregister`` to release the session.
 
 The client owns a private :class:`httpx.AsyncClient` for collaborator traffic
@@ -293,11 +293,16 @@ class OASTClient:
 
     @staticmethod
     def _decrypt_interaction(data_b64: str, aes_key: bytes) -> bytes:
-        """AES-CFB-decrypt one interaction; IV is the leading 16 bytes."""
+        """AES-256-CTR-decrypt one interaction; the nonce is the leading 16 bytes.
+
+        Current ProjectDiscovery Interactsh servers (oast.pro / oast.site)
+        encrypt each interaction with AES-256-CTR, prepending the 16-byte
+        counter/nonce to the ciphertext.
+        """
         blob = base64.b64decode(data_b64)
-        iv = blob[:_AES_IV_LEN]
+        nonce = blob[:_AES_IV_LEN]
         ciphertext = blob[_AES_IV_LEN:]
-        decryptor = Cipher(algorithms.AES(aes_key), modes.CFB(iv)).decryptor()
+        decryptor = Cipher(algorithms.AES(aes_key), modes.CTR(nonce)).decryptor()
         return decryptor.update(ciphertext) + decryptor.finalize()
 
     def _to_interaction(self, record: dict[str, Any]) -> OASTInteraction:

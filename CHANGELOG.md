@@ -17,7 +17,8 @@ All notable changes to APILeaks are documented here. The format follows
   self-hosted Interactsh server and `--oast-token TOKEN` for an authenticated
   one. Registration failure is non-fatal — the scan falls back to the inline
   heuristic. The crypto is full Interactsh (RSA-2048/OAEP-SHA256 key exchange,
-  AES-256-CFB interaction payloads).
+  AES-256-CTR interaction payloads). Verified end-to-end against the public
+  oast.pro collaborator and the bundled vulnerable lab's blind-SSRF endpoints.
 - **Installable wheel with bundled data (packaging fix).** Wordlists, report
   templates, and config examples are now shipped inside the wheel via
   `MANIFEST.in` and per-package `package-data`, so `pip install apileaks`
