@@ -251,3 +251,107 @@ class TestExecuteTestsOAST:
         findings = await module.execute_tests([EP("https://api.example.com/fetch", "GET")])
         assert module._oast is None
         assert all(f.category != "SSRF_BLIND_CONFIRMED" for f in findings)
+
+
+# ---------------------------------------------------------------------------
+# OAST out-of-band vectors: XXE + command injection
+# ---------------------------------------------------------------------------
+class TestOASTXXEVector:
+    @pytest.mark.asyncio
+    async def test_xxe_injection_sends_xml_external_entity(self):
+        module, client = _make_module(SSRFConfig(oast_enabled=True, oast_xxe=True))
+        module._oast = FakeOAST()
+        await module._inject_oast_xxe("https://api.example.com/xml-import", "POST")
+        # Every minted subdomain is tagged as the xxe vector.
+        assert {m["tag"]["vector"] for m in module._oast.minted} == {"xxe"}
+        # A raw XML body with an external entity pointing at the collaborator was sent.
+        bodies = [c.kwargs.get("data", "") for c in client.request.await_args_list]
+        assert any(
+            "DOCTYPE" in b and "ENTITY" in b and ".oast.pro" in b for b in bodies
+        )
+
+    @pytest.mark.asyncio
+    async def test_xxe_skipped_in_safe_mode(self):
+        module, client = _make_module(
+            SSRFConfig(oast_enabled=True, oast_xxe=True, safe_mode=True)
+        )
+        module._oast = FakeOAST()
+        await module._inject_oast_xxe("https://api.example.com/xml-import", "POST")
+        assert module._oast.minted == []
+        client.request.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_xxe_finding_category(self):
+        module, _ = _make_module()
+        fake = FakeOAST()
+        module._oast = fake
+        fake.new_payload(
+            {
+                "endpoint": "/xml-import",
+                "method": "POST",
+                "vector": "xxe",
+                "injection_type": "xml-body",
+                "param": "variant0",
+            }
+        )
+        fake.queue_hit(0, protocol="http")
+        findings = await module._correlate_oast()
+        assert len(findings) == 1
+        assert findings[0].category == "XXE_OOB_CONFIRMED"
+        assert findings[0].owasp_category == "API8"
+        assert "XXE" in findings[0].evidence
+
+
+class TestOASTCmdiVector:
+    @pytest.mark.asyncio
+    async def test_cmdi_injection_sends_shell_payloads(self):
+        module, client = _make_module(SSRFConfig(oast_enabled=True, oast_cmdi=True))
+        module._oast = FakeOAST()
+        await module._inject_oast_cmdi("https://api.example.com/ping", "GET")
+        assert {m["tag"]["vector"] for m in module._oast.minted} == {"cmdi"}
+        sent: list[str] = []
+        for c in client.request.await_args_list:
+            if "params" in c.kwargs:
+                sent += list(c.kwargs["params"].values())
+            if c.kwargs.get("headers"):
+                sent += list(c.kwargs["headers"].values())
+        assert any(("curl" in s or "nslookup" in s) and ".oast.pro" in s for s in sent)
+
+    @pytest.mark.asyncio
+    async def test_cmdi_finding_category(self):
+        module, _ = _make_module()
+        fake = FakeOAST()
+        module._oast = fake
+        fake.new_payload(
+            {
+                "endpoint": "/ping",
+                "method": "GET",
+                "vector": "cmdi",
+                "injection_type": "query",
+                "param": "cmd#0",
+            }
+        )
+        fake.queue_hit(0, protocol="dns")
+        findings = await module._correlate_oast()
+        assert len(findings) == 1
+        assert findings[0].category == "CMDI_OOB_CONFIRMED"
+        assert findings[0].owasp_category == "API8"
+
+
+class TestOASTVectorDispatch:
+    @pytest.mark.asyncio
+    async def test_only_enabled_vectors_run(self):
+        # Default: SSRF only (no xxe/cmdi).
+        module, _ = _make_module(SSRFConfig(oast_enabled=True))
+        module._oast = FakeOAST()
+        await module._inject_oast_payloads("https://api.example.com/x", "POST")
+        assert {m["tag"]["vector"] for m in module._oast.minted} == {"ssrf"}
+
+    @pytest.mark.asyncio
+    async def test_all_vectors_run_when_enabled(self):
+        module, _ = _make_module(
+            SSRFConfig(oast_enabled=True, oast_xxe=True, oast_cmdi=True)
+        )
+        module._oast = FakeOAST()
+        await module._inject_oast_payloads("https://api.example.com/x", "POST")
+        assert {m["tag"]["vector"] for m in module._oast.minted} == {"ssrf", "xxe", "cmdi"}

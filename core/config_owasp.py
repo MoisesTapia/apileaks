@@ -356,6 +356,11 @@ class SSRFConfig:
     oast_server: str | None = None
     # Optional Authorization token for an authenticated self-hosted collaborator.
     oast_token: str | None = None
+    # Opt-in OAST out-of-band vectors beyond blind SSRF (require --oast).
+    # oast_xxe injects XML external-entity payloads; oast_cmdi injects OS
+    # command-injection payloads that call out to the collaborator.
+    oast_xxe: bool = False
+    oast_cmdi: bool = False
     # Extra internal hosts/IPs to probe in addition to internal_targets (Req 1.3).
     additional_internal_targets: list[str] = field(default_factory=list)
     # Extra URL schemes to test in addition to file_protocols (Req 1.4).

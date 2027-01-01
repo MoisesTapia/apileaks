@@ -4,6 +4,24 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **OAST out-of-band XXE (`--oast-xxe`).** Extends the `owasp ssrf --oast`
+  engine to inject XML external-entity payloads (external general entity and
+  external-DTD parameter entity) carrying a unique collaborator subdomain.
+  A confirmed out-of-band interaction is reported as `XXE_OOB_CONFIRMED`
+  (Critical). Skipped in safe mode.
+- **OAST out-of-band OS command injection (`--oast-cmdi`).** Injects shell
+  payloads (`;curl http://<oast>`, `$(...)`, backticks, `nslookup`) into query
+  params, the User-Agent header, and JSON body fields; a confirmed callback is
+  reported as `CMDI_OOB_CONFIRMED` (Critical).
+- Both vectors reuse the Interactsh client and per-payload marker correlation
+  from the blind-SSRF slice, so a confirmed hit names the exact injection point.
+  Verified end-to-end against the public oast.pro collaborator and new
+  vulnerable endpoints in the BankVault lab (`/internal/xml-parse` via lxml,
+  `/tools/ping` and `/tools/trace` blind command injection).
+
 ## [2.3.0] — 2026-12-31
 
 ### Added

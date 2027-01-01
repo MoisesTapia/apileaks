@@ -1266,6 +1266,25 @@ SSRF_OPTIONS = [
         "collaborator (used with --oast-server).",
     ),
     click.option(
+        "--oast-xxe",
+        "oast_xxe",
+        is_flag=True,
+        default=False,
+        help="Extend --oast to out-of-band XXE: inject XML external-entity "
+        "payloads that make the target's XML parser fetch a unique collaborator "
+        "subdomain. Confirmed hits are reported as XXE_OOB_CONFIRMED (Critical). "
+        "Requires --oast.",
+    ),
+    click.option(
+        "--oast-cmdi",
+        "oast_cmdi",
+        is_flag=True,
+        default=False,
+        help="Extend --oast to out-of-band OS command injection: inject shell "
+        "payloads that call out to a unique collaborator subdomain. Confirmed "
+        "hits are reported as CMDI_OOB_CONFIRMED (Critical). Requires --oast.",
+    ),
+    click.option(
         "--ssrf-internal-targets",
         "ssrf_internal_targets",
         multiple=True,
@@ -1403,6 +1422,10 @@ def apply_ssrf_options(ssrf_cfg, opts: dict) -> None:
         ssrf_cfg.oast_server = opts["oast_server"]
     if opts.get("oast_token"):
         ssrf_cfg.oast_token = opts["oast_token"]
+    if opts.get("oast_xxe"):
+        ssrf_cfg.oast_xxe = True
+    if opts.get("oast_cmdi"):
+        ssrf_cfg.oast_cmdi = True
 
     # --ssrf-internal-targets (multiple=True, yields tuple) → merge into
     # ssrf_cfg.additional_internal_targets with no duplicates (Requirement 9.4)
