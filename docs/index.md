@@ -2,7 +2,7 @@
 title: APILeaks — Enterprise API Security Testing
 ---
 
-# APILeaks v2.3.0
+# APILeaks v2.4.0
 
 <div align="center">
   <img src="assets/logo.png" alt="APILeaks Logo" width="400" style="margin: 20px auto; display: block;"/>
@@ -185,16 +185,22 @@ Destructive tools (those that modify state) require a `ConfirmationToken` — th
 
 ---
 
-## OAST — confirmed blind SSRF (v2.3.0)
+## OAST — confirmed out-of-band detection (v2.3.0–v2.4.0)
 
-`owasp ssrf --oast` turns blind-SSRF *guessing* into *confirmation*. It registers an
+`owasp ssrf --oast` turns blind *guessing* into *confirmation*. It registers an
 [Interactsh](https://github.com/projectdiscovery/interactsh) collaborator, injects a unique
-subdomain into every SSRF injection point, and polls for real out-of-band DNS/HTTP callbacks —
-reporting `SSRF_BLIND_CONFIRMED` (Critical) correlated to the exact parameter that triggered it.
+subdomain into every injection point, and polls for real out-of-band DNS/HTTP callbacks —
+reporting a Critical finding correlated to the exact parameter that triggered it. Four vectors:
+
+- `--oast` — blind SSRF → `SSRF_BLIND_CONFIRMED`
+- `--oast-xxe` — out-of-band XXE → `XXE_OOB_CONFIRMED`
+- `--oast-cmdi` — OS command injection → `CMDI_OOB_CONFIRMED`
+- `--oast-ssti` — SSTI/RCE (Jinja2, ERB, Freemarker, Smarty, Twig) → `SSTI_OOB_CONFIRMED`
 
 ```bash
-# Zero-setup: public collaborator (oast.pro)
-apileaks owasp ssrf --target https://api.example.com --oast
+# Zero-setup: public collaborator (oast.pro), all four vectors
+apileaks owasp ssrf --target https://api.example.com \
+  --oast --oast-xxe --oast-cmdi --oast-ssti
 
 # Self-hosted Interactsh server (private engagements)
 apileaks owasp ssrf --target https://api.example.com \

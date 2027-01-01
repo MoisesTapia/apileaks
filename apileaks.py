@@ -144,7 +144,7 @@ def _resolve_global_log_level(debug: bool, verbose: int, quiet: bool) -> str | N
 )
 @click.pass_context
 def cli(ctx, no_banner, verbose, debug, quiet):
-    """APILeaks v2.3.0 — Enterprise API Security Testing Tool
+    """APILeaks v2.4.0 — Enterprise API Security Testing Tool
 
     \b
     Full OWASP API Security Top 10 2023 coverage, JWT attack suite,

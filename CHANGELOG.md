@@ -4,7 +4,7 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.4.0] — 2026-12-31
 
 ### Added
 - **OAST out-of-band XXE (`--oast-xxe`).** Extends the `owasp ssrf --oast`
