@@ -11,6 +11,7 @@ SSRF Testing Module
 Implements OWASP API7 - Server Side Request Forgery testing
 """
 
+import asyncio
 import statistics
 from dataclasses import dataclass
 
@@ -22,6 +23,7 @@ from core.config import AuthContext, Severity, SSRFConfig
 from core.logging import get_logger
 from utils.findings import Finding
 from utils.http_client import HTTPRequestEngine, Response
+from utils.oast import OASTClient, OASTError, OASTInteraction, create_oast_client
 
 from .registry import OWASPModule
 
@@ -258,6 +260,16 @@ class SSRFTestingModule(OWASPModule):
         # appended when a duplicate is detected.
         self._emitted_findings: dict[tuple[str, str, str], Finding] = {}
 
+        # OAST (out-of-band) collaborator for confirmed blind SSRF. Created and
+        # registered at the start of execute_tests() when config.oast_enabled,
+        # and torn down at the end. None when OAST is disabled or registration
+        # failed (in which case the scan continues with the inline heuristic).
+        self._oast: OASTClient | None = None
+        # Poll schedule after the probing sweep. Exposed as attributes so tests
+        # can drive correlation deterministically without real sleeps.
+        self._oast_poll_attempts: int = 5
+        self._oast_poll_interval: float = 2.0
+
         self.logger.info(
             "SSRF Testing Module initialized",
             internal_targets=len(config.internal_targets),
@@ -309,6 +321,12 @@ class SSRFTestingModule(OWASPModule):
             internal_probes=len(internal_probes),
             scheme_probes=len(scheme_probes),
         )
+
+        # Set up the OAST collaborator before any probing so per-payload
+        # subdomains can be minted and injected during _test_oob_injection.
+        # Registration failure is non-fatal: the scan falls back to the inline
+        # heuristic and any configured callback_url.
+        await self._setup_oast()
 
         for endpoint in endpoints:
             endpoint_url = endpoint.url if hasattr(endpoint, "url") else str(endpoint)
@@ -389,6 +407,15 @@ class SSRFTestingModule(OWASPModule):
                         error=str(exc),
                     )
 
+        # Poll the OAST collaborator and emit confirmed blind-SSRF findings for
+        # any injected subdomain that produced a real out-of-band interaction.
+        try:
+            findings.extend(await self._correlate_oast())
+        except Exception as exc:
+            self.logger.debug("OAST correlation failed", error=str(exc))
+        finally:
+            await self._teardown_oast()
+
         self.logger.info(
             "SSRF testing completed",
             total_findings=len(findings),
@@ -396,6 +423,170 @@ class SSRFTestingModule(OWASPModule):
         )
 
         return findings
+
+    # ------------------------------------------------------------------ OAST
+    async def _setup_oast(self) -> None:
+        """Register an OAST collaborator session when ``oast_enabled``.
+
+        Non-fatal on failure: logs a warning, leaves ``self._oast`` as ``None``
+        so the rest of the scan proceeds with the inline heuristic.
+        """
+        self._oast = None
+        if not getattr(self.config, "oast_enabled", False):
+            return
+        try:
+            client = create_oast_client(
+                getattr(self.config, "oast_server", None),
+                token=getattr(self.config, "oast_token", None),
+            )
+            await client.register()
+        except OASTError as exc:
+            self.logger.warning(
+                "OAST collaborator unavailable; continuing without out-of-band confirmation",
+                error=str(exc),
+            )
+            return
+        self._oast = client
+        self.logger.info("OAST enabled for blind SSRF confirmation", server=client.server)
+
+    async def _teardown_oast(self) -> None:
+        """Deregister and close the OAST collaborator, if any."""
+        if self._oast is None:
+            return
+        try:
+            await self._oast.deregister()
+        finally:
+            await self._oast.close()
+            self._oast = None
+
+    async def _correlate_oast(self) -> "list[Finding]":
+        """Poll the collaborator and emit confirmed blind-SSRF findings.
+
+        Polls up to ``self._oast_poll_attempts`` times, sleeping
+        ``self._oast_poll_interval`` seconds between attempts (out-of-band DNS
+        and HTTP callbacks can arrive a few seconds after the probe). Each
+        injected subdomain that receives an interaction yields a single
+        ``SSRF_BLIND_CONFIRMED`` (CRITICAL) finding; multiple protocols for the
+        same subdomain are aggregated into that one finding.
+        """
+        if self._oast is None:
+            return []
+
+        # unique subdomain id -> (tag, set of observed protocols, first interaction)
+        hits: dict[str, tuple[dict[str, Any], set[str], OASTInteraction]] = {}
+        for attempt in range(max(1, self._oast_poll_attempts)):
+            if attempt > 0 and self._oast_poll_interval > 0:
+                await asyncio.sleep(self._oast_poll_interval)
+            try:
+                interactions = await self._oast.poll()
+            except OASTError as exc:
+                self.logger.debug("OAST poll failed", attempt=attempt, error=str(exc))
+                continue
+            for interaction in interactions:
+                if interaction.tag is None:
+                    # An interaction we cannot correlate (e.g. noise); skip it.
+                    continue
+                key = interaction.unique_id
+                if key in hits:
+                    hits[key][1].add(interaction.protocol)
+                else:
+                    hits[key] = (interaction.tag, {interaction.protocol}, interaction)
+
+        findings: list[Finding] = []
+        for unique_id, (tag, protocols, interaction) in hits.items():
+            finding = self._make_oast_finding(tag, protocols, interaction)
+            deduped = self._dedup_finding(finding, unique_id)
+            if deduped is not None:
+                findings.append(deduped)
+
+        if findings:
+            self.logger.warning(
+                "Confirmed blind SSRF via OAST out-of-band interactions",
+                confirmed=len(findings),
+            )
+        return findings
+
+    def _make_oast_finding(
+        self,
+        tag: dict[str, Any],
+        protocols: "set[str]",
+        interaction: OASTInteraction,
+    ) -> Finding:
+        """Build an ``SSRF_BLIND_CONFIRMED`` finding from a correlated hit."""
+        endpoint_url = str(tag.get("endpoint", ""))
+        method = str(tag.get("method", "GET"))
+        injection_type = str(tag.get("injection_type", "unknown"))
+        param = str(tag.get("param", ""))
+        proto_list = ", ".join(sorted(p for p in protocols if p)) or "dns"
+        remote = interaction.remote_address or "unknown"
+        recommendation = (
+            "Confirmed blind SSRF: the target performed an out-of-band request to "
+            "an attacker-controlled host. Validate and allow-list all outbound "
+            "request destinations, block access to internal/link-local ranges and "
+            "cloud metadata endpoints, and disable unused URL-fetch features."
+        )
+        return self._new_finding(
+            id="",
+            category="SSRF_BLIND_CONFIRMED",
+            owasp_category="API7",
+            severity=Severity.CRITICAL,
+            endpoint=endpoint_url,
+            method=method,
+            status_code=0,
+            response_size=0,
+            response_time=0.0,
+            evidence=(
+                f"Confirmed blind SSRF via {injection_type} injection into "
+                f"'{param}'. The server initiated an out-of-band {proto_list} "
+                f"interaction to the unique collaborator subdomain "
+                f"'{interaction.unique_id}' (source {remote}). This proves the "
+                f"target fetched/resolved an attacker-controlled URL."
+            ),
+            recommendation=recommendation,
+            payload=f"{injection_type}[{param}]=http://{interaction.unique_id}.<oast>",
+        )
+
+    async def _inject_oast_payloads(self, endpoint_url: str, method: str) -> None:
+        """Inject unique OAST subdomains into every SSRF injection point.
+
+        No findings are produced here — out-of-band hits are collected later by
+        :meth:`_correlate_oast`. Each injection point gets its own unique
+        subdomain so a later interaction pinpoints exactly which parameter
+        carried the SSRF payload.
+        """
+        if self._oast is None:
+            return
+
+        async def _inject(injection_type: str, param: str, **probe_kwargs: Any) -> None:
+            assert self._oast is not None
+            host = self._oast.new_payload(
+                {
+                    "endpoint": endpoint_url,
+                    "method": method,
+                    "injection_type": injection_type,
+                    "param": param,
+                }
+            )
+            url = f"http://{host}"
+            if injection_type == "query":
+                await self._probe(endpoint_url, method, params={param: url})
+            elif injection_type == "header":
+                await self._probe(endpoint_url, method, headers={param: url})
+            elif injection_type == "body":
+                await self._probe(
+                    endpoint_url,
+                    method,
+                    headers={"Content-Type": "application/json"},
+                    json={param: url},
+                )
+
+        for param in SSRF_QUERY_PARAMS:
+            await _inject("query", param)
+        for header in SSRF_PRONE_HEADERS:
+            await _inject("header", header)
+        if method.upper() in {"POST", "PUT", "PATCH"} and not self.config.safe_mode:
+            for field_name in JSON_BODY_FIELDS:
+                await _inject("body", field_name)
 
     async def _test_endpoint(
         self,
@@ -826,12 +1017,20 @@ class SSRFTestingModule(OWASPModule):
         Returns:
             A (possibly empty) list of deduplicated :class:`Finding` objects.
         """
-        # Guard: no callback URL → no OOB probes (Req 4.2).
+        findings: list[Finding] = []
+
+        # OAST: inject unique per-payload subdomains for out-of-band confirmation.
+        # Correlation and findings happen later in _correlate_oast(); nothing is
+        # emitted inline here.
+        if self._oast is not None:
+            await self._inject_oast_payloads(endpoint_url, method)
+
+        # Inline heuristic path (Req 4.2): requires an operator-supplied callback
+        # URL. With OAST-only and no callback_url there is nothing more to do here.
         if not self.config.callback_url:
-            return []
+            return findings
 
         callback_url: str = self.config.callback_url
-        findings: list[Finding] = []
 
         OOB_RECOMMENDATION = (
             "Check your out-of-band (OOB) listener (e.g. Burp Collaborator, Interactsh) "

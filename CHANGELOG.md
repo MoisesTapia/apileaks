@@ -7,6 +7,17 @@ All notable changes to APILeaks are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **OAST (out-of-band) blind-SSRF confirmation.** A new `utils/oast` Interactsh
+  client registers a collaborator session, mints a unique subdomain per SSRF
+  injection point, and polls for real DNS/HTTP callbacks — correlating each
+  interaction back to the exact parameter that carried the payload. Confirmed
+  hits are reported as `SSRF_BLIND_CONFIRMED` (Critical), distinct from the
+  existing heuristic `SSRF_BLIND`. Enable with `apileaks owasp ssrf --oast`
+  (default public collaborator `oast.pro`); use `--oast-server HOST` for a
+  self-hosted Interactsh server and `--oast-token TOKEN` for an authenticated
+  one. Registration failure is non-fatal — the scan falls back to the inline
+  heuristic. The crypto is full Interactsh (RSA-2048/OAEP-SHA256 key exchange,
+  AES-256-CFB interaction payloads).
 - **Installable wheel with bundled data (packaging fix).** Wordlists, report
   templates, and config examples are now shipped inside the wheel via
   `MANIFEST.in` and per-package `package-data`, so `pip install apileaks`

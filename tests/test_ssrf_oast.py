@@ -1,0 +1,253 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2024-2026 Moises Tapia
+#
+# This file is part of APILeaks (https://github.com/MoisesTapia/apileaks),
+# an API security testing tool. Licensed under the Apache License, Version
+# 2.0; you may not use this file except in compliance with the License. See
+# the LICENSE and NOTICE files in the project root for the full terms.
+
+"""
+Tests for OAST (out-of-band) blind-SSRF confirmation in the SSRF module.
+
+A fake OAST client records the unique subdomains the module mints/injects and
+replays a chosen set of correlated interactions, so the setup → inject →
+poll → correlate → SSRF_BLIND_CONFIRMED path runs with no network and no real
+collaborator.
+"""
+
+from dataclasses import dataclass
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+
+from core.config import AuthContext, AuthType, Severity, SSRFConfig
+from modules.owasp.ssrf_testing import SSRFTestingModule
+from utils.http_client import HTTPRequestEngine, Response
+from utils.oast import OASTInteraction
+
+
+@dataclass
+class EP:
+    url: str
+    method: str = "GET"
+
+
+def _make_response():
+    return Response(
+        status_code=404,
+        headers={},
+        content=b"",
+        text="",
+        url="https://api.example.com/fetch",
+        elapsed=0.01,
+        request_method="GET",
+    )
+
+
+class FakeOAST:
+    """Minimal stand-in for utils.oast.OASTClient used by the SSRF module."""
+
+    def __init__(self, server="oast.pro"):
+        self.server = server
+        self.correlation_id = "c" * 20
+        self.minted: list[dict] = []
+        self._counter = 0
+        self.registered = True
+        self.deregistered = False
+        self.closed = False
+        # Interactions the fake collaborator will return on poll().
+        self._queued: list[OASTInteraction] = []
+
+    def new_payload(self, tag: dict) -> str:
+        self._counter += 1
+        marker = f"{self._counter:013d}"
+        unique_id = f"{self.correlation_id}{marker}"
+        self.minted.append({"unique_id": unique_id, "tag": dict(tag)})
+        return f"{unique_id}.{self.server}"
+
+    def queue_hit(self, mint_index: int, protocol: str = "dns", remote="10.0.0.9"):
+        """Queue an interaction correlated to the mint at *mint_index*."""
+        entry = self.minted[mint_index]
+        self._queued.append(
+            OASTInteraction(
+                protocol=protocol,
+                unique_id=entry["unique_id"],
+                marker=entry["unique_id"][20:],
+                remote_address=remote,
+                tag=entry["tag"],
+            )
+        )
+
+    async def poll(self):
+        queued, self._queued = self._queued, []
+        return queued
+
+    async def deregister(self):
+        self.deregistered = True
+
+    async def close(self):
+        self.closed = True
+
+
+def _make_module(config=None):
+    if config is None:
+        config = SSRFConfig(oast_enabled=True)
+    client = Mock(spec=HTTPRequestEngine)
+    client.set_auth_context = Mock()
+    client.request = AsyncMock(return_value=_make_response())
+    auth = AuthContext(name="tester", type=AuthType.BEARER, token="tok", privilege_level=1)
+    module = SSRFTestingModule(config, client, [auth])
+    # Make correlation deterministic and instant.
+    module._oast_poll_attempts = 1
+    module._oast_poll_interval = 0
+    return module, client
+
+
+# ---------------------------------------------------------------------------
+# Injection
+# ---------------------------------------------------------------------------
+class TestOASTInjection:
+    @pytest.mark.asyncio
+    async def test_inject_mints_payload_per_injection_point(self):
+        module, client = _make_module()
+        module._oast = FakeOAST()
+        await module._inject_oast_payloads("https://api.example.com/fetch", "GET")
+        # GET → query params + headers injected (no body), each got a subdomain.
+        assert len(module._oast.minted) > 0
+        injection_types = {m["tag"]["injection_type"] for m in module._oast.minted}
+        assert injection_types == {"query", "header"}
+        # Every mint was actually sent through the HTTP client as an http:// URL.
+        sent_urls = []
+        for call in client.request.await_args_list:
+            kwargs = call.kwargs
+            if "params" in kwargs:
+                sent_urls += list(kwargs["params"].values())
+            if kwargs.get("headers"):
+                sent_urls += list(kwargs["headers"].values())
+        assert any(u.startswith("http://") and ".oast.pro" in u for u in sent_urls)
+
+    @pytest.mark.asyncio
+    async def test_inject_includes_body_for_post(self):
+        module, _ = _make_module(SSRFConfig(oast_enabled=True, safe_mode=False))
+        module._oast = FakeOAST()
+        await module._inject_oast_payloads("https://api.example.com/fetch", "POST")
+        injection_types = {m["tag"]["injection_type"] for m in module._oast.minted}
+        assert "body" in injection_types
+
+    @pytest.mark.asyncio
+    async def test_inject_noop_when_oast_disabled(self):
+        module, client = _make_module()
+        module._oast = None
+        await module._inject_oast_payloads("https://api.example.com/fetch", "GET")
+        client.request.assert_not_awaited()
+
+
+# ---------------------------------------------------------------------------
+# Correlation
+# ---------------------------------------------------------------------------
+class TestOASTCorrelation:
+    @pytest.mark.asyncio
+    async def test_confirmed_finding_emitted_on_hit(self):
+        module, _ = _make_module()
+        fake = FakeOAST()
+        module._oast = fake
+        fake.new_payload({"endpoint": "/fetch", "method": "GET", "injection_type": "query", "param": "url"})
+        fake.queue_hit(0, protocol="dns")
+
+        findings = await module._correlate_oast()
+        assert len(findings) == 1
+        f = findings[0]
+        assert f.category == "SSRF_BLIND_CONFIRMED"
+        assert f.severity == Severity.CRITICAL
+        assert f.owasp_category == "API7"
+        assert "out-of-band" in f.evidence.lower()
+        assert "url" in f.evidence
+
+    @pytest.mark.asyncio
+    async def test_multiple_protocols_same_payload_aggregate(self):
+        module, _ = _make_module()
+        fake = FakeOAST()
+        module._oast = fake
+        fake.new_payload({"endpoint": "/fetch", "method": "GET", "injection_type": "query", "param": "u"})
+        fake.queue_hit(0, protocol="dns")
+        fake.queue_hit(0, protocol="http")
+
+        findings = await module._correlate_oast()
+        assert len(findings) == 1
+        assert "dns" in findings[0].evidence and "http" in findings[0].evidence
+
+    @pytest.mark.asyncio
+    async def test_no_findings_without_interactions(self):
+        module, _ = _make_module()
+        fake = FakeOAST()
+        module._oast = fake
+        fake.new_payload({"endpoint": "/fetch", "method": "GET", "injection_type": "query", "param": "u"})
+        # no queued hits
+        assert await module._correlate_oast() == []
+
+    @pytest.mark.asyncio
+    async def test_correlate_noop_when_oast_none(self):
+        module, _ = _make_module()
+        module._oast = None
+        assert await module._correlate_oast() == []
+
+
+# ---------------------------------------------------------------------------
+# End-to-end lifecycle through execute_tests
+# ---------------------------------------------------------------------------
+class TestExecuteTestsOAST:
+    @pytest.mark.asyncio
+    async def test_execute_tests_confirms_blind_ssrf(self, monkeypatch):
+        module, _ = _make_module()
+        fake = FakeOAST()
+
+        def _fake_factory(server, *, token=None, http_client=None):
+            return fake
+
+        async def _fake_register():
+            fake.registered = True
+
+        monkeypatch.setattr(
+            "modules.owasp.ssrf_testing.create_oast_client", _fake_factory
+        )
+        fake.register = _fake_register  # type: ignore[attr-defined]
+
+        # Arrange a hit: after injection, correlate the first minted subdomain.
+        orig_inject = module._inject_oast_payloads
+
+        async def _inject_then_hit(endpoint_url, method):
+            await orig_inject(endpoint_url, method)
+            if fake.minted:
+                fake.queue_hit(0, protocol="http")
+
+        monkeypatch.setattr(module, "_inject_oast_payloads", _inject_then_hit)
+
+        findings = await module.execute_tests([EP("https://api.example.com/fetch", "GET")])
+        confirmed = [f for f in findings if f.category == "SSRF_BLIND_CONFIRMED"]
+        assert len(confirmed) == 1
+        # Collaborator was torn down.
+        assert fake.deregistered is True
+        assert fake.closed is True
+
+    @pytest.mark.asyncio
+    async def test_execute_tests_survives_register_failure(self, monkeypatch):
+        from utils.oast import OASTError
+
+        module, _ = _make_module()
+
+        def _boom_factory(server, *, token=None, http_client=None):
+            client = FakeOAST()
+
+            async def _fail():
+                raise OASTError("collaborator down")
+
+            client.register = _fail  # type: ignore[attr-defined]
+            return client
+
+        monkeypatch.setattr(
+            "modules.owasp.ssrf_testing.create_oast_client", _boom_factory
+        )
+        # Scan must complete without raising and with OAST disabled.
+        findings = await module.execute_tests([EP("https://api.example.com/fetch", "GET")])
+        assert module._oast is None
+        assert all(f.category != "SSRF_BLIND_CONFIRMED" for f in findings)

@@ -599,6 +599,10 @@ class ConfigurationManager:
             # Safe mode and probe gating (Requirement 1.1–1.7)
             safe_mode=data.get("safe_mode", False),
             callback_url=data.get("callback_url", None),
+            # OAST (out-of-band) blind-SSRF confirmation
+            oast_enabled=data.get("oast_enabled", False),
+            oast_server=data.get("oast_server", None),
+            oast_token=data.get("oast_token", None),
             additional_internal_targets=data.get("additional_internal_targets", []),
             additional_schemes=data.get("additional_schemes", []),
             allow_port_scan=data.get("allow_port_scan", False),

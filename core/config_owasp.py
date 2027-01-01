@@ -346,6 +346,16 @@ class SSRFConfig:
     safe_mode: bool = False
     # OOB callback listener URL for blind SSRF detection (Req 1.2).
     callback_url: str | None = None
+    # --- OAST (out-of-band) blind-SSRF confirmation -----------------------
+    # When True, the SSRF module registers an Interactsh collaborator session,
+    # injects unique per-payload subdomains, and polls for real DNS/HTTP
+    # callbacks — turning heuristic SSRF_BLIND into confirmed SSRF_BLIND_CONFIRMED.
+    oast_enabled: bool = False
+    # Collaborator hostname. None → default public server (oast.pro). Set to a
+    # self-hosted Interactsh host for private infrastructure.
+    oast_server: str | None = None
+    # Optional Authorization token for an authenticated self-hosted collaborator.
+    oast_token: str | None = None
     # Extra internal hosts/IPs to probe in addition to internal_targets (Req 1.3).
     additional_internal_targets: list[str] = field(default_factory=list)
     # Extra URL schemes to test in addition to file_protocols (Req 1.4).

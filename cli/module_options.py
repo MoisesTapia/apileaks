@@ -1239,6 +1239,33 @@ SSRF_OPTIONS = [
         "(e.g. Burp Collaborator, Interactsh) for incoming requests.",
     ),
     click.option(
+        "--oast",
+        "oast",
+        is_flag=True,
+        default=False,
+        help="Enable automatic OAST (out-of-band) blind-SSRF confirmation via an "
+        "Interactsh collaborator. Registers a session, injects unique per-payload "
+        "subdomains, and polls for real DNS/HTTP callbacks — confirmed hits are "
+        "reported as SSRF_BLIND_CONFIRMED (Critical). No --ssrf-callback-url needed.",
+    ),
+    click.option(
+        "--oast-server",
+        "oast_server",
+        metavar="HOST",
+        default=None,
+        help="Interactsh collaborator host for --oast (default: oast.pro). "
+        "Use a self-hosted Interactsh server for private infrastructure, "
+        "e.g. --oast-server oast.mycorp.internal.",
+    ),
+    click.option(
+        "--oast-token",
+        "oast_token",
+        metavar="TOKEN",
+        default=None,
+        help="Authorization token for an authenticated self-hosted Interactsh "
+        "collaborator (used with --oast-server).",
+    ),
+    click.option(
         "--ssrf-internal-targets",
         "ssrf_internal_targets",
         multiple=True,
@@ -1368,6 +1395,14 @@ def apply_ssrf_options(ssrf_cfg, opts: dict) -> None:
     # --ssrf-callback-url → ssrf_cfg.callback_url (Requirement 9.3)
     if opts.get("ssrf_callback_url"):
         ssrf_cfg.callback_url = opts["ssrf_callback_url"]
+
+    # --oast / --oast-server / --oast-token → OAST confirmation fields
+    if opts.get("oast"):
+        ssrf_cfg.oast_enabled = True
+    if opts.get("oast_server"):
+        ssrf_cfg.oast_server = opts["oast_server"]
+    if opts.get("oast_token"):
+        ssrf_cfg.oast_token = opts["oast_token"]
 
     # --ssrf-internal-targets (multiple=True, yields tuple) → merge into
     # ssrf_cfg.additional_internal_targets with no duplicates (Requirement 9.4)
