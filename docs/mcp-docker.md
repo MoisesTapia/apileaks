@@ -42,7 +42,7 @@ docker build -f docker/Dockerfile.mcp -t apileaks-mcp:latest .
 
 # Tag with version
 docker build -f docker/Dockerfile.mcp \
-  -t apileaks-mcp:2.2.0 \
+  -t apileaks-mcp:2.4.0 \
   -t apileaks-mcp:latest .
 
 # Multi-platform build (for distribution)

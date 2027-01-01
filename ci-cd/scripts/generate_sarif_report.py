@@ -13,6 +13,14 @@ from typing import Dict, Any, List
 import glob
 import uuid
 
+# Tool version reported in the SARIF tool.driver.version. Read the package
+# version dynamically so it tracks releases; fall back to a literal when this
+# standalone script runs without the package importable.
+try:
+    from core import __version__ as APILEAKS_VERSION  # type: ignore[import-not-found]
+except Exception:  # noqa: BLE001
+    APILEAKS_VERSION = "2.4.0"
+
 
 def load_scan_results(input_dir: str) -> List[Dict[str, Any]]:
     """Load all APILeaks scan results from input directory"""
@@ -162,7 +170,7 @@ def generate_sarif_report(results: List[Dict[str, Any]]) -> Dict[str, Any]:
             "tool": {
                 "driver": {
                     "name": tool_name,
-                    "version": "2.0.0",
+                    "version": APILEAKS_VERSION,
                     "informationUri": "https://github.com/MoisesTapia/apileaks",
                     "organization": "APILeaks Team",
                     "shortDescription": {

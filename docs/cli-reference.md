@@ -1,6 +1,6 @@
 # 📖 APILeaks CLI Reference
 
-Complete command-line interface reference for APILeaks v2.2.0 - Enterprise API security testing tool.
+Complete command-line interface reference for APILeaks v2.4.0 - Enterprise API security testing tool.
 
 ## Table of Contents
 

@@ -57,12 +57,12 @@ FROM python:3.11-alpine
 # Image metadata
 LABEL maintainer="APILeaks Team" \
       description="APILeaks MCP Server — exposes API security testing as MCP tools for AI agents" \
-      version="2.0.0" \
+      version="2.4.0" \
       org.opencontainers.image.title="APILeaks MCP Server" \
       org.opencontainers.image.description="OWASP API Security Top 10 testing via Model Context Protocol" \
-      org.opencontainers.image.version="2.0.0" \
+      org.opencontainers.image.version="2.4.0" \
       org.opencontainers.image.vendor="APILeaks Team" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="Apache-2.0"
 
 # Runtime dependencies
 RUN apk add --no-cache \

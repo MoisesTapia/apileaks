@@ -23,12 +23,12 @@ FROM python:3.11-alpine
 # Metadata
 LABEL maintainer="APILeaks Team" \
       description="Enterprise-grade API fuzzing and OWASP testing tool" \
-      version="2.0.0" \
+      version="2.4.0" \
       org.opencontainers.image.title="APILeaks" \
       org.opencontainers.image.description="OWASP API Security Top 10 testing tool" \
-      org.opencontainers.image.version="2.0.0" \
+      org.opencontainers.image.version="2.4.0" \
       org.opencontainers.image.vendor="APILeaks Team" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="Apache-2.0"
 
 # Install runtime dependencies only
 RUN apk add --no-cache \
