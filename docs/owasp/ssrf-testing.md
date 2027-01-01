@@ -14,6 +14,7 @@ The module runs in isolation as `apileaks owasp ssrf --target URL` (the recommen
   - [Enable the module (`--modules ssrf`)](#enable-the-module---modules-ssrf)
   - [Safe Mode (`--safe-mode`)](#safe-mode---safe-mode)
   - [OOB callback URL (`--ssrf-callback-url`)](#oob-callback-url---ssrf-callback-url)
+  - [Automatic OAST confirmation (`--oast`)](#automatic-oast-confirmation---oast)
   - [Additional internal targets (`--ssrf-internal-targets`)](#additional-internal-targets---ssrf-internal-targets)
   - [Additional URL schemes (`--ssrf-schemes`)](#additional-url-schemes---ssrf-schemes)
   - [Port scanning (`--ssrf-scan-ports`)](#port-scanning---ssrf-scan-ports)
@@ -127,7 +128,10 @@ All SSRF options are supplied to `apileaks owasp ssrf` (single-module) or to `sc
 |--------|------------------|
 | `--modules ssrf` | Enable the SSRF module |
 | `--safe-mode` | Restrict to non-state-changing methods; skip body/port/redirect probes |
-| `--ssrf-callback-url URL` | OOB listener URL for blind SSRF detection |
+| `--ssrf-callback-url URL` | OOB listener URL for blind SSRF detection (heuristic) |
+| `--oast` | Automatic out-of-band **confirmation** via an Interactsh collaborator (emits `SSRF_BLIND_CONFIRMED`) |
+| `--oast-server HOST` | Interactsh collaborator host for `--oast` (default `oast.pro`); use for self-hosted servers |
+| `--oast-token TOKEN` | Authorization token for an authenticated self-hosted Interactsh collaborator |
 | `--ssrf-internal-targets HOST` | Add extra internal hosts/IPs to probe (repeatable) |
 | `--ssrf-schemes SCHEME` | Add extra URL schemes to test (repeatable) |
 | `--ssrf-scan-ports PORTS` | Comma-separated ports for internal port scanning |
@@ -185,6 +189,56 @@ python apileaks.py owasp ssrf \
   --target https://api.example.com \
   --ssrf-callback-url https://xyz.interact.sh
 ```
+
+### Automatic OAST confirmation (`--oast`)
+
+**Description.** `--oast` turns blind-SSRF *guessing* into blind-SSRF *confirmation*. Instead of supplying a single callback URL and reading the inline HTTP response, the module registers an [Interactsh](https://github.com/projectdiscovery/interactsh) collaborator session and mints a **unique subdomain per injection point**. After the probing sweep it polls the collaborator and, for every subdomain that received a real out-of-band interaction (DNS lookup, HTTP fetch, …), emits an `SSRF_BLIND_CONFIRMED` (CRITICAL) finding — correlated to the exact parameter, header, or body field that carried the payload. No manual listener-watching required.
+
+`--oast` and `--ssrf-callback-url` are independent. With `--oast` you do not need a callback URL; the collaborator domain is generated for you. If the collaborator cannot be reached, registration fails **non-fatally** and the scan falls back to the inline `SSRF_BLIND` heuristic (and any `--ssrf-callback-url` you supplied).
+
+**How it works:**
+
+1. **register** — generate an RSA-2048 keypair and register the public key with the collaborator.
+2. **mint + inject** — each query param, SSRF-prone header, and (on POST/PUT/PATCH) JSON body field gets its own `<unique>.oast.pro` subdomain injected as `http://<unique>.oast.pro`.
+3. **poll + correlate** — the collaborator returns interactions encrypted with RSA-OAEP/SHA-256 (AES key) + AES-256-CTR (payloads); the client decrypts them and maps each back to the injection point via its unique subdomain.
+4. **report** — one `SSRF_BLIND_CONFIRMED` per confirmed subdomain, aggregating all observed protocols (e.g. `dns, http`).
+
+**Default & self-hosted servers.** The default public collaborators are ProjectDiscovery's `oast.pro` / `oast.site` (the legacy `interact.sh` is frequently offline and is not used). For private engagements, run your own Interactsh server and point the scan at it:
+
+```bash
+# Public collaborator (default oast.pro) — zero setup
+python apileaks.py owasp ssrf \
+  --target https://api.example.com \
+  --oast
+
+# Cover JSON body blind endpoints whose field name is non-standard
+# (e.g. callback_url, page_url) — add them with --ssrf-body-field
+python apileaks.py owasp ssrf \
+  --target https://api.example.com \
+  --oast \
+  --ssrf-body-field callback_url --ssrf-body-field page_url
+
+# Self-hosted Interactsh server (private infra), optionally authenticated
+python apileaks.py owasp ssrf \
+  --target https://api.example.com \
+  --oast \
+  --oast-server oast.mycorp.internal \
+  --oast-token "$INTERACTSH_TOKEN"
+```
+
+**Example finding.** When the target performs an out-of-band request to the minted subdomain:
+
+```
+SSRF_BLIND_CONFIRMED (CRITICAL) — API7
+Endpoint:  POST /payments/notify
+Payload:   body[callback_url]=http://<unique>.oast.pro
+Evidence:  Confirmed blind SSRF via body injection into 'callback_url'. The server
+           initiated an out-of-band dns, http interaction to the unique collaborator
+           subdomain '<unique>' (source 203.0.113.10). This proves the target
+           fetched/resolved an attacker-controlled URL.
+```
+
+> **Note.** `SSRF_BLIND` (heuristic, inline 2xx guess) and `SSRF_BLIND_CONFIRMED` (real out-of-band callback) are distinct categories. The latter is proof, not inference.
 
 ### Additional internal targets (`--ssrf-internal-targets`)
 
@@ -516,6 +570,11 @@ owasp_testing:
     # OOB callback URL for blind SSRF detection (null = disabled)
     callback_url: null
 
+    # Automatic OAST (out-of-band) confirmation via Interactsh
+    oast_enabled: false        # --oast
+    oast_server: null          # --oast-server (null = oast.pro)
+    oast_token: null           # --oast-token (self-hosted auth)
+
     # Extra internal hosts to probe in addition to the built-ins
     additional_internal_targets: []
 
@@ -568,7 +627,10 @@ owasp_testing:
 | Field | CLI equivalent | Default | Purpose |
 |-------|----------------|---------|---------|
 | `safe_mode` | `--safe-mode` | `false` | Restrict to safe methods; skip body/port/redirect probes |
-| `callback_url` | `--ssrf-callback-url` | `null` | OOB listener URL for blind SSRF |
+| `callback_url` | `--ssrf-callback-url` | `null` | OOB listener URL for blind SSRF (heuristic) |
+| `oast_enabled` | `--oast` | `false` | Automatic OAST confirmation via Interactsh |
+| `oast_server` | `--oast-server` | `null` | Collaborator host (`null` → `oast.pro`) |
+| `oast_token` | `--oast-token` | `null` | Auth token for self-hosted collaborator |
 | `additional_internal_targets` | `--ssrf-internal-targets` | `[]` | Extra hosts to probe |
 | `additional_schemes` | `--ssrf-schemes` | `[]` | Extra URL schemes to test |
 | `allow_port_scan` | `--allow-aggressive-ssrf` | `false` | Gate for port scan + redirect-chain |
@@ -886,7 +948,8 @@ All SSRF findings map to OWASP **API7**.
 | `SSRF_INTERNAL_ACCESS` | CRITICAL | Internal/loopback content signature matched in response body |
 | `FILE_PROTOCOL_ACCESS` | CRITICAL | File-system content (e.g. `/etc/passwd`) returned via scheme probe |
 | `SSRF_CLOUD_METADATA` | CRITICAL | Cloud metadata content signature matched from a cloud metadata probe |
-| `SSRF_BLIND` | CRITICAL | 2xx response to callback URL injection with no reflected internal content |
+| `SSRF_BLIND` | CRITICAL | 2xx response to callback URL injection with no reflected internal content (heuristic) |
+| `SSRF_BLIND_CONFIRMED` | CRITICAL | Confirmed out-of-band interaction (DNS/HTTP) on an `--oast` collaborator subdomain |
 | `SSRF_SCHEME_BYPASS` | HIGH | Bypass-encoded probe or scheme probe returns status < 500 |
 | `SSRF_PORT_SCAN` | MEDIUM | Internal port probe: non-4xx status or response time anomaly detected |
 
