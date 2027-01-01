@@ -553,6 +553,7 @@ EXPECTED_SSRF = [
     ("oast_token",             "--oast-token",             False, False, None),
     ("oast_xxe",               "--oast-xxe",               True,  False, False),
     ("oast_cmdi",              "--oast-cmdi",              True,  False, False),
+    ("oast_ssti",              "--oast-ssti",              True,  False, False),
     ("ssrf_internal_targets",  "--ssrf-internal-targets",  False, True,  ()),
     ("ssrf_schemes",           "--ssrf-schemes",           False, True,  ()),
     ("ssrf_scan_ports",        "--ssrf-scan-ports",        False, False, None),

@@ -134,6 +134,7 @@ All SSRF options are supplied to `apileaks owasp ssrf` (single-module) or to `sc
 | `--oast-token TOKEN` | Authorization token for an authenticated self-hosted Interactsh collaborator |
 | `--oast-xxe` | Extend `--oast` to out-of-band XXE (emits `XXE_OOB_CONFIRMED`) |
 | `--oast-cmdi` | Extend `--oast` to out-of-band OS command injection (emits `CMDI_OOB_CONFIRMED`) |
+| `--oast-ssti` | Extend `--oast` to out-of-band SSTI/RCE (emits `SSTI_OOB_CONFIRMED`) |
 | `--ssrf-internal-targets HOST` | Add extra internal hosts/IPs to probe (repeatable) |
 | `--ssrf-schemes SCHEME` | Add extra URL schemes to test (repeatable) |
 | `--ssrf-scan-ports PORTS` | Comma-separated ports for internal port scanning |
@@ -248,12 +249,13 @@ The same collaborator + per-payload correlation confirms two more blind classes.
 
 - **`--oast-xxe`** injects XML external-entity payloads (an external general entity and an external-DTD parameter entity), each carrying a unique subdomain. When the target's XML parser resolves the entity it fetches the collaborator — reported as `XXE_OOB_CONFIRMED`. Skipped under `--safe-mode`.
 - **`--oast-cmdi`** injects OS command-injection payloads (`;curl http://<oast>`, `$(...)`, backticks, `nslookup`) into query params, the `User-Agent` header, and JSON body fields. A confirmed callback is reported as `CMDI_OOB_CONFIRMED`.
+- **`--oast-ssti`** injects server-side template-injection payloads for the common engines (Jinja2, ERB, Freemarker, Smarty, Twig) that execute a callout on evaluation (SSTI → RCE), into query params and JSON body fields. A confirmed callback is reported as `SSTI_OOB_CONFIRMED`.
 
 ```bash
-# Confirm blind SSRF, XXE and command injection out-of-band in one pass
+# Confirm blind SSRF, XXE, command injection and SSTI out-of-band in one pass
 python apileaks.py owasp ssrf \
   --target https://api.example.com \
-  --oast --oast-xxe --oast-cmdi
+  --oast --oast-xxe --oast-cmdi --oast-ssti
 ```
 
 Each confirmed finding names the exact injection point (vector, injection type, parameter) that produced the out-of-band interaction.
@@ -970,6 +972,7 @@ All SSRF findings map to OWASP **API7**.
 | `SSRF_BLIND_CONFIRMED` | CRITICAL | Confirmed out-of-band interaction (DNS/HTTP) on an `--oast` collaborator subdomain |
 | `XXE_OOB_CONFIRMED` | CRITICAL | `--oast-xxe`: XML external entity triggered an out-of-band fetch to the collaborator |
 | `CMDI_OOB_CONFIRMED` | CRITICAL | `--oast-cmdi`: injected shell command called out to the collaborator |
+| `SSTI_OOB_CONFIRMED` | CRITICAL | `--oast-ssti`: template-injection payload executed and called out to the collaborator |
 | `SSRF_SCHEME_BYPASS` | HIGH | Bypass-encoded probe or scheme probe returns status < 500 |
 | `SSRF_PORT_SCAN` | MEDIUM | Internal port probe: non-4xx status or response time anomaly detected |
 

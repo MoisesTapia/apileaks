@@ -1285,6 +1285,16 @@ SSRF_OPTIONS = [
         "hits are reported as CMDI_OOB_CONFIRMED (Critical). Requires --oast.",
     ),
     click.option(
+        "--oast-ssti",
+        "oast_ssti",
+        is_flag=True,
+        default=False,
+        help="Extend --oast to out-of-band server-side template injection: "
+        "inject SSTI->RCE payloads (Jinja2, ERB, Freemarker, Smarty, Twig) that "
+        "call out to a unique collaborator subdomain. Confirmed hits are "
+        "reported as SSTI_OOB_CONFIRMED (Critical). Requires --oast.",
+    ),
+    click.option(
         "--ssrf-internal-targets",
         "ssrf_internal_targets",
         multiple=True,
@@ -1426,6 +1436,8 @@ def apply_ssrf_options(ssrf_cfg, opts: dict) -> None:
         ssrf_cfg.oast_xxe = True
     if opts.get("oast_cmdi"):
         ssrf_cfg.oast_cmdi = True
+    if opts.get("oast_ssti"):
+        ssrf_cfg.oast_ssti = True
 
     # --ssrf-internal-targets (multiple=True, yields tuple) → merge into
     # ssrf_cfg.additional_internal_targets with no duplicates (Requirement 9.4)

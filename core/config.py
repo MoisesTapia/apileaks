@@ -605,6 +605,7 @@ class ConfigurationManager:
             oast_token=data.get("oast_token", None),
             oast_xxe=data.get("oast_xxe", False),
             oast_cmdi=data.get("oast_cmdi", False),
+            oast_ssti=data.get("oast_ssti", False),
             additional_internal_targets=data.get("additional_internal_targets", []),
             additional_schemes=data.get("additional_schemes", []),
             allow_port_scan=data.get("allow_port_scan", False),

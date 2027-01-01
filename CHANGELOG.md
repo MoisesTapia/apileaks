@@ -16,11 +16,17 @@ All notable changes to APILeaks are documented here. The format follows
   payloads (`;curl http://<oast>`, `$(...)`, backticks, `nslookup`) into query
   params, the User-Agent header, and JSON body fields; a confirmed callback is
   reported as `CMDI_OOB_CONFIRMED` (Critical).
+- **OAST out-of-band SSTI / RCE (`--oast-ssti`).** Injects server-side
+  template-injection payloads for the common engines (Jinja2, ERB, Freemarker,
+  Smarty, Twig) that, on evaluation, execute a command calling out to a unique
+  collaborator subdomain; a confirmed callback is reported as
+  `SSTI_OOB_CONFIRMED` (Critical).
 - Both vectors reuse the Interactsh client and per-payload marker correlation
   from the blind-SSRF slice, so a confirmed hit names the exact injection point.
   Verified end-to-end against the public oast.pro collaborator and new
   vulnerable endpoints in the BankVault lab (`/internal/xml-parse` via lxml,
-  `/tools/ping` and `/tools/trace` blind command injection).
+  `/tools/ping` and `/tools/trace` blind command injection,
+  `/notifications/preview` unsandboxed Jinja2 SSTI).
 
 ## [2.3.0] — 2026-12-31
 

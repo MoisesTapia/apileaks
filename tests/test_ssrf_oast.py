@@ -355,3 +355,55 @@ class TestOASTVectorDispatch:
         module._oast = FakeOAST()
         await module._inject_oast_payloads("https://api.example.com/x", "POST")
         assert {m["tag"]["vector"] for m in module._oast.minted} == {"ssrf", "xxe", "cmdi"}
+
+
+# ---------------------------------------------------------------------------
+# OAST out-of-band vector: SSTI / RCE
+# ---------------------------------------------------------------------------
+class TestOASTSSTIVector:
+    @pytest.mark.asyncio
+    async def test_ssti_injection_sends_template_payloads(self):
+        module, client = _make_module(SSRFConfig(oast_enabled=True, oast_ssti=True))
+        module._oast = FakeOAST()
+        await module._inject_oast_ssti("https://api.example.com/preview", "POST")
+        assert {m["tag"]["vector"] for m in module._oast.minted} == {"ssti"}
+        sent: list[str] = []
+        for c in client.request.await_args_list:
+            if "params" in c.kwargs:
+                sent += list(c.kwargs["params"].values())
+            if c.kwargs.get("json"):
+                sent += list(c.kwargs["json"].values())
+        # A template-engine payload referencing the collaborator was injected.
+        assert any(
+            (".oast.pro" in s) and ("{{" in s or "<%=" in s or "${" in s or "system(" in s)
+            for s in sent
+        )
+        # The host sentinel must have been substituted away.
+        assert all("OAST_HOST" not in s for s in sent)
+
+    @pytest.mark.asyncio
+    async def test_ssti_finding_category(self):
+        module, _ = _make_module()
+        fake = FakeOAST()
+        module._oast = fake
+        fake.new_payload(
+            {
+                "endpoint": "/preview",
+                "method": "POST",
+                "vector": "ssti",
+                "injection_type": "body",
+                "param": "template#0",
+            }
+        )
+        fake.queue_hit(0, protocol="http")
+        findings = await module._correlate_oast()
+        assert len(findings) == 1
+        assert findings[0].category == "SSTI_OOB_CONFIRMED"
+        assert findings[0].owasp_category == "API8"
+
+    @pytest.mark.asyncio
+    async def test_ssti_not_run_when_disabled(self):
+        module, _ = _make_module(SSRFConfig(oast_enabled=True, oast_cmdi=True))
+        module._oast = FakeOAST()
+        await module._inject_oast_payloads("https://api.example.com/x", "POST")
+        assert "ssti" not in {m["tag"]["vector"] for m in module._oast.minted}
