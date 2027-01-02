@@ -4,6 +4,23 @@ All notable changes to APILeaks are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **OAST confirmation over replayed Burp/HAR requests.** When `--oast` is combined
+  with `--from-burp` / `--from-har`, the SSRF module now injects a unique
+  collaborator subdomain into each URL-like body field of the *replayed* request
+  while preserving the capture's original auth/session headers, so blind SSRF is
+  confirmed out-of-band in the real, authenticated engagement context (previously
+  OAST only ran on discovered endpoints, not imported requests). Confirmed hits
+  are `SSRF_BLIND_CONFIRMED` tagged as a replay source.
+
+### Changed
+- OAST findings now cite the collaborator's own record — the interaction
+  timestamp and the captured raw request — in the evidence, and note when a hit
+  came from a replayed Burp/HAR request, making the finding directly citable in a
+  report.
+
 ## [2.4.0] — 2026-12-31
 
 ### Added

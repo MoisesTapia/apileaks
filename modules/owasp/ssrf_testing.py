@@ -663,6 +663,29 @@ class SSRFTestingModule(OWASPModule):
         category, owasp_category, phrase, recommendation = self._OAST_VECTOR_META.get(
             vector, self._OAST_VECTOR_META["ssrf"]
         )
+        # Full_Replay_Mode hits carry the original Burp/HAR auth/session headers,
+        # so call that out explicitly — it is what makes the confirmation hold on
+        # a real authenticated engagement.
+        replay_note = (
+            " (replayed Burp/HAR request with the original auth/session headers)"
+            if str(tag.get("source", "")) == "replay"
+            else ""
+        )
+        evidence = (
+            f"Confirmed {phrase} via {injection_type} injection into "
+            f"'{param}'{replay_note}. The server initiated an out-of-band "
+            f"{proto_list} interaction to the unique collaborator subdomain "
+            f"'{interaction.unique_id}' (source {remote}). This proves the "
+            f"payload executed out-of-band on the target."
+        )
+        # Surface the collaborator's own record of the interaction so the finding
+        # is directly citable in a report (timestamp + captured request).
+        if interaction.timestamp:
+            evidence += f" First interaction at {interaction.timestamp}."
+        if interaction.raw_request:
+            captured = " ".join(interaction.raw_request.split())
+            evidence += f" Captured request: {captured[:180]}"
+
         return self._new_finding(
             id="",
             category=category,
@@ -673,13 +696,7 @@ class SSRFTestingModule(OWASPModule):
             status_code=0,
             response_size=0,
             response_time=0.0,
-            evidence=(
-                f"Confirmed {phrase} via {injection_type} injection into "
-                f"'{param}'. The server initiated an out-of-band {proto_list} "
-                f"interaction to the unique collaborator subdomain "
-                f"'{interaction.unique_id}' (source {remote}). This proves the "
-                f"payload executed out-of-band on the target."
-            ),
+            evidence=evidence,
             recommendation=recommendation,
             payload=f"{vector}:{injection_type}[{param}] -> {interaction.unique_id}.<oast>",
         )
@@ -836,6 +853,43 @@ class SSRFTestingModule(OWASPModule):
         if method.upper() in {"POST", "PUT", "PATCH"} and not self.safe_mode:
             for param in SSTI_PARAMS:
                 await _inject("body", param)
+
+    async def _inject_oast_imported(
+        self,
+        probe_url: str,
+        method: str,
+        imported_req: "Any",
+        body_fields: list[str],
+        base_headers: dict[str, str],
+    ) -> None:
+        """Inject unique OAST subdomains into a replayed Burp/HAR request.
+
+        This is the out-of-band counterpart to the in-band Full_Replay_Mode
+        probing: for each URL-like body field it mints a unique collaborator
+        subdomain and replays the original request with that field set to the
+        collaborator URL, **preserving the imported request's own auth/session
+        headers** (``base_headers``). A later out-of-band interaction therefore
+        confirms blind SSRF in the real, authenticated engagement context.
+
+        No findings are produced here — :meth:`_correlate_oast` (run once after
+        all endpoints and import sources) collects and correlates the hits.
+        """
+        if self._oast is None or imported_req.body is None:
+            return
+        for field_name in body_fields:
+            host = self._oast.new_payload(
+                {
+                    "endpoint": probe_url,
+                    "method": method,
+                    "vector": "ssrf",
+                    "injection_type": "body",
+                    "param": field_name,
+                    "source": "replay",
+                }
+            )
+            body = dict(imported_req.body)
+            body[field_name] = f"http://{host}"
+            await self._probe(probe_url, method, headers=base_headers, json=body)
 
     async def _test_endpoint(
         self,
@@ -2001,6 +2055,15 @@ class SSRFTestingModule(OWASPModule):
                         deduped = self._dedup_finding(bypass_finding, scheme_probe.scheme)
                         if deduped is not None:
                             findings.append(deduped)
+
+            # Out-of-band confirmation over the replayed request: inject unique
+            # collaborator subdomains into the URL-like body fields while the
+            # imported request's own auth/session headers are still in force.
+            # Hits are correlated later by _correlate_oast() -> SSRF_BLIND_CONFIRMED.
+            if self._oast is not None:
+                await self._inject_oast_imported(
+                    probe_url, method, imported_req, body_fields, base_headers
+                )
 
         finally:
             # Restore the module-level auth context after Full_Replay_Mode probes.

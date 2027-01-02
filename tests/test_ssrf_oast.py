@@ -407,3 +407,76 @@ class TestOASTSSTIVector:
         module._oast = FakeOAST()
         await module._inject_oast_payloads("https://api.example.com/x", "POST")
         assert "ssti" not in {m["tag"]["vector"] for m in module._oast.minted}
+
+
+# ---------------------------------------------------------------------------
+# OAST over replayed Burp/HAR requests (Full_Replay_Mode + OAST)
+# ---------------------------------------------------------------------------
+class _ImportedReq:
+    def __init__(self, method, path, body, headers):
+        self.method = method
+        self.path = path
+        self.body = body
+        self.headers = headers
+
+
+class TestOASTImportedReplay:
+    @pytest.mark.asyncio
+    async def test_replay_injects_oast_and_preserves_auth(self):
+        module, client = _make_module(SSRFConfig(oast_enabled=True))
+        module._oast = FakeOAST()
+        imported = _ImportedReq(
+            "POST",
+            "/payments/notify",
+            {"callback_url": "https://orig.example", "event": "paid"},
+            {"Authorization": "Bearer real-session", "Cookie": "s=abc"},
+        )
+        base_headers = {"Authorization": "Bearer real-session", "Cookie": "s=abc"}
+        await module._inject_oast_imported(
+            "http://t/payments/notify", "POST", imported, ["callback_url"], base_headers
+        )
+        # Minted as a replay-sourced SSRF payload for the targeted field.
+        assert len(module._oast.minted) == 1
+        tag = module._oast.minted[0]["tag"]
+        assert tag["vector"] == "ssrf" and tag["source"] == "replay"
+        assert tag["param"] == "callback_url"
+        # The replay request carried the OAST URL in the field AND the original auth.
+        call = client.request.await_args_list[-1]
+        body = call.kwargs["json"]
+        assert body["callback_url"].startswith("http://") and ".oast.pro" in body["callback_url"]
+        assert body["event"] == "paid"  # non-target fields untouched
+        assert call.kwargs["headers"]["Authorization"] == "Bearer real-session"
+        assert call.kwargs["headers"]["Cookie"] == "s=abc"
+
+    @pytest.mark.asyncio
+    async def test_replay_noop_when_oast_disabled(self):
+        module, client = _make_module(SSRFConfig(oast_enabled=True))
+        module._oast = None
+        imported = _ImportedReq("POST", "/x", {"url": "y"}, {})
+        await module._inject_oast_imported("http://t/x", "POST", imported, ["url"], {})
+        client.request.assert_not_awaited()
+
+    def test_replay_finding_notes_source_and_raw_request(self):
+        module, _ = _make_module()
+        tag = {
+            "endpoint": "http://t/payments/notify",
+            "method": "POST",
+            "vector": "ssrf",
+            "injection_type": "body",
+            "param": "callback_url",
+            "source": "replay",
+        }
+        interaction = OASTInteraction(
+            protocol="dns",
+            unique_id="c" * 33,
+            marker="c" * 13,
+            remote_address="203.0.113.5",
+            timestamp="2026-01-01T00:00:00Z",
+            raw_request="GET /s HTTP/1.1\r\nHost: c.oast.pro\r\n",
+            tag=tag,
+        )
+        finding = module._make_oast_finding(tag, {"dns"}, interaction)
+        assert finding.category == "SSRF_BLIND_CONFIRMED"
+        assert "replayed Burp/HAR request" in finding.evidence
+        assert "2026-01-01T00:00:00Z" in finding.evidence
+        assert "Captured request" in finding.evidence

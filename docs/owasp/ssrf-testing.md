@@ -508,6 +508,22 @@ python apileaks.py owasp ssrf \
   --ssrf-body-field customUrlField
 ```
 
+**OAST confirmation over replayed requests.** Combine import sources with `--oast`
+to confirm blind SSRF out-of-band on captured traffic. Each URL-like body field of
+the replayed request is injected with a unique collaborator subdomain **while the
+capture's original auth/session headers are preserved**, so a DNS/HTTP callback
+confirms the vulnerability in the real authenticated context — reported as
+`SSRF_BLIND_CONFIRMED` (replay source), with the collaborator timestamp and
+captured request in the evidence.
+
+```bash
+# Replay a captured request and confirm blind SSRF out-of-band
+python apileaks.py owasp ssrf \
+  --target https://api.example.com \
+  --har ~/traffic.har \
+  --oast
+```
+
 ## 🗂️ Import Sources & Full Replay Mode
 
 The module supports three new input sources that feed real observed traffic into body injection probes. All parsing lives in `utils/import_sources.py`.
