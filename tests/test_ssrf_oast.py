@@ -15,15 +15,24 @@ poll → correlate → SSRF_BLIND_CONFIRMED path runs with no network and no rea
 collaborator.
 """
 
+import base64 as _b64
+import json as _json
+import os as _os
 from dataclasses import dataclass
 from unittest.mock import AsyncMock, Mock
 
+import httpx as _httpx
 import pytest
+from cryptography.hazmat.primitives import hashes as _hashes
+from cryptography.hazmat.primitives.asymmetric import padding as _padding
+from cryptography.hazmat.primitives.ciphers import Cipher as _Cipher
+from cryptography.hazmat.primitives.ciphers import algorithms as _algorithms
+from cryptography.hazmat.primitives.ciphers import modes as _modes
 
 from core.config import AuthContext, AuthType, Severity, SSRFConfig
 from modules.owasp.ssrf_testing import SSRFTestingModule
 from utils.http_client import HTTPRequestEngine, Response
-from utils.oast import OASTInteraction
+from utils.oast import OASTClient, OASTInteraction
 
 
 @dataclass
@@ -480,3 +489,86 @@ class TestOASTImportedReplay:
         assert "replayed Burp/HAR request" in finding.evidence
         assert "2026-01-01T00:00:00Z" in finding.evidence
         assert "Captured request" in finding.evidence
+
+
+# ---------------------------------------------------------------------------
+# End-to-end loop over the REAL OASTClient (real register/poll/decrypt/correlate)
+# against a simulated Interactsh collaborator — deterministic, no network.
+# ---------------------------------------------------------------------------
+def _encrypt_interaction_for(public_key, interaction: dict) -> dict:
+    """Mimic the Interactsh server poll response (AES-256-CTR + RSA-OAEP key)."""
+    aes_key = _os.urandom(32)
+    plaintext = _json.dumps(interaction).encode()
+    nonce = _os.urandom(16)
+    enc = _Cipher(_algorithms.AES(aes_key), _modes.CTR(nonce)).encryptor()
+    ct = nonce + enc.update(plaintext) + enc.finalize()
+    wrapped = public_key.encrypt(
+        aes_key,
+        _padding.OAEP(
+            mgf=_padding.MGF1(algorithm=_hashes.SHA256()),
+            algorithm=_hashes.SHA256(),
+            label=None,
+        ),
+    )
+    return {"data": [_b64.b64encode(ct).decode()], "aes_key": _b64.b64encode(wrapped).decode()}
+
+
+class TestReplayEndToEndRealClient:
+    @pytest.mark.asyncio
+    async def test_replay_confirmed_through_real_oast_client(self):
+        """Full loop: real OASTClient registers + mints a replay payload, the
+        simulated collaborator returns an encrypted interaction for that exact
+        subdomain, and the module decrypts/correlates it into a replay-sourced
+        SSRF_BLIND_CONFIRMED finding — exercising the real crypto, not a stub."""
+        state: dict = {"poll": {"data": [], "aes_key": None}}
+
+        def handler(request: _httpx.Request) -> _httpx.Response:
+            if request.url.path == "/register":
+                return _httpx.Response(200, json={"message": "ok"})
+            if request.url.path == "/poll":
+                return _httpx.Response(200, json=state["poll"])
+            return _httpx.Response(200, json={})
+
+        client = OASTClient(
+            "oast.pro",
+            http_client=_httpx.AsyncClient(transport=_httpx.MockTransport(handler)),
+        )
+        await client.register()
+
+        module, _ = _make_module()
+        module._oast = client
+        module._oast_poll_attempts = 1
+        module._oast_poll_interval = 0
+
+        imported = _ImportedReq(
+            "POST",
+            "/payments/notify",
+            {"callback_url": "https://orig", "event": "paid"},
+            {"Authorization": "Bearer real"},
+        )
+        await module._inject_oast_imported(
+            "http://t/payments/notify", "POST", imported, ["callback_url"], imported.headers
+        )
+        minted_host = next(iter(client._payloads))  # the 33-char subdomain label
+
+        # The collaborator records an out-of-band hit on that exact subdomain.
+        state["poll"] = _encrypt_interaction_for(
+            client._private_key.public_key(),
+            {
+                "protocol": "http",
+                "unique-id": minted_host,
+                "remote-address": "203.0.113.9",
+                "timestamp": "2026-01-01T00:00:00Z",
+                "raw-request": "GET /c HTTP/1.1\r\nHost: target\r\n",
+            },
+        )
+
+        findings = await module._correlate_oast()
+        await client.close()
+
+        confirmed = [f for f in findings if f.category == "SSRF_BLIND_CONFIRMED"]
+        assert len(confirmed) == 1
+        ev = confirmed[0].evidence
+        assert "replayed Burp/HAR request" in ev
+        assert "callback_url" in ev
+        assert "2026-01-01T00:00:00Z" in ev  # collaborator timestamp surfaced
