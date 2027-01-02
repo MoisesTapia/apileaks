@@ -31,6 +31,7 @@ from cli.commands.discovery_cmds import (
     run_interactive_triage,  # noqa: F401  re-exported (public surface / tests)
     select_scope_records,  # noqa: F401  re-exported (public surface / tests)
 )
+from cli.commands.export_nuclei_cmds import export_nuclei_cmd
 from cli.commands.jwt_cmds import jwt
 from cli.commands.mcp_cmds import mcp_audit_cmd, mcp_server_cmd
 from cli.commands.replay_cmds import replay_cmd
@@ -291,6 +292,7 @@ cli.add_command(owasp)
 cli.add_command(full)
 cli.add_command(main)
 cli.add_command(replay_cmd)
+cli.add_command(export_nuclei_cmd)
 cli.add_command(version_cmd)
 
 

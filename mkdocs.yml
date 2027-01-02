@@ -120,6 +120,7 @@ nav:
     - Usage Examples: usage-examples.md
     - Configuration: configuration.md
   - Single HTTP Request: request-command.md
+  - Nuclei Templates (export): export-nuclei.md
   - MCP Server (AI Integration):
     - Overview & Quick Start: mcp-server.md
     - Docker Deployment: mcp-docker.md

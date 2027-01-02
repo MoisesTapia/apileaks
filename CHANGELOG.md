@@ -7,6 +7,13 @@ All notable changes to APILeaks are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **Generate Nuclei templates from findings (`apileaks export-nuclei`).** Turns a
+  saved apileaks JSON report into reusable Nuclei v3 templates — one per finding —
+  so confirmed issues can be regression-tested with Nuclei and shared. OAST-confirmed
+  findings map to Nuclei's native out-of-band support (`{{interactsh-url}}` injected
+  at the exact point + `interactsh_protocol` matcher); in-band SSRF maps to
+  internal-target signature matchers; other findings get a status-code matcher with
+  the evidence in the description. Supports `--min-severity` and `--category` filters.
 - **OAST confirmation over replayed Burp/HAR requests.** When `--oast` is combined
   with `--from-burp` / `--from-har`, the SSRF module now injects a unique
   collaborator subdomain into each URL-like body field of the *replayed* request
